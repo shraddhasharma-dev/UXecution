@@ -13,6 +13,7 @@ import { prefersReducedMotion } from "./text.js";
 
 const { Engine, Composite, Bodies, Body } = Matter;
 const MAX_BODIES = 60;
+const FIXED_STEP = 1000 / 60; // Matter's recommended max delta
 
 let engine = null;
 let rafId = 0;
@@ -158,11 +159,19 @@ export function bodyFromElement(el, options = {}) {
 function tick(now) {
   if (!running || !engine) return;
 
-  const delta = Math.min(now - (lastTime || now - 16.7), 33.4);
+  const frameDelta = Math.min(now - (lastTime || now - FIXED_STEP), 50);
   lastTime = now;
 
   if (!document.hidden) {
-    Engine.update(engine, delta);
+    // Matter recommends <= 16.667ms per step. Use a small fixed-step
+    // accumulator so slow frames don't trigger the warning or destabilize
+    // the simulation.
+    let remaining = frameDelta;
+    while (remaining > 0) {
+      const step = Math.min(remaining, FIXED_STEP);
+      Engine.update(engine, step);
+      remaining -= step;
+    }
 
     for (const record of [...records.values()]) {
       const { body, el, w, h } = record;
