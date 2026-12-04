@@ -5,6 +5,7 @@ import { state } from "../state.js";
 const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ_".split("");
 const ROW_SIZES = [16, 11];
 
+
 const TEAL = "#00e5ff";
 const MAGENTA = "#e1007f";
 const YELLOW = "#e2f934";
@@ -20,7 +21,11 @@ function createScreen01() {
   const W = 900;
   const H = 420;
   const MAX_NAME = 16;
+  const SPEED_GAIN = 1.4;      // increase in ball speed per brick hit
+  const MAX_BALL_SPEED = 800; 
+  const BRICK_COOLDOWN = 2; // seconds before a brick can type again
 
+  let lastHitBrick = null;
   let paddle = { x: W / 2 - 64, y: H - 28, w: 128, h: 12, speed: 520 };
   let ball = { x: W / 2, y: H - 44, r: 8, vx: 210, vy: -250, stuck: true };
   let bricks = [];
@@ -61,6 +66,7 @@ function createScreen01() {
     ball.y = paddle.y - ball.r - 2;
     ball.vx = (Math.random() > 0.5 ? 1 : -1) * (190 + Math.random() * 50);
     ball.vy = -250;
+    lastHitBrick = null;
   }
 
   function launchBall() {
@@ -157,29 +163,43 @@ function createScreen01() {
       ball.vx = speed * Math.sin(angle);
       ball.vy = -Math.abs(speed * Math.cos(angle));
       ball.y = paddle.y - ball.r - 1;
+      lastHitBrick = null;
     }
 
-    // Bricks
+        // Bricks
     for (const b of bricks) {
-      if (b.cooldown > 0) continue;
       if (
         ball.x + ball.r > b.x &&
         ball.x - ball.r < b.x + b.w &&
         ball.y + ball.r > b.y &&
         ball.y - ball.r < b.y + b.h
       ) {
-        b.cooldown = 0.75;
-        spawnParticles(b.cx, b.cy, b.color);
-        applyBrickHit(b);
-
         const oL = ball.x + ball.r - b.x;
         const oR = b.x + b.w - (ball.x - ball.r);
         const oT = ball.y + ball.r - b.y;
         const oB = b.y + b.h - (ball.y - ball.r);
         const m = Math.min(oL, oR, oT, oB);
-        if (m === oL || m === oR) ball.vx = -ball.vx;
-        else ball.vy = -ball.vy;
-        break;
+
+        // Every brick is solid: bounce and push the ball out of it
+        if (m === oL) { ball.vx = -Math.abs(ball.vx); ball.x = b.x - ball.r; }
+        else if (m === oR) { ball.vx = Math.abs(ball.vx); ball.x = b.x + b.w + ball.r; }
+        else if (m === oT) { ball.vy = -Math.abs(ball.vy); ball.y = b.y - ball.r; }
+        else { ball.vy = Math.abs(ball.vy); ball.y = b.y + b.h + ball.r; }
+
+        // Only types a letter if cooled down AND not the same brick as last time
+        if (b.cooldown <= 0 && b !== lastHitBrick) {
+          b.cooldown = BRICK_COOLDOWN;
+          lastHitBrick = b;
+          spawnParticles(b.cx, b.cy, b.color);
+          applyBrickHit(b);
+
+          // Escalating speed: +3% per registered hit
+          const sp = Math.hypot(ball.vx, ball.vy);
+          const k = Math.min(sp * SPEED_GAIN, MAX_BALL_SPEED) / sp;
+          ball.vx *= k;
+          ball.vy *= k;
+        }
+        break; // one brick per frame, the ball always turns back
       }
     }
 
