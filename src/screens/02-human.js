@@ -1,4 +1,368 @@
-import { createPlaceholder } from "./_placeholder.js";
+import { copy } from "../copy.js";
+import { state } from "../state.js";
 
-// Setup placeholder — replace with the real screen module.
-export default createPlaceholder(2);
+const TEAL = "#00e5ff";
+const MAGENTA = "#e1007f";
+const YELLOW = "#e2f934";
+
+// Rank 8 at the top. Uppercase = white (player), lowercase = black.
+const START = [
+  "rnbqkb.r",
+  "pppp.ppp",
+  "..n..n..",
+  "....p..Q",
+  "..B.P...",
+  "........",
+  "PPPP.PPP",
+  "RNB.K.NR",
+];
+
+const GLYPH = { k: "♚", q: "♛", r: "♜", b: "♝", n: "♞", p: "♟" };
+const FILES = "abcdefgh";
+const TIME_LIMIT_MS = 45000;
+
+const isWhite = (p) => p && p === p.toUpperCase();
+const isBlack = (p) => p && p === p.toLowerCase();
+
+function createScreen02() {
+  let rootEl = null;
+  let api = null;
+  let board = [];
+  let selected = null; // { r, c }
+  let targets = [];    // legal destinations for the selected piece
+  let solved = false;
+  let startTs = 0;
+  let timerId = 0;
+
+  function resetBoard() {
+    board = START.map((row) => row.split("").map((ch) => (ch === "." ? "" : ch)));
+    selected = null;
+    targets = [];
+  }
+
+  // ---------- move generation (white only, no castling/en passant/promotion) ----------
+  function inBounds(r, c) {
+    return r >= 0 && r < 8 && c >= 0 && c < 8;
+  }
+
+  function movesFrom(r, c) {
+    const piece = board[r][c];
+    const type = piece.toLowerCase();
+    const out = [];
+
+    const slide = (dirs) => {
+      for (const [dr, dc] of dirs) {
+        let nr = r + dr;
+        let nc = c + dc;
+        while (inBounds(nr, nc)) {
+          const t = board[nr][nc];
+          if (!t) out.push([nr, nc]);
+          else {
+            if (isBlack(t)) out.push([nr, nc]);
+            break;
+          }
+          nr += dr;
+          nc += dc;
+        }
+      }
+    };
+
+    const step = (deltas) => {
+      for (const [dr, dc] of deltas) {
+        const nr = r + dr;
+        const nc = c + dc;
+        if (!inBounds(nr, nc)) continue;
+        const t = board[nr][nc];
+        if (!t || isBlack(t)) out.push([nr, nc]);
+      }
+    };
+
+    const ROOK = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+    const BISHOP = [[1, 1], [1, -1], [-1, 1], [-1, -1]];
+
+    if (type === "r") slide(ROOK);
+    else if (type === "b") slide(BISHOP);
+    else if (type === "q") slide([...ROOK, ...BISHOP]);
+    else if (type === "n") step([[2, 1], [2, -1], [-2, 1], [-2, -1], [1, 2], [1, -2], [-1, 2], [-1, -2]]);
+    else if (type === "k") step([...ROOK, ...BISHOP]);
+    else if (type === "p") {
+      if (inBounds(r - 1, c) && !board[r - 1][c]) {
+        out.push([r - 1, c]);
+        if (r === 6 && !board[r - 2][c]) out.push([r - 2, c]);
+      }
+      for (const dc of [-1, 1]) {
+        if (inBounds(r - 1, c + dc) && isBlack(board[r - 1][c + dc])) out.push([r - 1, c + dc]);
+      }
+    }
+    return out;
+  }
+
+  // ---------- timer ----------
+  function fmt(ms) {
+    const total = Math.max(0, ms);
+    const m = Math.floor(total / 60000);
+    const s = Math.floor((total % 60000) / 1000);
+    const cs = Math.floor((total % 1000) / 10);
+    return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}.${String(cs).padStart(2, "0")}`;
+  }
+
+  function tick() {
+    if (!rootEl || solved) return;
+    let elapsed = performance.now() - startTs;
+
+    if (elapsed > TIME_LIMIT_MS) {
+      api?.hit?.(3, "neural latency exceeded");
+      api?.failClick?.();
+      api?.toast?.("Latency threshold exceeded. Are you even human? -3 HUMANITY.", "danger");
+      startTs = performance.now();
+      elapsed = 0;
+    }
+
+    const el = rootEl.querySelector("[data-timer]");
+    if (el) {
+      el.textContent = fmt(elapsed);
+      el.style.color = elapsed > 35000 ? MAGENTA : YELLOW;
+      el.style.textShadow = `0 0 14px ${elapsed > 35000 ? "rgba(225,0,127,0.5)" : "rgba(226,249,52,0.45)"}`;
+    }
+  }
+
+  // ---------- rendering ----------
+  function renderBoard() {
+    const grid = rootEl?.querySelector("[data-board]");
+    if (!grid) return;
+
+    let html = "";
+    for (let r = 0; r < 8; r++) {
+      for (let c = 0; c < 8; c++) {
+        const p = board[r][c];
+        const light = (r + c) % 2 === 0;
+        const isSel = selected && selected.r === r && selected.c === c;
+        const isTarget = targets.some(([tr, tc]) => tr === r && tc === c);
+        let color = "";
+        if (p) {
+          const t = p.toLowerCase();
+          color = isWhite(p) ? TEAL : t === "p" ? "#9aa0ae" : MAGENTA;
+        }
+        const cls = ["s2-sq", light ? "s2-light" : "s2-dark", isSel ? "is-sel" : "", isTarget ? "is-target" : "", isTarget && p ? "is-capture" : ""]
+          .filter(Boolean)
+          .join(" ");
+        html += `<button type="button" class="${cls}" data-r="${r}" data-c="${c}" aria-label="${FILES[c]}${8 - r}${p ? " " + p : ""}">${
+          p ? `<span style="color:${color}">${GLYPH[p.toLowerCase()]}\uFE0E</span>` : ""
+        }</button>`;
+      }
+    }
+    grid.innerHTML = html;
+  }
+
+  function setLogRow4(text) {
+    const el = rootEl?.querySelector("[data-log4]");
+    if (!el) return;
+    el.textContent = text;
+    el.style.color = text === "..." ? TEAL : YELLOW;
+  }
+
+  // ---------- interaction ----------
+  function attemptMove(from, to) {
+    const isMate = from.r === 3 && from.c === 7 && to.r === 1 && to.c === 5; // Qh5xf7#
+
+    if (isMate) {
+      board[to.r][to.c] = board[from.r][from.c];
+      board[from.r][from.c] = "";
+      selected = null;
+      targets = [];
+      solved = true;
+      renderBoard();
+      setLogRow4("Qxf7#");
+      api?.logMove?.("Qxf7#");
+      const next = rootEl.querySelector("[data-next]");
+      if (next) next.disabled = false;
+      const status = rootEl.querySelector("[data-status]");
+      if (status) status.textContent = "HUMANITY CONFIRMED // MATE";
+      api?.toast?.("Checkmate. Humanity provisionally confirmed.", "ok");
+      return;
+    }
+
+    // Legal move, but not mate: board stays as is, player pays for it
+    selected = null;
+    targets = [];
+    renderBoard();
+    api?.hit?.(2, "not checkmate");
+    api?.failClick?.();
+    api?.toast?.("Not checkmate. Opponent still operational. -2 HUMANITY.", "danger");
+  }
+
+  function onBoardClick(e) {
+    const sq = e.target.closest("[data-r]");
+    if (!sq || solved) return;
+    const r = Number(sq.dataset.r);
+    const c = Number(sq.dataset.c);
+    const p = board[r][c];
+
+    if (selected) {
+      if (selected.r === r && selected.c === c) {
+        selected = null;
+        targets = [];
+        renderBoard();
+        return;
+      }
+      if (isWhite(p)) {
+        selected = { r, c };
+        targets = movesFrom(r, c);
+        renderBoard();
+        return;
+      }
+      if (targets.some(([tr, tc]) => tr === r && tc === c)) {
+        attemptMove(selected, { r, c });
+        return;
+      }
+      api?.hit?.(1, "illegal move");
+      api?.toast?.("Illegal move. Even bots know the rules. -1 HUMANITY.", "warn");
+      return;
+    }
+
+    if (isWhite(p)) {
+      selected = { r, c };
+      targets = movesFrom(r, c);
+      renderBoard();
+    } else {
+      api?.toast?.("Select one of your pieces first.", "info");
+    }
+  }
+
+  function onClick(e) {
+    const btn = e.target.closest("button");
+    if (!btn) return;
+
+    if (btn.matches("[data-back]")) {
+      api?.back?.();
+      return;
+    }
+    if (btn.matches("[data-next]")) {
+      if (!solved) {
+        api?.toast?.("Prove you're human first.", "warn");
+        return;
+      }
+      api?.next?.();
+    }
+  }
+
+  // ---------- markup ----------
+  function markup() {
+    const meta = copy.screens?.[2] || {};
+    const kicker = meta.kicker || "02 // HUMANITY CHECK";
+    const title = meta.title || "PROVE YOU'RE HUMAN.";
+    const blurb = meta.blurb || "Checkmate in 1 to continue.";
+
+    const files = FILES.split("").map((f) => `<span>${f}</span>`).join("");
+    const ranks = [8, 7, 6, 5, 4, 3, 2, 1].map((n) => `<span>${n}</span>`).join("");
+
+    return `
+      <section class="screen screen--wide" aria-labelledby="screen-title-2">
+        <style>
+          .s2-layout { display:flex; gap:28px; flex-wrap:wrap; align-items:flex-start; margin-top:16px; }
+          .s2-boardwrap { flex:0 1 auto; padding:16px; background:#090e19; border:1px solid #1d4b55; border-radius:8px; }
+          .s2-boardrow { display:flex; gap:10px; }
+          .s2-ranks { display:grid; grid-template-rows:repeat(8, 1fr); font:12px 'JetBrains Mono',monospace; color:${TEAL}; text-align:center; align-items:center; }
+          .s2-files { display:grid; grid-template-columns:repeat(8, 1fr); font:12px 'JetBrains Mono',monospace; color:${TEAL}; text-align:center; margin:10px 0 0 22px; }
+          .s2-board { display:grid; grid-template-columns:repeat(8, 1fr); width:min(448px, 78vw, calc(100vh - 430px)); min-width:260px; aspect-ratio:1/1; border:1px solid #1d4b55; }
+          .s2-sq { position:relative; border:0; padding:0; margin:0; font-size:clamp(20px, 4.2vw, 34px); line-height:1; cursor:pointer; display:flex; align-items:center; justify-content:center; background:transparent; }
+          .s2-light { background:#252a36; }
+          .s2-dark { background:#0e131e; }
+          .s2-sq:hover { outline:1px solid ${TEAL}; outline-offset:-1px; }
+          .s2-sq.is-sel { outline:2px solid ${YELLOW}; outline-offset:-2px; background:rgba(226,249,52,0.12); }
+          .s2-sq.is-target::after { content:""; position:absolute; width:26%; height:26%; border-radius:50%; background:rgba(0,229,255,0.45); }
+          .s2-sq.is-capture::after { width:82%; height:82%; background:transparent; border:2px solid ${MAGENTA}; }
+          .s2-caption { font:11px 'JetBrains Mono',monospace; letter-spacing:0.12em; color:#bac9cc; text-align:center; margin-top:12px; }
+          .s2-side { flex:1 1 280px; min-width:260px; display:grid; gap:18px; }
+          .s2-card { background:#090e19; border:1px solid #1d3a44; border-radius:8px; padding:18px 20px; font-family:'JetBrains Mono',monospace; }
+          .s2-label { font-size:11px; letter-spacing:0.12em; color:#bac9cc; }
+          .s2-timer { font-size:44px; font-weight:700; letter-spacing:0.04em; margin:10px 0 8px; }
+          .s2-log-head { display:flex; justify-content:space-between; font-size:12px; letter-spacing:0.12em; padding-bottom:10px; border-bottom:1px solid #3b494c; }
+          .s2-log-row { display:grid; grid-template-columns:44px 1fr 1fr; padding:10px 0; border-bottom:1px solid #1d2432; font-size:14px; color:#dee2f2; }
+          .s2-log-row:last-child { border-bottom:0; }
+          .s2-log-row .n { color:${TEAL}; }
+          .s2-log-row .b { color:#ff8fcb; }
+        </style>
+        <div class="screen__panel">
+          <div class="screen__topline">
+            <span class="kicker">${kicker}</span>
+            <span class="screen__pct">STEP 02 / 08 // 25%</span>
+          </div>
+          <div class="progress-rail" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="25">
+            <div class="progress-fill" style="width:25%"></div>
+          </div>
+
+          <h1 id="screen-title-2" class="screen__title">${title}</h1>
+          <p class="screen__blurb">${blurb}</p>
+
+          <div class="s2-layout">
+            <div>
+              <div class="s2-boardwrap">
+                <div class="s2-boardrow">
+                  <div class="s2-ranks">${ranks}</div>
+                  <div class="s2-board" data-board></div>
+                </div>
+                <div class="s2-files">${files}</div>
+              </div>
+              <div class="s2-caption" data-status>WHITE TO MOVE // SELECT DESTINATION SQUARE FOR MATE</div>
+            </div>
+
+            <div class="s2-side">
+              <div class="s2-card">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <span class="s2-label">NEURAL LATENCY TIMER</span>
+                  <span style="width:8px; height:8px; border-radius:50%; background:${YELLOW};"></span>
+                </div>
+                <div class="s2-timer" data-timer style="color:${YELLOW}; text-shadow:0 0 14px rgba(226,249,52,0.45);">00:00.00</div>
+                <div class="s2-label" style="font-size:10px;">THRESHOLD: &lt; 00:45.00</div>
+              </div>
+
+              <div class="s2-card">
+                <div class="s2-log-head">
+                  <span style="color:${TEAL}; font-weight:700;">MOVE LOG</span>
+                  <span style="color:#bac9cc; font-size:11px;">ALGEBRAIC</span>
+                </div>
+                <div class="s2-log-row"><span class="n">1.</span><span>e4</span><span class="b">e5</span></div>
+                <div class="s2-log-row"><span class="n">2.</span><span>Qh5</span><span class="b">Nc6</span></div>
+                <div class="s2-log-row"><span class="n">3.</span><span>Bc4</span><span class="b">Nf6</span></div>
+                <div class="s2-log-row"><span class="n">4.</span><span data-log4 style="color:${TEAL};">...</span><span></span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="screen__actions" style="margin-top:18px; padding-top:18px; border-top:1px solid #1d2432; display:flex; justify-content:space-between; align-items:center;">
+            <button type="button" class="btn btn--ghost" data-back>← BACK</button>
+            <button type="button" class="btn btn--primary" data-next disabled>NEXT →</button>
+          </div>
+        </div>
+      </section>
+    `;
+  }
+
+  return {
+    mount(el, screenApi) {
+      rootEl = el;
+      api = screenApi;
+      solved = false;
+      resetBoard();
+      rootEl.innerHTML = markup();
+      renderBoard();
+
+      rootEl.querySelector("[data-board]").addEventListener("click", onBoardClick);
+      rootEl.addEventListener("click", onClick);
+
+      startTs = performance.now();
+      timerId = setInterval(tick, 50);
+    },
+
+    unmount() {
+      clearInterval(timerId);
+      rootEl?.querySelector("[data-board]")?.removeEventListener("click", onBoardClick);
+      rootEl?.removeEventListener("click", onClick);
+      rootEl = null;
+      api = null;
+    },
+  };
+}
+
+export default createScreen02();
