@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>CHROMEWELL // Leaving so soon?</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "secondary-fixed": "#ffd9e3",
+            "on-secondary-fixed": "#3e001f",
+            "on-background": "#dee2f2",
+            "on-error-container": "#ffdad6",
+            "surface-container-highest": "#303541",
+            "secondary-container": "#e1007f",
+            "primary-fixed-dim": "#00daf3",
+            "error-container": "#93000a",
+            "tertiary-fixed-dim": "#bdd200",
+            "inverse-on-surface": "#2b303c",
+            "on-tertiary-container": "#545e00",
+            "secondary": "#ffb0ca",
+            "primary-fixed": "#9cf0ff",
+            "on-tertiary-fixed-variant": "#434b00",
+            "on-primary-fixed": "#001f24",
+            "surface-variant": "#303541",
+            "tertiary": "#e2f934",
+            "on-tertiary-fixed": "#1a1e00",
+            "primary": "#c3f5ff",
+            "tertiary-container": "#c6dc04",
+            "primary-container": "#00e5ff",
+            "inverse-primary": "#006875",
+            "surface-container-high": "#252a36",
+            "surface-container-low": "#171b27",
+            "surface": "#0e131e",
+            "surface-container": "#1b1f2b",
+            "on-secondary": "#640035",
+            "surface-dim": "#0e131e",
+            "secondary-fixed-dim": "#ffb0ca",
+            "on-primary": "#00363d",
+            "on-primary-container": "#00626e",
+            "outline": "#849396",
+            "tertiary-fixed": "#d8ef28",
+            "on-surface": "#dee2f2",
+            "on-error": "#690005",
+            "on-secondary-fixed-variant": "#8d004e",
+            "on-surface-variant": "#bac9cc",
+            "on-tertiary": "#2d3400",
+            "inverse-surface": "#dee2f2",
+            "surface-container-lowest": "#090e19",
+            "surface-tint": "#00daf3",
+            "outline-variant": "#3b494c",
+            "error": "#ffb4ab",
+            "surface-bright": "#343946",
+            "on-secondary-container": "#fffbff",
+            "background": "#0e131e",
+            "on-primary-fixed-variant": "#004f58"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "space-lg": "1.5rem",
+            "space-xl": "2rem",
+            "margin": "1.5rem",
+            "space-md": "1rem",
+            "space-sm": "0.5rem",
+            "gutter": "1rem",
+            "space-xs": "0.25rem"
+          },
+          "fontFamily": {
+            "headline-lg": [
+              "JetBrains Mono"
+            ],
+            "body-md": [
+              "Inter"
+            ],
+            "headline-md": [
+              "JetBrains Mono"
+            ],
+            "body-lg": [
+              "Inter"
+            ],
+            "body-sm": [
+              "Inter"
+            ],
+            "label-md": [
+              "JetBrains Mono"
+            ],
+            "headline-sm": [
+              "JetBrains Mono"
+            ],
+            "headline-lg-mobile": [
+              "JetBrains Mono"
+            ],
+            "label-sm": [
+              "JetBrains Mono"
+            ],
+            "label-lg": [
+              "JetBrains Mono"
+            ]
+          },
+          "fontSize": {
+            "headline-lg": [
+              "36px",
+              {
+                "lineHeight": "44px",
+                "letterSpacing": "-0.02em",
+                "fontWeight": "700"
+              }
+            ],
+            "body-md": [
+              "14px",
+              {
+                "lineHeight": "20px",
+                "letterSpacing": "0em",
+                "fontWeight": "400"
+              }
+            ],
+            "headline-md": [
+              "24px",
+              {
+                "lineHeight": "32px",
+                "letterSpacing": "-0.01em",
+                "fontWeight": "600"
+              }
+            ],
+            "body-lg": [
+              "16px",
+              {
+                "lineHeight": "24px",
+                "letterSpacing": "0em",
+                "fontWeight": "400"
+              }
+            ],
+            "body-sm": [
+              "12px",
+              {
+                "lineHeight": "18px",
+                "letterSpacing": "0.01em",
+                "fontWeight": "400"
+              }
+            ],
+            "label-md": [
+              "12px",
+              {
+                "lineHeight": "16px",
+                "letterSpacing": "0.06em",
+                "fontWeight": "500"
+              }
+            ],
+            "headline-sm": [
+              "18px",
+              {
+                "lineHeight": "26px",
+                "letterSpacing": "0em",
+                "fontWeight": "600"
+              }
+            ],
+            "headline-lg-mobile": [
+              "28px",
+              {
+                "lineHeight": "36px",
+                "letterSpacing": "-0.02em",
+                "fontWeight": "700"
+              }
+            ],
+            "label-sm": [
+              "10px",
+              {
+                "lineHeight": "14px",
+                "letterSpacing": "0.08em",
+                "fontWeight": "600"
+              }
+            ],
+            "label-lg": [
+              "14px",
+              {
+                "lineHeight": "20px",
+                "letterSpacing": "0.04em",
+                "fontWeight": "500"
+              }
+            ]
+          }
+        },
+      },
+    }
+  </script>
+<style>
+    .bg-cyber-grid {
+      background-image:
+        linear-gradient(to right, rgba(0, 229, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 229, 255, 0.04) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+    .glow-cyan {
+      box-shadow: 0 0 18px rgba(0, 229, 255, 0.25);
+    }
+    .glow-cyan-strong:hover {
+      box-shadow: 0 0 24px rgba(0, 229, 255, 0.45);
+    }
+    .glow-magenta {
+      box-shadow: 0 0 18px rgba(225, 0, 127, 0.22);
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body-md text-body-md min-h-screen flex flex-col bg-cyber-grid selection:bg-primary-container selection:text-on-primary-fixed">
+<!-- TopNavBar -->
+<header class="bg-surface-container-low dark:bg-surface-container-low border-b border-outline-variant dark:border-outline-variant sticky top-0 z-40">
+<div class="flex justify-between items-center w-full max-w-7xl mx-auto px-margin py-space-md">
+<div class="flex items-center gap-space-md">
+<a class="text-headline-sm font-headline-sm font-bold text-primary-container dark:text-primary-container tracking-tight flex items-center gap-space-sm" href="#">
+<span class="material-symbols-outlined text-primary-container" style="font-size: 22px;">memory</span>
+<span>CHROMEWELL</span>
+</a>
+<span class="px-space-sm py-space-xs bg-surface-container-high border border-outline-variant rounded text-label-sm font-label-sm text-on-surface-variant">
+          CLINIC PORTAL v4.2
+        </span>
+</div>
+<nav class="hidden md:flex items-center gap-space-xl">
+<a class="text-label-md font-label-md text-primary-container dark:text-primary-container border-b-2 border-primary-container dark:border-primary-container pb-1 transition-colors duration-150" href="#">Home</a>
+<a class="text-label-md font-label-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface px-space-sm py-space-xs rounded transition-colors duration-150" href="#">Upgrades</a>
+<a class="text-label-md font-label-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface px-space-sm py-space-xs rounded transition-colors duration-150" href="#">Orders</a>
+<a class="text-label-md font-label-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface px-space-sm py-space-xs rounded transition-colors duration-150" href="#">Help</a>
+</nav>
+</div>
+<!-- Humanity Status Bar -->
+<div class="bg-surface-container-lowest border-t border-outline-variant">
+<div class="max-w-7xl mx-auto px-margin py-space-sm flex flex-wrap items-center justify-between gap-space-md">
+<div class="flex items-center gap-space-md">
+<span class="text-label-sm font-label-sm text-on-surface-variant uppercase tracking-widest">HUMANITY</span>
+<div aria-label="Humanity capacity 10 of 13 units" class="flex items-center gap-1.5">
+<!-- 10 active cyan chess pieces -->
+<span class="text-primary-container text-body-md leading-none" title="Active Unit">♘</span>
+<span class="text-primary-container text-body-md leading-none" title="Active Unit">♘</span>
+<span class="text-primary-container text-body-md leading-none" title="Active Unit">♘</span>
+<span class="text-primary-container text-body-md leading-none" title="Active Unit">♘</span>
+<span class="text-primary-container text-body-md leading-none" title="Active Unit">♘</span>
+<span class="text-primary-container text-body-md leading-none" title="Active Unit">♘</span>
+<span class="text-primary-container text-body-md leading-none" title="Active Unit">♘</span>
+<span class="text-primary-container text-body-md leading-none" title="Active Unit">♘</span>
+<span class="text-primary-container text-body-md leading-none" title="Active Unit">♘</span>
+<span class="text-primary-container text-body-md leading-none" title="Active Unit">♘</span>
+<!-- 3 depleted/cyberware-occupied units -->
+<span class="text-outline-variant text-body-md leading-none" title="Allocated to Cyberware">♘</span>
+<span class="text-outline-variant text-body-md leading-none" title="Allocated to Cyberware">♘</span>
+<span class="text-outline-variant text-body-md leading-none" title="Allocated to Cyberware">♘</span>
+</div>
+</div>
+<div class="flex items-center gap-space-sm">
+<span class="w-2 h-2 rounded-full bg-primary-container animate-pulse"></span>
+<span class="text-label-sm font-label-sm text-primary-container">CAPACITY: 68% (10/13 UNITS) STABLE</span>
+</div>
+</div>
+</div>
+</header>
+<!-- Main Content Area -->
+<main class="relative flex-1 flex items-center justify-center overflow-hidden px-margin py-space-xl">
+<!-- Dimmed & Blurred Underlying Onboarding Portal -->
+<div aria-hidden="true" class="absolute inset-0 max-w-7xl mx-auto px-margin py-space-xl grid grid-cols-12 gap-gutter opacity-25 blur-[3px] pointer-events-none select-none">
+<!-- Left 8 Columns: Onboarding Workflow -->
+<div class="col-span-8 flex flex-col gap-space-lg">
+<div class="bg-surface-container-low border border-outline-variant rounded-lg p-space-lg">
+<div class="flex items-center justify-between mb-space-md">
+<span class="text-label-md font-label-md text-primary-container">03 // CORTICAL CALIBRATION</span>
+<span class="text-label-sm font-label-sm text-tertiary px-space-sm py-space-xs bg-surface-container-high border border-outline-variant rounded">IN PROGRESS</span>
+</div>
+<h2 class="text-headline-md font-headline-md text-on-surface mb-space-sm">NEURAL-LINK SYNAPSE MAPPING</h2>
+<p class="text-body-md font-body-md text-on-surface-variant mb-space-lg">
+            Maintaining steady cranial telemetry while optical-nerve firmware v9.4 writes to primary cortex.
+          </p>
+<div class="w-full bg-surface-container-lowest h-2 rounded overflow-hidden border border-outline-variant">
+<div class="bg-primary-container h-full w-3/4"></div>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-gutter">
+<div class="bg-surface-container-low border border-outline-variant rounded-lg p-space-lg">
+<span class="text-label-sm font-label-sm text-on-surface-variant">HARDWARE MODULE</span>
+<p class="text-headline-sm font-headline-sm text-on-surface mt-space-xs">KIROSHI OPTIC MK.IV</p>
+<p class="text-body-sm font-body-sm text-primary-container mt-space-sm">SYNC: 94.2% LOCKED</p>
+</div>
+<div class="bg-surface-container-low border border-outline-variant rounded-lg p-space-lg">
+<span class="text-label-sm font-label-sm text-on-surface-variant">COMPLIANCE STATUS</span>
+<p class="text-headline-sm font-headline-sm text-on-surface mt-space-xs">WAIVER 44-B SIGNED</p>
+<p class="text-body-sm font-body-sm text-on-surface-variant mt-space-sm">CORP_ID: CW-884920</p>
+</div>
+</div>
+</div>
+<!-- Right 4 Columns: Biometric Telemetry -->
+<div class="col-span-4 bg-surface-container-low border border-outline-variant rounded-lg p-space-lg flex flex-col justify-between">
+<div>
+<span class="text-label-md font-label-md text-on-surface-variant">BIOMETRIC TELEMETRY</span>
+<div class="mt-space-md space-y-space-md">
+<div class="flex justify-between border-b border-outline-variant pb-space-sm">
+<span class="text-body-sm font-body-sm text-on-surface-variant">HEART RATE</span>
+<span class="text-label-md font-label-md text-primary-container">72 BPM</span>
+</div>
+<div class="flex justify-between border-b border-outline-variant pb-space-sm">
+<span class="text-body-sm font-body-sm text-on-surface-variant">CORTISOL</span>
+<span class="text-label-md font-label-md text-tertiary">ELEVATED</span>
+</div>
+<div class="flex justify-between">
+<span class="text-body-sm font-body-sm text-on-surface-variant">NEURAL LATENCY</span>
+<span class="text-label-md font-label-md text-primary-container">1.4 ms</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Dark Scrim Overlay -->
+<div class="absolute inset-0 bg-surface-container-lowest/75 backdrop-blur-sm z-10"></div>
+<!-- Dramatic Stack of Overlapping Exit-Intent Modals -->
+<div class="relative z-20 w-full max-w-xl mx-auto my-space-xl min-h-[400px] flex items-center justify-center">
+<!-- Modal 4 (Backmost / Deepest) -->
+<div class="absolute w-full max-w-md bg-surface-container-lowest border border-outline-variant rounded-lg p-space-lg transform -translate-x-12 -translate-y-12 opacity-60 pointer-events-none">
+<div class="flex items-center justify-between border-b border-outline-variant pb-space-sm mb-space-md">
+<span class="text-label-sm font-label-sm text-outline">SYS_ALERT // 0x04</span>
+<span class="text-label-sm font-label-sm text-secondary-container">LOCKED</span>
+</div>
+<h3 class="text-headline-sm font-headline-sm text-on-surface-variant mb-space-sm">ABORT PROTOCOL // 0x7F</h3>
+<p class="text-body-sm font-body-sm text-outline mb-space-lg">
+          Disconnecting mid-calibration will void your corporate indemnity clause.
+        </p>
+<div class="flex justify-end gap-space-sm">
+<span class="px-space-md py-space-xs border border-outline-variant text-label-sm font-label-sm text-outline rounded">Leave</span>
+<span class="px-space-md py-space-xs bg-surface-container-high text-label-sm font-label-sm text-on-surface-variant rounded">Stay</span>
+</div>
+</div>
+<!-- Modal 3 (Lower-Mid) -->
+<div class="absolute w-full max-w-md bg-surface-container-low border border-secondary-container/50 rounded-lg p-space-lg transform translate-x-10 -translate-y-8 opacity-80 glow-magenta pointer-events-none">
+<div class="flex items-center justify-between border-b border-outline-variant pb-space-sm mb-space-md">
+<span class="text-label-sm font-label-sm text-secondary">NEURAL_LINK // WARNING</span>
+<span class="text-label-sm font-label-sm text-secondary-container">ACTIVE</span>
+</div>
+<h3 class="text-headline-sm font-headline-sm text-on-surface mb-space-sm">WAIT // NEURAL SYNC ACTIVE</h3>
+<p class="text-body-sm font-body-sm text-on-surface-variant mb-space-lg">
+          Firmware write is at 68%. Unplugging now may cause permanent phantom-limb latency.
+        </p>
+<div class="flex justify-end gap-space-sm">
+<span class="px-space-md py-space-xs border border-secondary-container/60 text-label-sm font-label-sm text-secondary rounded">Leave</span>
+<span class="px-space-md py-space-xs bg-primary-container/20 border border-primary-container/50 text-label-sm font-label-sm text-primary-container rounded">Stay</span>
+</div>
+</div>
+<!-- Modal 2 (Just Behind Top Modal) -->
+<div class="absolute w-full max-w-md bg-surface-container border border-primary-container/40 rounded-lg p-space-lg transform -translate-x-5 translate-y-6 opacity-90 pointer-events-none">
+<div class="flex items-center justify-between border-b border-outline-variant pb-space-sm mb-space-md">
+<span class="text-label-sm font-label-sm text-primary-container">SESSION // EXIT_INTENT</span>
+<span class="text-label-sm font-label-sm text-tertiary">PENDING</span>
+</div>
+<h3 class="text-headline-sm font-headline-sm text-on-surface mb-space-sm">LEAVING SO SOON?</h3>
+<p class="text-body-sm font-body-sm text-on-surface-variant mb-space-lg">
+          Your scheduled surgical bay will be reassigned to the next compliant employee.
+        </p>
+<div class="flex justify-end gap-space-sm">
+<span class="px-space-md py-space-xs border border-outline-variant text-label-sm font-label-sm text-on-surface-variant rounded">Leave</span>
+<span class="px-space-md py-space-xs bg-primary-container text-label-sm font-label-sm text-on-primary-fixed rounded">Stay</span>
+</div>
+</div>
+<!-- Modal 1 (Topmost, Prominent Modal) -->
+<div class="relative w-full max-w-md bg-surface-container-low border border-primary-container rounded-lg p-space-lg glow-cyan z-30" id="top-modal">
+<!-- Top Bar -->
+<div class="flex items-center justify-between border-b border-outline-variant pb-space-md mb-space-md">
+<div class="flex items-center gap-space-sm">
+<span class="px-space-sm py-space-xs bg-secondary-container/20 border border-secondary-container rounded text-label-sm font-label-sm text-secondary flex items-center gap-1">
+<span>♚</span>
+<span>CHESS_LOCK // ZUGZWANG</span>
+</span>
+</div>
+<span class="text-label-sm font-label-sm text-on-surface-variant">ERR_099</span>
+</div>
+<!-- Title & Copy -->
+<h1 class="text-headline-md font-headline-md text-on-surface mb-space-sm">
+          ZUGZWANG: you must move.
+        </h1>
+<p class="text-body-md font-body-md text-on-surface-variant mb-space-lg">
+          Aborting your onboarding sequence now forfeits cortical calibration, voids your corporate hardware subsidy, and triggers a mandatory 100% restocking fee. Every available move carries a consequence.
+        </p>
+<!-- Telemetry Callout -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded p-space-md mb-space-lg flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-tertiary" style="font-size: 18px;">warning</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant">CALIBRATION PROGRESS</span>
+</div>
+<span class="text-label-md font-label-md text-primary-container">68% // UNSAVED</span>
+</div>
+<!-- Action Buttons -->
+<div class="flex items-center justify-end gap-space-md">
+<button class="px-space-lg py-space-sm bg-transparent border border-secondary-container text-secondary hover:bg-secondary-container/15 rounded text-label-md font-label-md uppercase transition-colors duration-150" id="btn-leave" type="button">
+            Leave
+          </button>
+<button class="px-space-lg py-space-sm bg-primary-container text-on-primary-fixed hover:bg-primary rounded text-label-md font-label-md font-bold uppercase glow-cyan-strong transition-all duration-150" id="btn-stay" type="button">
+            Stay
+          </button>
+</div>
+</div>
+</div>
+<!-- DEEP CHROME Mascot Widget (Bottom-Right) -->
+<div class="fixed bottom-20 right-6 z-40 flex flex-col items-end gap-space-sm">
+<div class="bg-surface-container-high border border-primary-container/60 rounded-lg px-space-md py-space-sm max-w-[220px] glow-cyan">
+<p class="text-body-sm font-body-sm text-on-surface">
+          "Every move makes it worse."
+        </p>
+</div>
+<div class="flex items-center gap-space-sm bg-surface-container-low border border-outline-variant rounded-full pl-space-md pr-space-sm py-space-xs">
+<span class="text-label-sm font-label-sm text-primary-container">DEEP CHROME</span>
+<div class="w-8 h-8 rounded-full bg-surface-container-high border border-primary-container flex items-center justify-center text-primary-container">
+<span class="material-symbols-outlined" style="font-size: 18px;">smart_toy</span>
+</div>
+</div>
+</div>
+</main>
+<!-- Footer -->
+<footer class="bg-surface-container-low dark:bg-surface-container-low border-t border-outline-variant dark:border-outline-variant z-30">
+<div class="flex flex-col md:flex-row justify-between items-center w-full max-w-7xl mx-auto px-margin py-space-lg gap-space-md">
+<p class="text-body-sm font-body-sm text-on-surface-variant dark:text-on-surface-variant">
+        © Chromewell. Limb is final. No refunds.
+      </p>
+<div class="flex items-center gap-space-lg">
+<a class="text-label-sm font-label-sm text-on-surface-variant dark:text-on-surface-variant hover:text-primary-container dark:hover:text-primary-container transition-colors duration-150" href="#">Legal Disclaimer</a>
+<a class="text-label-sm font-label-sm text-on-surface-variant dark:text-on-surface-variant hover:text-primary-container dark:hover:text-primary-container transition-colors duration-150" href="#">Biometric Policy</a>
+<a class="text-label-sm font-label-sm text-on-surface-variant dark:text-on-surface-variant hover:text-primary-container dark:hover:text-primary-container transition-colors duration-150" href="#">Terms of Integration</a>
+</div>
+</div>
+</footer>
+<script>
+    const btnStay = document.getElementById('btn-stay');
+    const btnLeave = document.getElementById('btn-leave');
+    const topModal = document.getElementById('top-modal');
+
+    btnStay.addEventListener('click', () => {
+      topModal.classList.add('opacity-90');
+      btnStay.textContent = 'RESUMING...';
+      setTimeout(() => {
+        btnStay.textContent = 'Stay';
+        topModal.classList.remove('opacity-90');
+      }, 900);
+    });
+
+    btnLeave.addEventListener('click', () => {
+      btnLeave.textContent = 'LOCKED';
+      setTimeout(() => {
+        btnLeave.textContent = 'Leave';
+      }, 900);
+    });
+  </script>
+</body></html>

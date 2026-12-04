@@ -1,0 +1,119 @@
+{
+  "source": "Stitch MCP",
+  "projectId": "13187794138334905680",
+  "projectTitle": "Chromewell Cyberware Onboarding Portal",
+  "exportedAt": "2026-12-04T18:48:43.485Z",
+  "note": "Raw design exports. Not used by the Vite build; reference only.",
+  "screens": [
+    {
+      "index": 0,
+      "slug": "00-landing",
+      "title": "CHROMEWELL — Cyberware Clinic Onboarding Portal",
+      "device": "DESKTOP",
+      "width": "2560",
+      "height": "2048",
+      "resource": "projects/13187794138334905680/screens/bf571eb697bb4c3c80d1733942c03416",
+      "html": "screens/00-landing.html",
+      "screenshot": "screens/00-landing.png"
+    },
+    {
+      "index": 1,
+      "slug": "01-name",
+      "title": "CHROMEWELL — Step 1: Enter Your Name",
+      "device": "DESKTOP",
+      "width": "2560",
+      "height": "2048",
+      "resource": "projects/13187794138334905680/screens/a64d903ddff944cd96969e4275a205cc",
+      "html": "screens/01-name.html",
+      "screenshot": "screens/01-name.png"
+    },
+    {
+      "index": 2,
+      "slug": "02-human",
+      "title": "CHROMEWELL — Step 2: Prove You're Human",
+      "device": "DESKTOP",
+      "width": "2560",
+      "height": "2048",
+      "resource": "projects/13187794138334905680/screens/80779e190c2341acbcb4653a27d22f6b",
+      "html": "screens/02-human.html",
+      "screenshot": "screens/02-human.png"
+    },
+    {
+      "index": 3,
+      "slug": "02-human-alt",
+      "title": "CHROMEWELL — Step 2: Prove You're Human",
+      "device": "DESKTOP",
+      "width": "2560",
+      "height": "2048",
+      "resource": "projects/13187794138334905680/screens/5a6f82893be040dca8802865cdf0f805",
+      "html": "screens/02-human-alt.html",
+      "screenshot": "screens/02-human-alt.png"
+    },
+    {
+      "index": 4,
+      "slug": "03-consent",
+      "title": "CHROMEWELL — Step 3: Consent Gauntlet",
+      "device": "DESKTOP",
+      "width": "2560",
+      "height": "2048",
+      "resource": "projects/13187794138334905680/screens/d6f6bebc27354569839cbacb8bd98fae",
+      "html": "screens/03-consent.html",
+      "screenshot": "screens/03-consent.png"
+    },
+    {
+      "index": 5,
+      "slug": "04-pawn-shop",
+      "title": "CHROMEWELL — Step 4: Pawn Shop: Upgrades",
+      "device": "DESKTOP",
+      "width": "2560",
+      "height": "2086",
+      "resource": "projects/13187794138334905680/screens/369d43e6d5d641eabadf32dcc1a7d3f1",
+      "html": "screens/04-pawn-shop.html",
+      "screenshot": "screens/04-pawn-shop.png"
+    },
+    {
+      "index": 6,
+      "slug": "05-neural-id",
+      "title": "CHROMEWELL — Step 5: Neural Link ID",
+      "device": "DESKTOP",
+      "width": "2560",
+      "height": "2048",
+      "resource": "projects/13187794138334905680/screens/2136c61e3c914fbda9fe3ce2110d893d",
+      "html": "screens/05-neural-id.html",
+      "screenshot": "screens/05-neural-id.png"
+    },
+    {
+      "index": 7,
+      "slug": "06-checkout",
+      "title": "CHROMEWELL — Step 6: Checkout",
+      "device": "DESKTOP",
+      "width": "2560",
+      "height": "2048",
+      "resource": "projects/13187794138334905680/screens/98497d9aae8c42778b759f368336efc1",
+      "html": "screens/06-checkout.html",
+      "screenshot": "screens/06-checkout.png"
+    },
+    {
+      "index": 8,
+      "slug": "07-exit",
+      "title": "CHROMEWELL — Step 7: Leaving So Soon?",
+      "device": "DESKTOP",
+      "width": "2560",
+      "height": "2048",
+      "resource": "projects/13187794138334905680/screens/f0e4efd6d058441ab53759640d7604e4",
+      "html": "screens/07-exit.html",
+      "screenshot": "screens/07-exit.png"
+    },
+    {
+      "index": 9,
+      "slug": "08-ending",
+      "title": "CHROMEWELL — Step 8: Fool's Mate in 2 moves.",
+      "device": "DESKTOP",
+      "width": "2560",
+      "height": "2048",
+      "resource": "projects/13187794138334905680/screens/ab232cc453ee4cd39837190aedcace91",
+      "html": "screens/08-ending.html",
+      "screenshot": "screens/08-ending.png"
+    }
+  ]
+}

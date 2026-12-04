@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>CHROMEWELL // Pawn Shop: Upgrades.</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "tertiary-fixed-dim": "#bdd200",
+            "error-container": "#93000a",
+            "primary": "#c3f5ff",
+            "on-tertiary-container": "#545e00",
+            "on-background": "#dee2f2",
+            "primary-fixed-dim": "#00daf3",
+            "surface-bright": "#343946",
+            "surface": "#0e131e",
+            "on-primary-fixed": "#001f24",
+            "on-tertiary-fixed-variant": "#434b00",
+            "on-primary-container": "#00626e",
+            "inverse-surface": "#dee2f2",
+            "surface-container-highest": "#303541",
+            "surface-container-high": "#252a36",
+            "surface-tint": "#00daf3",
+            "primary-container": "#00e5ff",
+            "inverse-on-surface": "#2b303c",
+            "tertiary": "#e2f934",
+            "secondary": "#ffb0ca",
+            "on-error": "#690005",
+            "outline": "#849396",
+            "surface-variant": "#303541",
+            "on-surface-variant": "#bac9cc",
+            "inverse-primary": "#006875",
+            "on-secondary-fixed-variant": "#8d004e",
+            "on-tertiary": "#2d3400",
+            "tertiary-container": "#c6dc04",
+            "secondary-fixed-dim": "#ffb0ca",
+            "on-tertiary-fixed": "#1a1e00",
+            "surface-container-low": "#171b27",
+            "error": "#ffb4ab",
+            "primary-fixed": "#9cf0ff",
+            "outline-variant": "#3b494c",
+            "on-secondary-fixed": "#3e001f",
+            "secondary-fixed": "#ffd9e3",
+            "surface-dim": "#0e131e",
+            "surface-container": "#1b1f2b",
+            "secondary-container": "#e1007f",
+            "on-primary-fixed-variant": "#004f58",
+            "on-primary": "#00363d",
+            "on-secondary": "#640035",
+            "on-secondary-container": "#fffbff",
+            "on-error-container": "#ffdad6",
+            "surface-container-lowest": "#090e19",
+            "on-surface": "#dee2f2",
+            "tertiary-fixed": "#d8ef28",
+            "background": "#0e131e"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "space-sm": "0.5rem",
+            "space-lg": "1.5rem",
+            "space-xl": "2rem",
+            "space-xs": "0.25rem",
+            "margin": "1.5rem",
+            "space-md": "1rem",
+            "gutter": "1rem"
+          },
+          "fontFamily": {
+            "label-lg": ["JetBrains Mono"],
+            "body-md": ["Inter"],
+            "headline-md": ["JetBrains Mono"],
+            "headline-lg-mobile": ["JetBrains Mono"],
+            "label-sm": ["JetBrains Mono"],
+            "headline-sm": ["JetBrains Mono"],
+            "body-lg": ["Inter"],
+            "body-sm": ["Inter"],
+            "headline-lg": ["JetBrains Mono"],
+            "label-md": ["JetBrains Mono"]
+          },
+          "fontSize": {
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.04em", "fontWeight": "500" }],
+            "body-md": ["14px", { "lineHeight": "20px", "letterSpacing": "0em", "fontWeight": "400" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "headline-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "label-sm": ["10px", { "lineHeight": "14px", "letterSpacing": "0.08em", "fontWeight": "600" }],
+            "headline-sm": ["18px", { "lineHeight": "26px", "letterSpacing": "0em", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "letterSpacing": "0em", "fontWeight": "400" }],
+            "body-sm": ["12px", { "lineHeight": "18px", "letterSpacing": "0.01em", "fontWeight": "400" }],
+            "headline-lg": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.06em", "fontWeight": "500" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    .cyan-glow {
+      box-shadow: 0 0 12px rgba(0, 229, 255, 0.2);
+    }
+    .magenta-glow {
+      box-shadow: 0 0 16px rgba(225, 0, 127, 0.25);
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body-md text-body-md min-h-screen flex flex-col selection:bg-primary-container selection:text-on-primary-fixed">
+<!-- TopNavBar -->
+<header class="bg-surface-container-low dark:bg-surface-container-low sticky top-0 z-40">
+<div class="flex justify-between items-center w-full max-w-7xl mx-auto px-margin py-space-md">
+<div class="flex items-center gap-space-md">
+<a class="flex items-center gap-space-sm" href="#">
+<span class="material-symbols-outlined text-primary-container" style="font-variation-settings: 'FILL' 1;">memory</span>
+<span class="text-headline-sm font-headline-sm font-bold text-primary-container dark:text-primary-container tracking-tight">CHROMEWELL</span>
+</a>
+<span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded bg-surface-container-high border border-outline-variant text-label-sm font-label-sm text-on-surface-variant">
+          CLINIC PORTAL v4.2
+        </span>
+</div>
+<nav class="hidden md:flex items-center gap-space-lg">
+<a class="text-label-md font-label-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface px-2 py-1 rounded transition-colors duration-150" href="#">Home</a>
+<a class="text-label-md font-label-md text-primary-container dark:text-primary-container border-b-2 border-primary-container dark:border-primary-container pb-1 px-2 py-1 transition-colors duration-150" href="#">Upgrades</a>
+<a class="text-label-md font-label-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface px-2 py-1 rounded transition-colors duration-150" href="#">Orders</a>
+<a class="text-label-md font-label-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface px-2 py-1 rounded transition-colors duration-150" href="#">Help</a>
+</nav>
+</div>
+</header>
+<!-- Humanity Bar -->
+<div class="bg-surface-container-lowest border-y border-outline-variant">
+<div class="max-w-7xl mx-auto px-margin py-2.5 flex flex-wrap items-center justify-between gap-space-md">
+<div class="flex items-center gap-space-md">
+<span class="font-label-md text-label-md text-on-surface-variant tracking-wider">HUMANITY</span>
+<div aria-label="Humanity capacity units" class="flex items-center gap-1">
+<span class="material-symbols-outlined text-primary-container text-base" style="font-variation-settings: 'FILL' 1;">chess_pawn</span>
+<span class="material-symbols-outlined text-primary-container text-base" style="font-variation-settings: 'FILL' 1;">chess_pawn</span>
+<span class="material-symbols-outlined text-primary-container text-base" style="font-variation-settings: 'FILL' 1;">chess_pawn</span>
+<span class="material-symbols-outlined text-primary-container text-base" style="font-variation-settings: 'FILL' 1;">chess_pawn</span>
+<span class="material-symbols-outlined text-primary-container text-base" style="font-variation-settings: 'FILL' 1;">chess_pawn</span>
+<span class="material-symbols-outlined text-primary-container text-base" style="font-variation-settings: 'FILL' 1;">chess_pawn</span>
+<span class="material-symbols-outlined text-primary-container text-base" style="font-variation-settings: 'FILL' 1;">chess_pawn</span>
+<span class="material-symbols-outlined text-primary-container text-base" style="font-variation-settings: 'FILL' 1;">chess_pawn</span>
+<span class="material-symbols-outlined text-primary-container text-base" style="font-variation-settings: 'FILL' 1;">chess_pawn</span>
+<span class="material-symbols-outlined text-primary-container text-base" style="font-variation-settings: 'FILL' 1;">chess_pawn</span>
+<span class="material-symbols-outlined text-outline-variant text-base">chess_pawn</span>
+<span class="material-symbols-outlined text-outline-variant text-base">chess_pawn</span>
+<span class="material-symbols-outlined text-outline-variant text-base">chess_pawn</span>
+</div>
+</div>
+<div class="flex items-center gap-space-sm">
+<span class="w-2 h-2 rounded-full bg-primary-container cyan-glow"></span>
+<span class="font-label-md text-label-md text-on-surface">CAPACITY: 68% (10/13 UNITS)</span>
+<span class="px-2 py-0.5 rounded bg-primary-container/10 border border-primary-container/40 font-label-sm text-label-sm text-primary-container">STABLE</span>
+</div>
+</div>
+</div>
+<!-- Main Workspace -->
+<main class="flex-1 w-full max-w-7xl mx-auto px-margin py-space-xl">
+<!-- Top Workspace Header + Neural Net Worth Widget -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start mb-space-xl">
+<!-- Left: Step Indicator & Title -->
+<div class="lg:col-span-8 space-y-space-md">
+<div class="flex items-center justify-between max-w-md">
+<span class="font-label-md text-label-md text-primary-container">04 // ACTIVATION</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">STEP 4 OF 4</span>
+</div>
+<div class="w-full max-w-md h-1.5 bg-surface-container-high rounded-full overflow-hidden border border-outline-variant/50">
+<div class="h-full w-full bg-primary-container cyan-glow"></div>
+</div>
+<div class="pt-2">
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">PAWN SHOP: UPGRADES.</h1>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1 max-w-2xl">
+            Select approved corporate cyberware modules for immediate neural-link integration. All hardware is calibrated to your biometric profile.
+          </p>
+</div>
+</div>
+<!-- Right: Neural Net Worth Cart Total Widget -->
+<div class="lg:col-span-4 bg-surface-container-low border border-outline-variant rounded-lg p-space-lg flex flex-col gap-space-md">
+<div class="flex items-center justify-between border-b border-outline-variant/60 pb-space-sm">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary-container text-lg">account_balance_wallet</span>
+<span class="font-label-md text-label-md text-on-surface">NEURAL NET WORTH</span>
+</div>
+<span class="px-2 py-0.5 rounded bg-primary-container/10 border border-primary-container/40 font-label-sm text-label-sm text-primary-container" id="selected-count-badge">
+            1 SELECTED
+          </span>
+</div>
+<div class="flex items-baseline justify-between">
+<span class="font-body-sm text-body-sm text-on-surface-variant">INTEGRATION TOTAL</span>
+<span class="font-headline-md text-headline-md text-primary-container" id="cart-total">₡4,200</span>
+</div>
+<button class="w-full py-2.5 px-4 rounded bg-primary-container text-on-primary-fixed font-label-md text-label-md font-bold tracking-wider hover:bg-primary transition-all duration-150 cyan-glow flex items-center justify-center gap-2" id="checkout-btn" type="button">
+<span>CONFIRM &amp; INTEGRATE</span>
+<span class="material-symbols-outlined text-base">arrow_forward</span>
+</button>
+</div>
+</div>
+<!-- Queen's Gambit Promotional Banner -->
+<section class="mb-space-xl relative overflow-hidden rounded-lg bg-surface-container border border-secondary-container/60 magenta-glow p-space-lg">
+<div class="absolute inset-0 bg-gradient-to-r from-secondary-container/15 via-surface-container to-primary-container/10 pointer-events-none"></div>
+<div class="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-space-lg">
+<div class="flex items-start sm:items-center gap-space-md">
+<div class="w-12 h-12 rounded-lg bg-secondary-container/20 border border-secondary-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-secondary text-2xl" style="font-variation-settings: 'FILL' 1;">chess_queen</span>
+</div>
+<div>
+<div class="flex items-center gap-2 mb-1">
+<span class="px-2 py-0.5 rounded bg-secondary-container/20 border border-secondary-container/60 font-label-sm text-label-sm text-secondary">
+                QUEEN'S GAMBIT PROMO
+              </span>
+<span class="font-label-sm text-label-sm text-primary-container">LIMITED CORPORATE TIER</span>
+</div>
+<h2 class="font-headline-md text-headline-md text-on-surface">
+              FREE upgrade<span class="text-secondary">*</span>
+</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+              *Complimentary neural-sync calibration included when bundling 2+ Tier-1 cyberware modules.
+            </p>
+</div>
+</div>
+<button class="shrink-0 px-4 py-2 rounded bg-surface-container-high border border-primary-container/50 text-primary-container font-label-md text-label-md hover:bg-primary-container hover:text-on-primary-fixed transition-colors duration-150" type="button">
+          APPLY GAMBIT
+        </button>
+</div>
+</section>
+<!-- Product Grid -->
+<section aria-label="Cyberware Upgrades">
+<div class="grid grid-cols-1 md:grid-cols-3 gap-space-lg">
+<!-- Card 1: Optic Nerve -->
+<article class="upgrade-card bg-surface-container-low border border-primary-container/50 rounded-lg overflow-hidden flex flex-col transition-all duration-150 hover:border-primary-container">
+<div class="relative h-48 w-full bg-surface-container-lowest overflow-hidden border-b border-outline-variant/60">
+<img class="w-full h-full object-cover" data-alt="A close-up clinical macro photograph of a sleek cybernetic optic nerve implant resting on a dark matte surgical tray. Glowing cyan fiber-optic filaments and brushed titanium micro-sensors contrast against a deep navy background, illuminated by sterile overhead laboratory lighting in a high-tech cyberpunk aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB8-fH_7xecTpQG4pP0G_WIzsW4I-YlL00n2j-zFOIZRPQBMU1QfiR-N-pPgAcxNji3HwoSkFtUAfbAHlL5oW1x9WxaJmV7F1yfkrGCCX2BYz54S0O2Xa7F-st432MxOdJ-hzKdJmA-N1pDVb3j8Z-lEUrbQNK1IAvzRpBA5u0Ty-HWkgqLXPrtTPTEpOvSzbvP7cFUZ6KpNz9A9d32Qc7tmLN23Ux746Gb9sjmdgrG"/>
+<span class="absolute top-3 left-3 px-2 py-0.5 rounded bg-surface-container-lowest/90 border border-primary-container/40 font-label-sm text-label-sm text-primary-container">
+              OCULAR // MK-IV
+            </span>
+</div>
+<div class="p-space-lg flex-1 flex flex-col justify-between gap-space-md">
+<div>
+<div class="flex items-start justify-between gap-2">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Optic Nerve</h3>
+<span class="font-headline-sm text-headline-sm text-primary-container">₡4,200</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-2">
+                240Hz thermal-spectrum HUD overlay with zero-latency corporate threat-tagging and auto-dimming glare filters.
+              </p>
+<div class="mt-space-md pt-space-sm border-t border-outline-variant/40 flex items-center justify-between font-label-sm text-label-sm text-on-surface-variant">
+<span>HUMANITY COST: 1 UNIT</span>
+<span class="text-primary-container">SYNC: 99.4%</span>
+</div>
+</div>
+<label class="flex items-center justify-between p-3 rounded bg-surface-container-lowest border border-outline-variant cursor-pointer hover:border-primary-container/60 transition-colors">
+<span class="font-label-md text-label-md text-on-surface">SELECT FOR INTEGRATION</span>
+<input checked="" class="upgrade-checkbox w-4 h-4 rounded bg-surface-container-low border-outline text-primary-container focus:ring-primary-container focus:ring-offset-0" data-name="Optic Nerve" data-price="4200" type="checkbox"/>
+</label>
+</div>
+</article>
+<!-- Card 2: Arm & Leg Day -->
+<article class="upgrade-card bg-surface-container-low border border-outline-variant rounded-lg overflow-hidden flex flex-col transition-all duration-150 hover:border-primary-container/60">
+<div class="relative h-48 w-full bg-surface-container-lowest overflow-hidden border-b border-outline-variant/60">
+<img class="w-full h-full object-cover" data-alt="A high-contrast studio photograph of an articulated carbon-fiber and titanium cybernetic limb actuator in a dark biotech clinic. Subtle cyan diagnostic LEDs illuminate the hydraulic joints against a deep slate background, evoking clinical precision and futuristic cyberpunk engineering." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD7VDpTHoErQ6HFY5cinlRvXWes2tb3Bemc7INm6pQ0RUQ7GF3kVdA6XWndsITQ2vt-YuLQjiSwcfj7xa4KDBli9pvIVakwcVwZSHBCW9ZoUAqu_4XB50zRmk436mxXFDM7AE1P34TrZVMk6G7PpIWDULQAOGanLXDzqtm6-EFpZPanVBOsJoyp0dZsJPZJhxYleRmRUlOzdyHI-wIWTA0wnDlwjijQntdPgOnzMoOS"/>
+<span class="absolute top-3 left-3 px-2 py-0.5 rounded bg-surface-container-lowest/90 border border-outline-variant font-label-sm text-label-sm text-on-surface-variant">
+              MYOMER // HEAVY
+            </span>
+</div>
+<div class="p-space-lg flex-1 flex flex-col justify-between gap-space-md">
+<div>
+<div class="flex items-start justify-between gap-2">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Arm &amp; Leg Day</h3>
+<span class="font-headline-sm text-headline-sm text-primary-container">₡8,500</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-2">
+                Bilateral carbon-weave myomer reinforcement. Increases deadlift torque by 320% with shock-dampening ankle servos.
+              </p>
+<div class="mt-space-md pt-space-sm border-t border-outline-variant/40 flex items-center justify-between font-label-sm text-label-sm text-on-surface-variant">
+<span>HUMANITY COST: 2 UNITS</span>
+<span class="text-tertiary">CALIBRATION REQ.</span>
+</div>
+</div>
+<label class="flex items-center justify-between p-3 rounded bg-surface-container-lowest border border-outline-variant cursor-pointer hover:border-primary-container/60 transition-colors">
+<span class="font-label-md text-label-md text-on-surface">SELECT FOR INTEGRATION</span>
+<input class="upgrade-checkbox w-4 h-4 rounded bg-surface-container-low border-outline text-primary-container focus:ring-primary-container focus:ring-offset-0" data-name="Arm &amp; Leg Day" data-price="8500" type="checkbox"/>
+</label>
+</div>
+</article>
+<!-- Card 3: Kidney Bean -->
+<article class="upgrade-card bg-surface-container-low border border-outline-variant rounded-lg overflow-hidden flex flex-col transition-all duration-150 hover:border-primary-container/60">
+<div class="relative h-48 w-full bg-surface-container-lowest overflow-hidden border-b border-outline-variant/60">
+<img class="w-full h-full object-cover" data-alt="A clinical product shot of a compact synthetic bio-filtration organ module encased in translucent medical polymer and brushed steel. Soft magenta and cyan internal fluid indicators glow subtly inside a dark sterile laboratory environment, matching a high-tech enterprise cyberpunk aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBQ4GnwT-CEpZUbZlJME44j_nRJ6VIxrzq9aE9SVrhFr9V-N9KJWlmYnh78TDMaQdaB_2bNd6Fuo1RP6cxpS64M-7u_hlUfcMMjCKDjB2nAaW91vIa0MhZQAqhZc1MBlQI617PSVnx5XYSRVGnhmdTN5D19xPaJ2JfPvbyBVcUkQ7tDFK25Ws8Op6rDoJZIOGznskQcYaEVd9oRiBIb1NGjvDuIP79LLb_A4QbszLfD"/>
+<span class="absolute top-3 left-3 px-2 py-0.5 rounded bg-surface-container-lowest/90 border border-outline-variant font-label-sm text-label-sm text-on-surface-variant">
+              BIO-FILTER // V2
+            </span>
+</div>
+<div class="p-space-lg flex-1 flex flex-col justify-between gap-space-md">
+<div>
+<div class="flex items-start justify-between gap-2">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Kidney Bean</h3>
+<span class="font-headline-sm text-headline-sm text-primary-container">₡2,900</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-2">
+                Closed-loop synthetic toxin scrubber. Neutralizes industrial solvents, synthetic stimulants, and heavy-metal buildup.
+              </p>
+<div class="mt-space-md pt-space-sm border-t border-outline-variant/40 flex items-center justify-between font-label-sm text-label-sm text-on-surface-variant">
+<span>HUMANITY COST: 1 UNIT</span>
+<span class="text-primary-container">SYNC: 98.1%</span>
+</div>
+</div>
+<label class="flex items-center justify-between p-3 rounded bg-surface-container-lowest border border-outline-variant cursor-pointer hover:border-primary-container/60 transition-colors">
+<span class="font-label-md text-label-md text-on-surface">SELECT FOR INTEGRATION</span>
+<input class="upgrade-checkbox w-4 h-4 rounded bg-surface-container-low border-outline text-primary-container focus:ring-primary-container focus:ring-offset-0" data-name="Kidney Bean" data-price="2900" type="checkbox"/>
+</label>
+</div>
+</article>
+</div>
+</section>
+</main>
+<!-- DEEP CHROME Mascot (Bottom-Right Corner) -->
+<div class="fixed bottom-20 right-6 z-30 flex items-end gap-3 max-w-xs">
+<div class="bg-surface-container-high border border-primary-container/50 rounded-lg p-3 cyan-glow">
+<div class="flex items-center gap-1.5 mb-1">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-container"></span>
+<span class="font-label-sm text-label-sm text-primary-container">DEEP CHROME</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface">
+        "Optic Nerve pairs nicely with your current neural-link. Remember: limb is final!"
+      </p>
+</div>
+<div class="w-12 h-12 rounded-lg bg-surface-container-low border border-primary-container flex items-center justify-center shrink-0 cyan-glow">
+<span class="material-symbols-outlined text-primary-container text-2xl" style="font-variation-settings: 'FILL' 1;">smart_toy</span>
+</div>
+</div>
+<!-- Footer -->
+<footer class="bg-surface-container-low dark:bg-surface-container-low border-t border-outline-variant dark:border-outline-variant mt-auto">
+<div class="flex flex-col md:flex-row justify-between items-center w-full max-w-7xl mx-auto px-margin py-space-lg gap-space-md">
+<p class="font-label-sm text-label-sm text-on-surface-variant dark:text-on-surface-variant">
+        © Chromewell. Limb is final. No refunds.
+      </p>
+<div class="flex flex-wrap items-center gap-space-lg">
+<a class="font-label-sm text-label-sm text-on-surface-variant dark:text-on-surface-variant hover:text-primary-container dark:hover:text-primary-container transition-colors duration-150" href="#">Legal Disclaimer</a>
+<a class="font-label-sm text-label-sm text-on-surface-variant dark:text-on-surface-variant hover:text-primary-container dark:hover:text-primary-container transition-colors duration-150" href="#">Biometric Policy</a>
+<a class="font-label-sm text-label-sm text-on-surface-variant dark:text-on-surface-variant hover:text-primary-container dark:hover:text-primary-container transition-colors duration-150" href="#">Terms of Integration</a>
+</div>
+</div>
+</footer>
+<script>
+    (function () {
+      const checkboxes = document.querySelectorAll('.upgrade-checkbox');
+      const totalEl = document.getElementById('cart-total');
+      const countBadge = document.getElementById('selected-count-badge');
+
+      function updateCart() {
+        let total = 0;
+        let count = 0;
+
+        checkboxes.forEach((cb) => {
+          const card = cb.closest('.upgrade-card');
+          if (cb.checked) {
+            total += Number(cb.dataset.price || 0);
+            count += 1;
+            card.classList.add('border-primary-container/50');
+            card.classList.remove('border-outline-variant');
+          } else {
+            card.classList.remove('border-primary-container/50');
+            card.classList.add('border-outline-variant');
+          }
+        });
+
+        totalEl.textContent = '₡' + total.toLocaleString('en-US');
+        countBadge.textContent = count + ' SELECTED';
+      }
+
+      checkboxes.forEach((cb) => cb.addEventListener('change', updateCart));
+    })();
+  </script>
+</body></html>

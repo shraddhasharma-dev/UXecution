@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>CHROMEWELL // CLINIC PORTAL v4.2</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-secondary": "#640035",
+            "primary-fixed-dim": "#00daf3",
+            "primary-fixed": "#9cf0ff",
+            "tertiary-fixed-dim": "#bdd200",
+            "on-surface": "#dee2f2",
+            "surface-variant": "#303541",
+            "on-surface-variant": "#bac9cc",
+            "on-error-container": "#ffdad6",
+            "on-primary-fixed": "#001f24",
+            "on-secondary-fixed": "#3e001f",
+            "on-tertiary-container": "#545e00",
+            "on-secondary-container": "#fffbff",
+            "surface-tint": "#00daf3",
+            "on-tertiary-fixed": "#1a1e00",
+            "on-primary-fixed-variant": "#004f58",
+            "on-tertiary-fixed-variant": "#434b00",
+            "background": "#0e131e",
+            "inverse-surface": "#dee2f2",
+            "primary": "#c3f5ff",
+            "surface-container-lowest": "#090e19",
+            "on-error": "#690005",
+            "surface-bright": "#343946",
+            "tertiary": "#e2f934",
+            "surface-container-low": "#171b27",
+            "inverse-on-surface": "#2b303c",
+            "error": "#ffb4ab",
+            "primary-container": "#00e5ff",
+            "on-primary": "#00363d",
+            "on-primary-container": "#00626e",
+            "error-container": "#93000a",
+            "surface-container": "#1b1f2b",
+            "on-secondary-fixed-variant": "#8d004e",
+            "tertiary-fixed": "#d8ef28",
+            "outline": "#849396",
+            "on-tertiary": "#2d3400",
+            "secondary-fixed-dim": "#ffb0ca",
+            "outline-variant": "#3b494c",
+            "surface-container-high": "#252a36",
+            "tertiary-container": "#c6dc04",
+            "secondary-container": "#e1007f",
+            "surface-dim": "#0e131e",
+            "inverse-primary": "#006875",
+            "on-background": "#dee2f2",
+            "secondary-fixed": "#ffd9e3",
+            "secondary": "#ffb0ca",
+            "surface-container-highest": "#303541",
+            "surface": "#0e131e"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "space-lg": "1.5rem",
+            "gutter": "1rem",
+            "space-xs": "0.25rem",
+            "space-md": "1rem",
+            "space-xl": "2rem",
+            "margin": "1.5rem",
+            "space-sm": "0.5rem"
+          },
+          "fontFamily": {
+            "headline-md": [
+              "JetBrains Mono"
+            ],
+            "body-lg": [
+              "Inter"
+            ],
+            "headline-lg": [
+              "JetBrains Mono"
+            ],
+            "label-sm": [
+              "JetBrains Mono"
+            ],
+            "label-md": [
+              "JetBrains Mono"
+            ],
+            "headline-lg-mobile": [
+              "JetBrains Mono"
+            ],
+            "body-md": [
+              "Inter"
+            ],
+            "body-sm": [
+              "Inter"
+            ],
+            "headline-sm": [
+              "JetBrains Mono"
+            ],
+            "label-lg": [
+              "JetBrains Mono"
+            ]
+          },
+          "fontSize": {
+            "headline-md": [
+              "24px",
+              {
+                "lineHeight": "32px",
+                "letterSpacing": "-0.01em",
+                "fontWeight": "600"
+              }
+            ],
+            "body-lg": [
+              "16px",
+              {
+                "lineHeight": "24px",
+                "letterSpacing": "0em",
+                "fontWeight": "400"
+              }
+            ],
+            "headline-lg": [
+              "36px",
+              {
+                "lineHeight": "44px",
+                "letterSpacing": "-0.02em",
+                "fontWeight": "700"
+              }
+            ],
+            "label-sm": [
+              "10px",
+              {
+                "lineHeight": "14px",
+                "letterSpacing": "0.08em",
+                "fontWeight": "600"
+              }
+            ],
+            "label-md": [
+              "12px",
+              {
+                "lineHeight": "16px",
+                "letterSpacing": "0.06em",
+                "fontWeight": "500"
+              }
+            ],
+            "headline-lg-mobile": [
+              "28px",
+              {
+                "lineHeight": "36px",
+                "letterSpacing": "-0.02em",
+                "fontWeight": "700"
+              }
+            ],
+            "body-md": [
+              "14px",
+              {
+                "lineHeight": "20px",
+                "letterSpacing": "0em",
+                "fontWeight": "400"
+              }
+            ],
+            "body-sm": [
+              "12px",
+              {
+                "lineHeight": "18px",
+                "letterSpacing": "0.01em",
+                "fontWeight": "400"
+              }
+            ],
+            "headline-sm": [
+              "18px",
+              {
+                "lineHeight": "26px",
+                "letterSpacing": "0em",
+                "fontWeight": "600"
+              }
+            ],
+            "label-lg": [
+              "14px",
+              {
+                "lineHeight": "20px",
+                "letterSpacing": "0.04em",
+                "fontWeight": "500"
+              }
+            ]
+          }
+        },
+      },
+    }
+  </script>
+<style>
+    .cyan-glow {
+      box-shadow: 0 0 12px rgba(0, 229, 255, 0.2);
+    }
+    .magenta-glow {
+      box-shadow: 0 0 12px rgba(225, 0, 127, 0.25);
+    }
+    .grid-bg {
+      background-image: 
+        linear-gradient(to right, rgba(59, 73, 76, 0.12) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(59, 73, 76, 0.12) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+    @keyframes scanline {
+      0% { transform: translateY(-100%); }
+      100% { transform: translateY(100%); }
+    }
+    .eye-scan {
+      animation: scanline 2.8s linear infinite;
+    }
+  </style>
+</head>
+<body class="bg-background text-on-surface font-body-md text-body-md min-h-screen flex flex-col grid-bg relative overflow-x-hidden">
+<!-- TopNavBar -->
+<header class="bg-surface-container-low dark:bg-surface-container-low border-b border-outline-variant dark:border-outline-variant w-full sticky top-0 z-30">
+<div class="flex justify-between items-center w-full max-w-7xl mx-auto px-margin py-space-md">
+<div class="flex items-center gap-space-md">
+<a class="text-headline-sm font-headline-sm font-bold text-primary-container dark:text-primary-container tracking-tight flex items-center gap-space-sm" href="#">
+<span class="w-2.5 h-2.5 bg-primary-container rounded-DEFAULT cyan-glow inline-block"></span>
+          CHROMEWELL
+        </a>
+<span class="font-label-sm text-label-sm bg-primary-container/10 text-primary-container border border-primary-container/30 px-2 py-0.5 rounded-lg">
+          CLINIC PORTAL v4.2
+        </span>
+</div>
+<nav class="hidden md:flex items-center gap-space-lg">
+<a class="font-label-md text-label-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface px-2.5 py-1.5 rounded-DEFAULT transition-colors duration-150" href="#">Home</a>
+<a class="font-label-md text-label-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface px-2.5 py-1.5 rounded-DEFAULT transition-colors duration-150" href="#">Upgrades</a>
+<a class="font-label-md text-label-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface px-2.5 py-1.5 rounded-DEFAULT transition-colors duration-150" href="#">Orders</a>
+<a class="font-label-md text-label-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface px-2.5 py-1.5 rounded-DEFAULT transition-colors duration-150" href="#">Help</a>
+</nav>
+</div>
+</header>
+<!-- Humanity Bar -->
+<section class="bg-surface-container-lowest border-b border-outline-variant w-full">
+<div class="max-w-7xl mx-auto px-margin py-space-sm flex flex-col sm:flex-row justify-between items-center gap-space-sm">
+<div class="flex items-center gap-space-sm">
+<span class="font-label-sm text-label-sm text-on-surface-variant mr-1">HUMANITY:</span>
+<div class="flex items-center gap-1" title="10 of 13 Biometric Units Active">
+<!-- 10 Active Units -->
+<span class="text-primary-container text-body-lg leading-none" title="Unit 01">♔</span>
+<span class="text-primary-container text-body-lg leading-none" title="Unit 02">♕</span>
+<span class="text-primary-container text-body-lg leading-none" title="Unit 03">♖</span>
+<span class="text-primary-container text-body-lg leading-none" title="Unit 04">♗</span>
+<span class="text-primary-container text-body-lg leading-none" title="Unit 05">♘</span>
+<span class="text-primary-container text-body-lg leading-none" title="Unit 06">♙</span>
+<span class="text-primary-container text-body-lg leading-none" title="Unit 07">♙</span>
+<span class="text-primary-container text-body-lg leading-none" title="Unit 08">♙</span>
+<span class="text-primary-container text-body-lg leading-none" title="Unit 09">♙</span>
+<span class="text-primary-container text-body-lg leading-none" title="Unit 10">♙</span>
+<!-- 3 Depleted / Replaced Units -->
+<span class="text-outline-variant text-body-lg leading-none opacity-40" title="Unit 11 (Augmented)">♙</span>
+<span class="text-outline-variant text-body-lg leading-none opacity-40" title="Unit 12 (Augmented)">♙</span>
+<span class="text-outline-variant text-body-lg leading-none opacity-40" title="Unit 13 (Augmented)">♙</span>
+</div>
+</div>
+<div class="flex items-center gap-space-sm">
+<span class="w-2 h-2 rounded-full bg-primary-container cyan-glow animate-pulse"></span>
+<span class="font-label-md text-label-md text-on-surface">
+          CAPACITY: <span class="text-primary-container font-bold">68%</span> (10/13 UNITS) <span class="text-primary-container bg-primary-container/10 border border-primary-container/30 px-1.5 py-0.5 rounded-lg ml-1">STABLE</span>
+</span>
+</div>
+</div>
+</section>
+<!-- Main Content -->
+<main class="flex-1 flex items-center justify-center w-full max-w-7xl mx-auto px-margin py-space-xl">
+<div class="w-full max-w-4xl bg-surface-container-low border border-outline-variant rounded-xl p-space-lg md:p-space-xl shadow-none">
+<!-- Onboarding Progress Bar -->
+<div class="mb-space-lg">
+<div class="flex justify-between items-center mb-space-xs">
+<span class="font-label-sm text-label-sm text-primary-container">02 // COGNITIVE &amp; BIOMETRIC VERIFICATION</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">STEP 2 OF 4</span>
+</div>
+<div class="w-full h-1.5 bg-surface-container-lowest rounded-full overflow-hidden border border-outline-variant/60">
+<div class="h-full w-1/2 bg-primary-container cyan-glow"></div>
+</div>
+</div>
+<!-- Heading -->
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-space-md mb-space-lg border-b border-outline-variant pb-space-md">
+<div>
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">PROVE YOU'RE HUMAN.</h1>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">
+            Neural-link calibration requires organic tactical pattern recognition.
+          </p>
+</div>
+<div class="flex items-center gap-space-sm bg-surface-container-lowest border border-outline-variant px-space-md py-space-sm rounded-lg">
+<span class="material-symbols-outlined text-secondary-container text-[20px]">timer</span>
+<span class="font-headline-md text-headline-md text-primary-container tracking-wider" id="chess-timer">00:42</span>
+</div>
+</div>
+<!-- Board + Move Log Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
+<!-- Chessboard Section (8 cols) -->
+<div class="lg:col-span-7 flex flex-col items-center">
+<div class="w-full max-w-[400px] aspect-square bg-surface-container-lowest p-2 rounded-lg border border-primary-container/30 cyan-glow">
+<div class="grid grid-cols-8 grid-rows-8 w-full h-full border border-outline-variant" id="chessboard">
+<!-- Generated by JS for crisp 8x8 layout -->
+</div>
+</div>
+<div class="mt-space-md flex items-center gap-space-sm">
+<span class="w-2 h-2 bg-secondary-container rounded-full"></span>
+<p class="font-label-md text-label-md text-on-surface">
+              Checkmate in 1 to continue.
+            </p>
+</div>
+</div>
+<!-- MOVE LOG Sidebar (5 cols) -->
+<div class="lg:col-span-5 bg-surface-container-lowest border border-outline-variant rounded-lg p-space-md flex flex-col h-full">
+<div class="flex items-center justify-between border-b border-outline-variant pb-space-sm mb-space-sm">
+<span class="font-label-md text-label-md text-primary-container flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px]">terminal</span>
+              MOVE LOG
+            </span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">WHITE TO MOVE</span>
+</div>
+<div class="font-label-md text-label-md space-y-1.5 flex-1 overflow-y-auto pr-1">
+<div class="grid grid-cols-12 text-on-surface-variant py-1 border-b border-outline-variant/30">
+<span class="col-span-2 text-outline">1.</span>
+<span class="col-span-5">e4</span>
+<span class="col-span-5">e5</span>
+</div>
+<div class="grid grid-cols-12 text-on-surface-variant py-1 border-b border-outline-variant/30">
+<span class="col-span-2 text-outline">2.</span>
+<span class="col-span-5">Nf3</span>
+<span class="col-span-5">Nc6</span>
+</div>
+<div class="grid grid-cols-12 text-on-surface-variant py-1 border-b border-outline-variant/30">
+<span class="col-span-2 text-outline">3.</span>
+<span class="col-span-5">Bc4</span>
+<span class="col-span-5">Bc5</span>
+</div>
+<div class="grid grid-cols-12 text-on-surface-variant py-1 border-b border-outline-variant/30">
+<span class="col-span-2 text-outline">4.</span>
+<span class="col-span-5">O-O</span>
+<span class="col-span-5">Nf6</span>
+</div>
+<div class="grid grid-cols-12 text-on-surface-variant py-1 border-b border-outline-variant/30">
+<span class="col-span-2 text-outline">5.</span>
+<span class="col-span-5">d3</span>
+<span class="col-span-5">O-O</span>
+</div>
+<div class="grid grid-cols-12 text-on-surface-variant py-1 border-b border-outline-variant/30">
+<span class="col-span-2 text-outline">6.</span>
+<span class="col-span-5">Nc3</span>
+<span class="col-span-5">d6</span>
+</div>
+<div class="grid grid-cols-12 text-on-surface-variant py-1 border-b border-outline-variant/30">
+<span class="col-span-2 text-outline">7.</span>
+<span class="col-span-5">Bg5</span>
+<span class="col-span-5">h6</span>
+</div>
+<div class="grid grid-cols-12 text-on-surface-variant py-1 border-b border-outline-variant/30">
+<span class="col-span-2 text-outline">8.</span>
+<span class="col-span-5">Bh4</span>
+<span class="col-span-5">g5</span>
+</div>
+<div class="grid grid-cols-12 text-on-surface-variant py-1 border-b border-outline-variant/30">
+<span class="col-span-2 text-outline">9.</span>
+<span class="col-span-5">Bg3</span>
+<span class="col-span-5">Nh5</span>
+</div>
+<div class="grid grid-cols-12 text-primary-container py-1 bg-primary-container/10 px-1 rounded-DEFAULT">
+<span class="col-span-2">10.</span>
+<span class="col-span-5 animate-pulse">???</span>
+<span class="col-span-5 text-on-surface-variant">--</span>
+</div>
+</div>
+<div class="mt-space-md pt-space-sm border-t border-outline-variant flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant">HINT: BACK-RANK</span>
+<button class="font-label-md text-label-md bg-primary-container text-on-primary-fixed px-3 py-1.5 rounded-DEFAULT hover:bg-primary transition-colors duration-150 cyan-glow" id="verify-btn">
+              EXECUTE Re8#
+            </button>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- DEEP CHROME Mascot (Bottom-Right) -->
+<div class="fixed bottom-20 right-6 z-20 flex items-end gap-space-sm pointer-events-none sm:pointer-events-auto">
+<!-- Speech Bubble -->
+<div class="bg-surface-container-high border border-primary-container/40 text-on-surface px-space-md py-space-sm rounded-xl rounded-br-none cyan-glow max-w-[200px]">
+<p class="font-body-sm text-body-sm text-on-surface">"Take your time. I won't."</p>
+<span class="font-label-sm text-label-sm text-primary-container block mt-1">DEEP CHROME</span>
+</div>
+<!-- Robotic Eyeball Mascot -->
+<div class="w-14 h-14 rounded-full bg-surface-container-lowest border-2 border-primary-container flex items-center justify-center relative overflow-hidden cyan-glow shrink-0">
+<div class="w-9 h-9 rounded-full bg-surface-container-high border border-secondary-container/60 flex items-center justify-center relative">
+<div class="w-4 h-4 rounded-full bg-primary-container cyan-glow flex items-center justify-center">
+<div class="w-1.5 h-1.5 rounded-full bg-surface-container-lowest"></div>
+</div>
+</div>
+<div class="absolute inset-0 bg-gradient-to-b from-transparent via-primary-container/20 to-transparent h-1/2 eye-scan pointer-events-none"></div>
+</div>
+</div>
+<!-- Footer -->
+<footer class="bg-surface-container-low dark:bg-surface-container-low border-t border-outline-variant dark:border-outline-variant w-full mt-auto">
+<div class="flex flex-col md:flex-row justify-between items-center w-full max-w-7xl mx-auto px-margin py-space-lg gap-space-md">
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+        © Chromewell. Limb is final. No refunds.
+      </p>
+<div class="flex items-center gap-space-lg">
+<a class="font-label-sm text-label-sm text-on-surface-variant dark:text-on-surface-variant hover:text-primary-container dark:hover:text-primary-container transition-colors duration-150" href="#">Legal Disclaimer</a>
+<a class="font-label-sm text-label-sm text-on-surface-variant dark:text-on-surface-variant hover:text-primary-container dark:hover:text-primary-container transition-colors duration-150" href="#">Biometric Policy</a>
+<a class="font-label-sm text-label-sm text-on-surface-variant dark:text-on-surface-variant hover:text-primary-container dark:hover:text-primary-container transition-colors duration-150" href="#">Terms of Integration</a>
+</div>
+</div>
+</footer>
+<script>
+    // Render 8x8 Neon Chessboard with Back-Rank Mate-in-1 Position
+    const boardEl = document.getElementById('chessboard');
+    const pieces = {
+      '0-6': { symbol: '♚', color: 'text-secondary-container magenta-glow' }, // Black King g8
+      '1-5': { symbol: '♟', color: 'text-secondary' }, // Black Pawn f7
+      '1-6': { symbol: '♟', color: 'text-secondary' }, // Black Pawn g7
+      '1-7': { symbol: '♟', color: 'text-secondary' }, // Black Pawn h7
+      '7-3': { symbol: '♕', color: 'text-primary-container' }, // White Queen d1
+      '7-4': { symbol: '♖', color: 'text-primary-container' }, // White Rook e1
+      '7-6': { symbol: '♔', color: 'text-primary-container' }  // White King g1
+    };
+
+    for (let r = 0; r < 8; r++) {
+      for (let c = 0; c < 8; c++) {
+        const sq = document.createElement('div');
+        const isDark = (r + c) % 2 === 1;
+        const key = `${r}-${c}`;
+        
+        let bgClass = isDark ? 'bg-surface-container-low' : 'bg-surface-container-high/50';
+        // Subtle tactical highlight on e1 (Rook) and e8 (Mate square)
+        if (key === '7-4') bgClass = 'bg-primary-container/20 border border-primary-container/60';
+        if (key === '0-4') bgClass = 'bg-secondary-container/15 border border-dashed border-secondary-container/60';
+
+        sq.className = `${bgClass} flex items-center justify-center text-2xl sm:text-3xl select-none transition-colors duration-150 hover:bg-primary-container/25 cursor-pointer`;
+        
+        if (pieces[key]) {
+          const span = document.createElement('span');
+          span.textContent = pieces[key].symbol;
+          span.className = pieces[key].color;
+          sq.appendChild(span);
+        }
+        boardEl.appendChild(sq);
+      }
+    }
+
+    // Subtle live countdown from 00:42
+    let seconds = 42;
+    const timerEl = document.getElementById('chess-timer');
+    setInterval(() => {
+      if (seconds > 0) {
+        seconds--;
+        timerEl.textContent = `00:${seconds.toString().padStart(2, '0')}`;
+      }
+    }, 1000);
+  </script>
+</body></html>

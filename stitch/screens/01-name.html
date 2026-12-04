@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>CHROMEWELL // Step 1: Biometric Designation</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-container-lowest": "#090e19",
+            "on-error": "#690005",
+            "surface-container-highest": "#303541",
+            "on-tertiary-fixed": "#1a1e00",
+            "on-primary-fixed": "#001f24",
+            "surface-container": "#1b1f2b",
+            "surface": "#0e131e",
+            "on-error-container": "#ffdad6",
+            "surface-bright": "#343946",
+            "background": "#0e131e",
+            "tertiary-fixed-dim": "#bdd200",
+            "inverse-on-surface": "#2b303c",
+            "secondary-fixed": "#ffd9e3",
+            "on-secondary": "#640035",
+            "outline-variant": "#3b494c",
+            "primary-fixed": "#9cf0ff",
+            "outline": "#849396",
+            "error": "#ffb4ab",
+            "surface-dim": "#0e131e",
+            "surface-variant": "#303541",
+            "secondary": "#ffb0ca",
+            "on-primary-container": "#00626e",
+            "on-tertiary-fixed-variant": "#434b00",
+            "on-secondary-container": "#fffbff",
+            "primary-fixed-dim": "#00daf3",
+            "tertiary": "#e2f934",
+            "on-tertiary-container": "#545e00",
+            "surface-container-low": "#171b27",
+            "error-container": "#93000a",
+            "on-tertiary": "#2d3400",
+            "primary": "#c3f5ff",
+            "on-surface-variant": "#bac9cc",
+            "secondary-container": "#e1007f",
+            "surface-container-high": "#252a36",
+            "tertiary-fixed": "#d8ef28",
+            "inverse-primary": "#006875",
+            "on-primary": "#00363d",
+            "on-secondary-fixed-variant": "#8d004e",
+            "on-background": "#dee2f2",
+            "surface-tint": "#00daf3",
+            "secondary-fixed-dim": "#ffb0ca",
+            "on-primary-fixed-variant": "#004f58",
+            "on-secondary-fixed": "#3e001f",
+            "on-surface": "#dee2f2",
+            "tertiary-container": "#c6dc04",
+            "primary-container": "#00e5ff",
+            "inverse-surface": "#dee2f2"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "space-xl": "2rem",
+            "space-lg": "1.5rem",
+            "gutter": "1rem",
+            "space-xs": "0.25rem",
+            "space-md": "1rem",
+            "margin": "1.5rem",
+            "space-sm": "0.5rem"
+          },
+          "fontFamily": {
+            "headline-lg-mobile": ["JetBrains Mono"],
+            "headline-md": ["JetBrains Mono"],
+            "body-sm": ["Inter"],
+            "body-lg": ["Inter"],
+            "body-md": ["Inter"],
+            "headline-sm": ["JetBrains Mono"],
+            "headline-lg": ["JetBrains Mono"],
+            "label-lg": ["JetBrains Mono"],
+            "label-sm": ["JetBrains Mono"],
+            "label-md": ["JetBrains Mono"]
+          },
+          "fontSize": {
+            "headline-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "body-sm": ["12px", { "lineHeight": "18px", "letterSpacing": "0.01em", "fontWeight": "400" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "letterSpacing": "0em", "fontWeight": "400" }],
+            "body-md": ["14px", { "lineHeight": "20px", "letterSpacing": "0em", "fontWeight": "400" }],
+            "headline-sm": ["18px", { "lineHeight": "26px", "letterSpacing": "0em", "fontWeight": "600" }],
+            "headline-lg": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.04em", "fontWeight": "500" }],
+            "label-sm": ["10px", { "lineHeight": "14px", "letterSpacing": "0.08em", "fontWeight": "600" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.06em", "fontWeight": "500" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .cyber-grid-bg {
+      background-image:
+        linear-gradient(to right, rgba(0, 229, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 229, 255, 0.04) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+    .canvas-grid-bg {
+      background-image:
+        linear-gradient(to right, rgba(0, 229, 255, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 229, 255, 0.06) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .hex-brick {
+      clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%);
+    }
+    @keyframes blink-cursor {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+    .cursor-blink {
+      animation: blink-cursor 1s infinite;
+    }
+    .cyan-glow {
+      box-shadow: 0 0 12px rgba(0, 229, 255, 0.25);
+    }
+    .magenta-glow {
+      box-shadow: 0 0 12px rgba(225, 0, 127, 0.25);
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body-md text-body-md min-h-screen flex flex-col cyber-grid-bg selection:bg-primary-container selection:text-on-primary-fixed">
+<!-- TopNavBar -->
+<header class="bg-surface-container-low dark:bg-surface-container-low border-b border-outline-variant dark:border-outline-variant sticky top-0 z-40">
+<nav class="flex justify-between items-center w-full max-w-7xl mx-auto px-margin py-space-md">
+<div class="flex items-center gap-space-sm">
+<a class="text-headline-sm font-headline-sm font-bold text-primary-container dark:text-primary-container tracking-tight" href="#">
+          CHROMEWELL
+        </a>
+<span class="hidden sm:inline-flex items-center px-space-sm py-space-xs rounded border border-primary-container/30 bg-primary-container/10 text-primary-container font-label-sm text-label-sm">
+          CLINIC PORTAL v4.2
+        </span>
+</div>
+<div class="flex items-center gap-space-md sm:gap-space-lg">
+<a class="font-label-md text-label-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface px-space-sm py-space-xs rounded transition-colors duration-150" href="#">Home</a>
+<a class="font-label-md text-label-md text-primary-container dark:text-primary-container border-b-2 border-primary-container dark:border-primary-container pb-1 px-space-sm py-space-xs transition-colors duration-150" href="#">Upgrades</a>
+<a class="font-label-md text-label-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface px-space-sm py-space-xs rounded transition-colors duration-150" href="#">Orders</a>
+<a class="font-label-md text-label-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface px-space-sm py-space-xs rounded transition-colors duration-150" href="#">Help</a>
+</div>
+</nav>
+</header>
+<!-- Humanity Bar -->
+<section class="bg-surface-container-lowest/90 border-b border-outline-variant/60">
+<div class="max-w-7xl mx-auto px-margin py-space-sm flex flex-wrap items-center justify-between gap-space-sm">
+<div class="flex items-center gap-space-md">
+<span class="font-label-md text-label-md text-on-surface-variant tracking-wider">HUMANITY</span>
+<div aria-label="Humanity capacity 10 of 13 units" class="flex items-center gap-space-xs">
+<!-- 10 Active Cyan Chess Pawns -->
+<span class="w-4 h-4 text-primary-container" title="Active Unit">
+<svg class="w-full h-full" fill="currentColor" viewbox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3c0 1.12.61 2.09 1.52 2.61L9.5 11H8v2h1.2l-1.7 5H6v2h12v-2h-1.5l-1.7-5H16v-2h-1.5l-1.02-3.39A2.99 2.99 0 0 0 15 5a3 3 0 0 0-3-3z"></path></svg>
+</span>
+<span class="w-4 h-4 text-primary-container"><svg class="w-full h-full" fill="currentColor" viewbox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3c0 1.12.61 2.09 1.52 2.61L9.5 11H8v2h1.2l-1.7 5H6v2h12v-2h-1.5l-1.7-5H16v-2h-1.5l-1.02-3.39A2.99 2.99 0 0 0 15 5a3 3 0 0 0-3-3z"></path></svg></span>
+<span class="w-4 h-4 text-primary-container"><svg class="w-full h-full" fill="currentColor" viewbox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3c0 1.12.61 2.09 1.52 2.61L9.5 11H8v2h1.2l-1.7 5H6v2h12v-2h-1.5l-1.7-5H16v-2h-1.5l-1.02-3.39A2.99 2.99 0 0 0 15 5a3 3 0 0 0-3-3z"></path></svg></span>
+<span class="w-4 h-4 text-primary-container"><svg class="w-full h-full" fill="currentColor" viewbox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3c0 1.12.61 2.09 1.52 2.61L9.5 11H8v2h1.2l-1.7 5H6v2h12v-2h-1.5l-1.7-5H16v-2h-1.5l-1.02-3.39A2.99 2.99 0 0 0 15 5a3 3 0 0 0-3-3z"></path></svg></span>
+<span class="w-4 h-4 text-primary-container"><svg class="w-full h-full" fill="currentColor" viewbox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3c0 1.12.61 2.09 1.52 2.61L9.5 11H8v2h1.2l-1.7 5H6v2h12v-2h-1.5l-1.7-5H16v-2h-1.5l-1.02-3.39A2.99 2.99 0 0 0 15 5a3 3 0 0 0-3-3z"></path></svg></span>
+<span class="w-4 h-4 text-primary-container"><svg class="w-full h-full" fill="currentColor" viewbox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3c0 1.12.61 2.09 1.52 2.61L9.5 11H8v2h1.2l-1.7 5H6v2h12v-2h-1.5l-1.7-5H16v-2h-1.5l-1.02-3.39A2.99 2.99 0 0 0 15 5a3 3 0 0 0-3-3z"></path></svg></span>
+<span class="w-4 h-4 text-primary-container"><svg class="w-full h-full" fill="currentColor" viewbox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3c0 1.12.61 2.09 1.52 2.61L9.5 11H8v2h1.2l-1.7 5H6v2h12v-2h-1.5l-1.7-5H16v-2h-1.5l-1.02-3.39A2.99 2.99 0 0 0 15 5a3 3 0 0 0-3-3z"></path></svg></span>
+<span class="w-4 h-4 text-primary-container"><svg class="w-full h-full" fill="currentColor" viewbox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3c0 1.12.61 2.09 1.52 2.61L9.5 11H8v2h1.2l-1.7 5H6v2h12v-2h-1.5l-1.7-5H16v-2h-1.5l-1.02-3.39A2.99 2.99 0 0 0 15 5a3 3 0 0 0-3-3z"></path></svg></span>
+<span class="w-4 h-4 text-primary-container"><svg class="w-full h-full" fill="currentColor" viewbox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3c0 1.12.61 2.09 1.52 2.61L9.5 11H8v2h1.2l-1.7 5H6v2h12v-2h-1.5l-1.7-5H16v-2h-1.5l-1.02-3.39A2.99 2.99 0 0 0 15 5a3 3 0 0 0-3-3z"></path></svg></span>
+<span class="w-4 h-4 text-primary-container"><svg class="w-full h-full" fill="currentColor" viewbox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3c0 1.12.61 2.09 1.52 2.61L9.5 11H8v2h1.2l-1.7 5H6v2h12v-2h-1.5l-1.7-5H16v-2h-1.5l-1.02-3.39A2.99 2.99 0 0 0 15 5a3 3 0 0 0-3-3z"></path></svg></span>
+<!-- 3 Depleted Units -->
+<span class="w-4 h-4 text-outline-variant/50"><svg class="w-full h-full" fill="currentColor" viewbox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3c0 1.12.61 2.09 1.52 2.61L9.5 11H8v2h1.2l-1.7 5H6v2h12v-2h-1.5l-1.7-5H16v-2h-1.5l-1.02-3.39A2.99 2.99 0 0 0 15 5a3 3 0 0 0-3-3z"></path></svg></span>
+<span class="w-4 h-4 text-outline-variant/50"><svg class="w-full h-full" fill="currentColor" viewbox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3c0 1.12.61 2.09 1.52 2.61L9.5 11H8v2h1.2l-1.7 5H6v2h12v-2h-1.5l-1.7-5H16v-2h-1.5l-1.02-3.39A2.99 2.99 0 0 0 15 5a3 3 0 0 0-3-3z"></path></svg></span>
+<span class="w-4 h-4 text-outline-variant/50"><svg class="w-full h-full" fill="currentColor" viewbox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3c0 1.12.61 2.09 1.52 2.61L9.5 11H8v2h1.2l-1.7 5H6v2h12v-2h-1.5l-1.7-5H16v-2h-1.5l-1.02-3.39A2.99 2.99 0 0 0 15 5a3 3 0 0 0-3-3z"></path></svg></span>
+</div>
+</div>
+<div class="flex items-center gap-space-sm font-label-md text-label-md">
+<span class="text-on-surface-variant">CAPACITY: 68% (10/13 UNITS)</span>
+<span class="px-space-sm py-0.5 rounded bg-primary-container/10 border border-primary-container/40 text-primary-container font-label-sm text-label-sm">
+          STABLE
+        </span>
+</div>
+</div>
+</section>
+<!-- Main Content -->
+<main class="flex-1 flex items-center justify-center px-margin py-space-xl relative">
+<div class="w-full max-w-4xl bg-surface-container-low border border-outline-variant/50 rounded-xl p-space-lg sm:p-space-xl shadow-none">
+<!-- Onboarding Stepper -->
+<div class="mb-space-lg">
+<div class="flex items-center justify-between mb-space-xs">
+<span class="font-label-sm text-label-sm text-primary-container">ONBOARDING SEQUENCE</span>
+<span class="font-label-sm text-label-sm text-primary-container">25% COMPLETE</span>
+</div>
+<div class="w-full h-1 bg-surface-container-highest rounded-full overflow-hidden mb-space-md">
+<div class="h-full w-1/4 bg-primary-container cyan-glow"></div>
+</div>
+<div class="grid grid-cols-2 sm:grid-cols-4 gap-space-sm font-label-sm text-label-sm">
+<div class="px-space-sm py-space-xs rounded border border-primary-container/50 bg-primary-container/10 text-primary-container truncate">
+            01 // BIOMETRIC
+          </div>
+<div class="px-space-sm py-space-xs rounded border border-outline-variant/40 bg-surface-container text-on-surface-variant/60 truncate">
+            02 // CHASSIS &amp; NEURAL
+          </div>
+<div class="px-space-sm py-space-xs rounded border border-outline-variant/40 bg-surface-container text-on-surface-variant/60 truncate">
+            03 // COMPLIANCE
+          </div>
+<div class="px-space-sm py-space-xs rounded border border-outline-variant/40 bg-surface-container text-on-surface-variant/60 truncate">
+            04 // ACTIVATION
+          </div>
+</div>
+</div>
+<!-- Step Heading -->
+<div class="mb-space-md">
+<h1 class="font-headline-md text-headline-md text-on-surface tracking-tight">
+          STEP 1: ENTER YOUR NAME.
+        </h1>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-space-xs">
+          Use the kinetic paddle to fracture letter nodes and register your legal corporate designation.
+        </p>
+</div>
+<!-- Biometric Name Readout Bar -->
+<div class="bg-surface-container-lowest border border-outline-variant/60 rounded-lg px-space-md py-space-sm mb-space-md flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<span class="font-label-sm text-label-sm text-on-surface-variant">DESIGNATION //</span>
+<span class="font-headline-sm text-headline-sm text-primary-container tracking-widest" id="name-readout">V_KAI</span>
+<span class="inline-block w-2.5 h-5 bg-primary-container cursor-blink"></span>
+</div>
+<span class="font-label-sm text-label-sm text-tertiary">SYNC READY</span>
+</div>
+<!-- Interactive Brick-Breaker Game Canvas -->
+<div class="relative w-full h-80 sm:h-96 bg-surface-container-lowest border border-primary-container/30 rounded-lg overflow-hidden canvas-grid-bg select-none mb-space-lg" id="game-arena">
+<!-- Hexagonal Bricks Grid -->
+<div class="absolute inset-x-0 top-4 px-space-md flex flex-wrap justify-center gap-1.5 sm:gap-2" id="bricks-container">
+<!-- Populated by JS -->
+</div>
+<!-- Glowing Cyan Energy Ball -->
+<div class="absolute w-3.5 h-3.5 rounded-full bg-primary-container cyan-glow pointer-events-none" id="energy-ball" style="left: 50%; top: 72%; transform: translate(-50%, -50%);"></div>
+<!-- Horizontal Glowing Cyan Paddle -->
+<div class="absolute bottom-4 h-2.5 w-28 rounded-full bg-primary-container cyan-glow cursor-ew-resize" id="paddle" style="left: 50%; transform: translateX(-50%);"></div>
+</div>
+<!-- Control Buttons -->
+<div class="flex flex-wrap items-center justify-between gap-space-sm">
+<div class="flex flex-wrap items-center gap-space-sm">
+<button class="inline-flex items-center gap-space-xs px-space-md py-space-sm rounded bg-primary-container text-on-primary-fixed font-label-md text-label-md hover:bg-primary transition-colors duration-150 cyan-glow" id="btn-launch" type="button">
+<span class="material-symbols-outlined text-base" data-icon="play_arrow">play_arrow</span>
+            Launch
+          </button>
+<button class="inline-flex items-center gap-space-xs px-space-md py-space-sm rounded border border-primary-container/40 bg-transparent text-primary-container font-label-md text-label-md hover:bg-surface-container-high transition-colors duration-150" id="btn-delete" type="button">
+<span class="material-symbols-outlined text-base" data-icon="backspace">backspace</span>
+            Delete 1 letter
+          </button>
+<button class="inline-flex items-center gap-space-xs px-space-md py-space-sm rounded border border-secondary-container/60 bg-transparent text-secondary font-label-md text-label-md hover:bg-secondary-container/15 transition-colors duration-150" id="btn-erase" type="button">
+<span class="material-symbols-outlined text-base" data-icon="delete_sweep">delete_sweep</span>
+            Erase ALL
+          </button>
+</div>
+<button class="inline-flex items-center gap-space-xs px-space-lg py-space-sm rounded bg-primary-container text-on-primary-fixed font-label-md text-label-md hover:bg-primary transition-colors duration-150 cyan-glow ml-auto" id="btn-next" type="button">
+          Next
+          <span class="material-symbols-outlined text-base" data-icon="arrow_forward">arrow_forward</span>
+</button>
+</div>
+</div>
+<!-- Bottom-Right Mascot: DEEP CHROME -->
+<div class="hidden lg:flex items-end gap-space-sm fixed bottom-20 right-6 z-30 max-w-xs">
+<div class="bg-surface-container-high border border-primary-container/40 rounded-lg p-space-sm cyan-glow">
+<p class="font-label-sm text-label-sm text-primary-container mb-1">DEEP CHROME</p>
+<p class="font-body-sm text-body-sm text-on-surface">
+          Break bricks to spell your legal designation. Standard protocol!
+        </p>
+</div>
+<div class="w-14 h-14 shrink-0 rounded-full bg-surface-container-low border border-primary-container/60 flex items-center justify-center cyan-glow">
+<svg aria-label="DEEP CHROME robotic eyeball mascot" class="w-11 h-11" viewbox="0 0 64 64">
+<circle cx="32" cy="32" fill="#090e19" r="26" stroke="#00e5ff" stroke-width="2"></circle>
+<circle cx="32" cy="32" fill="#00363d" r="14" stroke="#00e5ff" stroke-width="1.5"></circle>
+<circle cx="32" cy="32" fill="#00e5ff" r="6"></circle>
+<circle cx="36" cy="28" fill="#ffffff" r="2.5"></circle>
+<path d="M12 18 L20 22 M52 18 L44 22" stroke="#e1007f" stroke-linecap="round" stroke-width="2"></path>
+</svg>
+</div>
+</div>
+</main>
+<!-- Footer -->
+<footer class="bg-surface-container-low dark:bg-surface-container-low border-t border-outline-variant dark:border-outline-variant mt-auto">
+<div class="flex flex-col md:flex-row justify-between items-center w-full max-w-7xl mx-auto px-margin py-space-lg gap-space-md">
+<p class="font-body-sm text-body-sm text-on-surface-variant dark:text-on-surface-variant">
+        © Chromewell. Limb is final. No refunds.
+      </p>
+<div class="flex flex-wrap items-center gap-space-lg">
+<a class="font-label-sm text-label-sm text-on-surface-variant dark:text-on-surface-variant hover:text-primary-container dark:hover:text-primary-container transition-colors duration-150" href="#">Legal Disclaimer</a>
+<a class="font-label-sm text-label-sm text-on-surface-variant dark:text-on-surface-variant hover:text-primary-container dark:hover:text-primary-container transition-colors duration-150" href="#">Biometric Policy</a>
+<a class="font-label-sm text-label-sm text-on-surface-variant dark:text-on-surface-variant hover:text-primary-container dark:hover:text-primary-container transition-colors duration-150" href="#">Terms of Integration</a>
+</div>
+</div>
+</footer>
+<script>
+    (function () {
+      const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ_".split("");
+      const bricksContainer = document.getElementById("bricks-container");
+      const nameReadout = document.getElementById("name-readout");
+      const arena = document.getElementById("game-arena");
+      const paddle = document.getElementById("paddle");
+      const ball = document.getElementById("energy-ball");
+      const btnLaunch = document.getElementById("btn-launch");
+      const btnDelete = document.getElementById("btn-delete");
+      const btnErase = document.getElementById("btn-erase");
+
+      let currentName = "V_KAI";
+      let ballActive = false;
+      let ballX = 0;
+      let ballY = 0;
+      let vx = 3.2;
+      let vy = -3.4;
+      let animId = null;
+
+      function renderBricks() {
+        bricksContainer.innerHTML = "";
+        letters.forEach((char, idx) => {
+          const isMagenta = idx % 3 === 1;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.dataset.letter = char;
+          btn.textContent = char;
+          btn.className = [
+            "hex-brick w-9 h-8 sm:w-10 sm:h-9 flex items-center justify-center font-label-md text-label-md transition-transform duration-150 hover:scale-110 cursor-pointer",
+            isMagenta
+              ? "bg-secondary-container/20 text-secondary border border-secondary-container/60 magenta-glow"
+              : "bg-primary-container/15 text-primary-container border border-primary-container/60 cyan-glow"
+          ].join(" ");
+          btn.addEventListener("click", () => {
+            appendLetter(char);
+            btn.classList.add("opacity-30");
+            setTimeout(() => btn.classList.remove("opacity-30"), 250);
+          });
+          bricksContainer.appendChild(btn);
+        });
+      }
+
+      function appendLetter(char) {
+        if (currentName.length < 18) {
+          currentName += char;
+          nameReadout.textContent = currentName;
+        }
+      }
+
+      btnDelete.addEventListener("click", () => {
+        currentName = currentName.slice(0, -1);
+        nameReadout.textContent = currentName;
+      });
+
+      btnErase.addEventListener("click", () => {
+        currentName = "";
+        nameReadout.textContent = currentName;
+      });
+
+      arena.addEventListener("mousemove", (e) => {
+        const rect = arena.getBoundingClientRect();
+        const relX = Math.max(56, Math.min(rect.width - 56, e.clientX - rect.left));
+        paddle.style.left = relX + "px";
+      });
+
+      function resetBall() {
+        ballActive = false;
+        if (animId) cancelAnimationFrame(animId);
+        ball.style.left = "50%";
+        ball.style.top = "72%";
+      }
+
+      function step() {
+        if (!ballActive) return;
+        const rect = arena.getBoundingClientRect();
+        ballX += vx;
+        ballY += vy;
+
+        if (ballX <= 8 || ballX >= rect.width - 8) vx *= -1;
+        if (ballY <= 8) vy *= -1;
+
+        const paddleRect = paddle.getBoundingClientRect();
+        const ballRect = ball.getBoundingClientRect();
+
+        if (
+          vy > 0 &&
+          ballRect.bottom >= paddleRect.top &&
+          ballRect.top <= paddleRect.bottom &&
+          ballRect.right >= paddleRect.left &&
+          ballRect.left <= paddleRect.right
+        ) {
+          vy = -Math.abs(vy);
+        }
+
+        const brickEls = bricksContainer.querySelectorAll("button");
+        for (const brick of brickEls) {
+          const bRect = brick.getBoundingClientRect();
+          if (
+            ballRect.right >= bRect.left &&
+            ballRect.left <= bRect.right &&
+            ballRect.bottom >= bRect.top &&
+            ballRect.top <= bRect.bottom
+          ) {
+            vy *= -1;
+            appendLetter(brick.dataset.letter);
+            brick.classList.add("opacity-30");
+            setTimeout(() => brick.classList.remove("opacity-30"), 300);
+            break;
+          }
+        }
+
+        if (ballY > rect.height + 10) {
+          resetBall();
+          return;
+        }
+
+        ball.style.left = ballX + "px";
+        ball.style.top = ballY + "px";
+        animId = requestAnimationFrame(step);
+      }
+
+      btnLaunch.addEventListener("click", () => {
+        if (ballActive) return;
+        const rect = arena.getBoundingClientRect();
+        ballX = rect.width / 2;
+        ballY = rect.height * 0.72;
+        vx = (Math.random() > 0.5 ? 1 : -1) * 3.2;
+        vy = -3.4;
+        ballActive = true;
+        step();
+      });
+
+      renderBricks();
+    })();
+  </script>
+</body></html>

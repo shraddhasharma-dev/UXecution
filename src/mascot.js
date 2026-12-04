@@ -1,0 +1,237 @@
+import { gsap } from "gsap";
+import { copy, pick } from "./copy.js";
+import { on, state } from "./state.js";
+import { prefersReducedMotion, scrambleText } from "./fx/text.js";
+
+const MARKUP = `
+<div class="mascot" data-mood="calm">
+  <div class="mascot__bubble" data-bubble role="status">
+    <span class="mascot__name">DEEP CHROME // PROCTOR AI</span>
+    <span class="mascot__text" data-text aria-hidden="true"></span>
+    <span class="sr-only" data-live aria-live="polite"></span>
+  </div>
+  <div class="mascot__body">
+    <button type="button" class="mascot__eye" data-eye aria-label="Deep Chrome, proctor AI. Click for a taunt.">
+      <span class="eye__ring" aria-hidden="true"></span>
+      <span class="eye__sclera" aria-hidden="true">
+        <span class="eye__iris" data-iris>
+          <span class="eye__pupil"></span>
+          <span class="eye__glint"></span>
+        </span>
+      </span>
+      <span class="eye__lid" aria-hidden="true"></span>
+    </button>
+    <span class="mascot__tag">DEEP CHROME // PROCTOR AI</span>
+  </div>
+</div>`;
+
+let els = null;
+let rootEl = null;
+let unsubs = [];
+let hideTimer = 0;
+let pointerIdleTimer = 0;
+let quickX = null;
+let quickY = null;
+let currentScramble = null;
+let currentText = "";
+let bubbleHovered = false;
+let clickCount = 0;
+let onPointerMove = null;
+let onPointerLeave = null;
+
+function moodForHumanity(humanity = state.humanity) {
+  if (humanity < 33) return "cracked";
+  if (humanity < 66) return "smug";
+  return "calm";
+}
+
+function clearHideTimer() {
+  if (hideTimer) window.clearTimeout(hideTimer);
+  hideTimer = 0;
+}
+
+function scheduleHide(duration) {
+  clearHideTimer();
+  if (bubbleHovered) return;
+  hideTimer = window.setTimeout(() => {
+    hideBubble();
+  }, duration);
+}
+
+function hideBubble() {
+  if (!els) return;
+  els.bubble.classList.remove("is-visible");
+}
+
+function showBubble() {
+  if (!els) return;
+  els.bubble.classList.add("is-visible");
+}
+
+function followPointer(event) {
+  if (!els || !quickX || !quickY) return;
+  const rect = els.eye.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+  const dx = event.clientX - cx;
+  const dy = event.clientY - cy;
+  const distance = Math.hypot(dx, dy);
+  if (distance < 1) return;
+
+  const reach = Math.min(1, distance / 260);
+  const max = 5.2;
+  quickX((dx / distance) * max * reach);
+  quickY((dy / distance) * max * reach);
+
+  if (pointerIdleTimer) window.clearTimeout(pointerIdleTimer);
+  pointerIdleTimer = window.setTimeout(() => {
+    quickX(0);
+    quickY(0);
+  }, 1800);
+}
+
+function resetGaze() {
+  quickX?.(0);
+  quickY?.(0);
+}
+
+function say(text, options = {}) {
+  if (!els) return;
+  const message = String(text ?? "");
+  if (!message) return;
+
+  currentText = message;
+  const duration =
+    options.duration ?? Math.max(4200, Math.min(11000, message.length * 62));
+
+  showBubble();
+  els.live.textContent = `${copy.mascot.name}: ${message}`;
+  currentScramble?.kill();
+  currentScramble = scrambleText(els.text, message, {
+    duration: options.scramble === false ? 0 : 0.38,
+    onComplete: () => {
+      currentScramble = null;
+    },
+  });
+
+  if (options.mood) mood(options.mood);
+  scheduleHide(duration);
+}
+
+function mood(name) {
+  if (!els) return;
+  const next = copy.mascot.moods.includes(name) ? name : "calm";
+  if (els.mascot.dataset.mood !== next) els.mascot.dataset.mood = next;
+}
+
+function intro(screen) {
+  if (!els) return;
+  const line = copy.screens[screen]?.intro;
+  if (line) say(line, { duration: 6800 });
+  if (screen === 7 || screen === 8) mood("cracked");
+  else mood(moodForHumanity());
+}
+
+function onEyeClick() {
+  if (!els) return;
+  clickCount += 1;
+  const tellEvery = 5;
+  if (clickCount % tellEvery === 0) {
+    say(pick(copy.tells), { duration: 7200 });
+    mood("smug");
+  } else {
+    say(pick(copy.mascot.click), { duration: 5200 });
+  }
+  gsap.fromTo(
+    els.eye,
+    { scale: 0.92 },
+    { scale: 1, duration: 0.35, ease: "elastic.out(1, 0.4)" },
+  );
+}
+
+function onBubbleEnter() {
+  bubbleHovered = true;
+  clearHideTimer();
+}
+
+function onBubbleLeave() {
+  bubbleHovered = false;
+  if (currentText) scheduleHide(3200);
+}
+
+export const DeepChrome = {
+  mount(root) {
+    if (!root) return;
+    rootEl = root;
+    root.innerHTML = MARKUP;
+    els = {
+      mascot: root.querySelector(".mascot"),
+      bubble: root.querySelector("[data-bubble]"),
+      text: root.querySelector("[data-text]"),
+      live: root.querySelector("[data-live]"),
+      eye: root.querySelector("[data-eye]"),
+      iris: root.querySelector("[data-iris]"),
+    };
+
+    mood(moodForHumanity());
+
+    if (!prefersReducedMotion()) {
+      quickX = gsap.quickTo(els.iris, "x", { duration: 0.28, ease: "power2.out" });
+      quickY = gsap.quickTo(els.iris, "y", { duration: 0.28, ease: "power2.out" });
+      onPointerMove = (event) => followPointer(event);
+      onPointerLeave = () => resetGaze();
+      window.addEventListener("pointermove", onPointerMove, { passive: true });
+      document.addEventListener("pointerleave", onPointerLeave);
+    }
+
+    els.eye.addEventListener("click", onEyeClick);
+    els.bubble.addEventListener("click", hideBubble);
+    els.bubble.addEventListener("pointerenter", onBubbleEnter);
+    els.bubble.addEventListener("pointerleave", onBubbleLeave);
+
+    unsubs = [
+      on("humanity", ({ humanity }) => {
+        if (state.screen === 7 || state.screen === 8) return;
+        mood(moodForHumanity(humanity));
+      }),
+      on("reset", () => {
+        mood("calm");
+        hideBubble();
+      }),
+      on("screen", (screen) => {
+        if (screen === 7 || screen === 8) mood("cracked");
+        else mood(moodForHumanity());
+      }),
+    ];
+  },
+
+  unmount() {
+    unsubs.forEach((unsubscribe) => unsubscribe());
+    unsubs = [];
+    clearHideTimer();
+    if (pointerIdleTimer) window.clearTimeout(pointerIdleTimer);
+    currentScramble?.kill();
+    currentScramble = null;
+    if (onPointerMove) window.removeEventListener("pointermove", onPointerMove);
+    if (onPointerLeave) document.removeEventListener("pointerleave", onPointerLeave);
+    onPointerMove = null;
+    onPointerLeave = null;
+    quickX = null;
+    quickY = null;
+    if (els) {
+      gsap.killTweensOf(els.iris);
+      gsap.killTweensOf(els.eye);
+    }
+    els = null;
+    if (rootEl) rootEl.innerHTML = "";
+    rootEl = null;
+  },
+
+  say,
+  mood,
+  intro,
+
+  get isMounted() {
+    return Boolean(els);
+  },
+};

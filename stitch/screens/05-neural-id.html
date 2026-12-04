@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>CHROMEWELL // 05 // Neural Link ID</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-primary": "#00363d",
+            "surface-dim": "#0e131e",
+            "on-secondary-fixed-variant": "#8d004e",
+            "on-tertiary": "#2d3400",
+            "tertiary-fixed": "#d8ef28",
+            "surface-bright": "#343946",
+            "on-tertiary-fixed-variant": "#434b00",
+            "inverse-on-surface": "#2b303c",
+            "primary-fixed": "#9cf0ff",
+            "inverse-primary": "#006875",
+            "inverse-surface": "#dee2f2",
+            "tertiary": "#e2f934",
+            "surface-container-high": "#252a36",
+            "surface-tint": "#00daf3",
+            "surface-container-highest": "#303541",
+            "secondary-container": "#e1007f",
+            "secondary-fixed": "#ffd9e3",
+            "primary": "#c3f5ff",
+            "on-surface-variant": "#bac9cc",
+            "on-error-container": "#ffdad6",
+            "on-primary-fixed": "#001f24",
+            "outline-variant": "#3b494c",
+            "on-background": "#dee2f2",
+            "surface-variant": "#303541",
+            "surface-container-lowest": "#090e19",
+            "on-tertiary-fixed": "#1a1e00",
+            "on-surface": "#dee2f2",
+            "on-secondary": "#640035",
+            "primary-container": "#00e5ff",
+            "on-primary-fixed-variant": "#004f58",
+            "on-tertiary-container": "#545e00",
+            "surface-container-low": "#171b27",
+            "on-primary-container": "#00626e",
+            "secondary": "#ffb0ca",
+            "tertiary-fixed-dim": "#bdd200",
+            "outline": "#849396",
+            "surface": "#0e131e",
+            "on-error": "#690005",
+            "on-secondary-container": "#fffbff",
+            "tertiary-container": "#c6dc04",
+            "background": "#0e131e",
+            "secondary-fixed-dim": "#ffb0ca",
+            "error": "#ffb4ab",
+            "primary-fixed-dim": "#00daf3",
+            "on-secondary-fixed": "#3e001f",
+            "error-container": "#93000a",
+            "surface-container": "#1b1f2b"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "space-sm": "0.5rem",
+            "gutter": "1rem",
+            "margin": "1.5rem",
+            "space-xs": "0.25rem",
+            "space-md": "1rem",
+            "space-lg": "1.5rem",
+            "space-xl": "2rem"
+          },
+          "fontFamily": {
+            "label-sm": ["JetBrains Mono"],
+            "headline-md": ["JetBrains Mono"],
+            "body-sm": ["Inter"],
+            "body-md": ["Inter"],
+            "label-md": ["JetBrains Mono"],
+            "headline-lg-mobile": ["JetBrains Mono"],
+            "headline-lg": ["JetBrains Mono"],
+            "body-lg": ["Inter"],
+            "headline-sm": ["JetBrains Mono"],
+            "label-lg": ["JetBrains Mono"]
+          },
+          "fontSize": {
+            "label-sm": ["10px", { "lineHeight": "14px", "letterSpacing": "0.08em", "fontWeight": "600" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "body-sm": ["12px", { "lineHeight": "18px", "letterSpacing": "0.01em", "fontWeight": "400" }],
+            "body-md": ["14px", { "lineHeight": "20px", "letterSpacing": "0em", "fontWeight": "400" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.06em", "fontWeight": "500" }],
+            "headline-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "headline-lg": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "letterSpacing": "0em", "fontWeight": "400" }],
+            "headline-sm": ["18px", { "lineHeight": "26px", "letterSpacing": "0em", "fontWeight": "600" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.04em", "fontWeight": "500" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .cyber-grid {
+      background-image:
+        linear-gradient(to right, rgba(0, 229, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 229, 255, 0.04) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+    .cyan-glow {
+      box-shadow: 0 0 12px rgba(0, 229, 255, 0.25);
+    }
+    .cyan-glow-hover:hover {
+      box-shadow: 0 0 18px rgba(0, 229, 255, 0.4);
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body-md text-body-md min-h-screen flex flex-col selection:bg-primary-container selection:text-on-primary-fixed">
+<!-- Top Navigation Bar -->
+<header class="bg-surface-container-low dark:bg-surface-container-low border-b border-outline-variant dark:border-outline-variant sticky top-0 z-40">
+<div class="flex justify-between items-center w-full max-w-7xl mx-auto px-margin py-space-md">
+<div class="flex items-center gap-space-md">
+<span class="text-headline-sm font-headline-sm font-bold text-primary-container dark:text-primary-container tracking-tight">CHROMEWELL</span>
+<span class="px-2 py-0.5 rounded-lg bg-primary-container/10 border border-primary-container/30 text-primary-container font-label-sm text-label-sm">CLINIC PORTAL v4.2</span>
+</div>
+<nav class="hidden md:flex items-center gap-space-lg">
+<a class="text-label-md font-label-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface px-2.5 py-1 rounded transition-colors duration-150" href="#">Home</a>
+<a class="text-label-md font-label-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface px-2.5 py-1 rounded transition-colors duration-150" href="#">Upgrades</a>
+<a class="text-label-md font-label-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface px-2.5 py-1 rounded transition-colors duration-150" href="#">Orders</a>
+<a class="text-label-md font-label-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface px-2.5 py-1 rounded transition-colors duration-150" href="#">Help</a>
+</nav>
+</div>
+</header>
+<!-- Humanity Bar -->
+<section class="bg-surface-container-lowest border-b border-outline-variant/60">
+<div class="max-w-7xl mx-auto px-margin py-2.5 flex flex-wrap items-center justify-between gap-space-sm">
+<div class="flex items-center gap-space-md">
+<span class="font-label-sm text-label-sm text-on-surface-variant tracking-widest">HUMANITY</span>
+<div aria-label="Humanity capacity 10 of 13 units" class="flex items-center gap-1">
+<span class="material-symbols-outlined text-primary-container text-[16px]" style="font-variation-settings: 'FILL' 1;">chess_pawn</span>
+<span class="material-symbols-outlined text-primary-container text-[16px]" style="font-variation-settings: 'FILL' 1;">chess_pawn</span>
+<span class="material-symbols-outlined text-primary-container text-[16px]" style="font-variation-settings: 'FILL' 1;">chess_pawn</span>
+<span class="material-symbols-outlined text-primary-container text-[16px]" style="font-variation-settings: 'FILL' 1;">chess_pawn</span>
+<span class="material-symbols-outlined text-primary-container text-[16px]" style="font-variation-settings: 'FILL' 1;">chess_pawn</span>
+<span class="material-symbols-outlined text-primary-container text-[16px]" style="font-variation-settings: 'FILL' 1;">chess_pawn</span>
+<span class="material-symbols-outlined text-primary-container text-[16px]" style="font-variation-settings: 'FILL' 1;">chess_pawn</span>
+<span class="material-symbols-outlined text-primary-container text-[16px]" style="font-variation-settings: 'FILL' 1;">chess_pawn</span>
+<span class="material-symbols-outlined text-primary-container text-[16px]" style="font-variation-settings: 'FILL' 1;">chess_pawn</span>
+<span class="material-symbols-outlined text-primary-container text-[16px]" style="font-variation-settings: 'FILL' 1;">chess_pawn</span>
+<span class="material-symbols-outlined text-outline-variant text-[16px]">chess_pawn</span>
+<span class="material-symbols-outlined text-outline-variant text-[16px]">chess_pawn</span>
+<span class="material-symbols-outlined text-outline-variant text-[16px]">chess_pawn</span>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-container cyan-glow"></span>
+<span class="font-label-sm text-label-sm text-primary-container">CAPACITY: 68% (10/13 UNITS) STABLE</span>
+</div>
+</div>
+</section>
+<!-- Main Content -->
+<main class="flex-1 cyber-grid relative flex items-center justify-center px-margin py-space-xl">
+<div class="w-full max-w-2xl bg-surface-container-low border border-outline-variant rounded-xl p-space-lg md:p-space-xl relative">
+<!-- Top Step Indicator -->
+<div class="flex items-center justify-between border-b border-outline-variant/60 pb-space-md mb-space-lg">
+<span class="font-label-md text-label-md text-primary-container">05 // NEURAL LINK ID</span>
+<span class="px-2 py-0.5 rounded bg-surface-container-high border border-outline-variant font-label-sm text-label-sm text-on-surface-variant">STEP 5 OF 5</span>
+</div>
+<!-- Headline -->
+<div class="mb-space-xl">
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight mb-2">NEURAL LINK ID.</h1>
+<p class="font-body-md text-body-md text-on-surface-variant">Synchronize your cortical comms frequency and system uptime.</p>
+</div>
+<!-- Form Fields -->
+<div class="space-y-space-xl">
+<!-- Field 1: Vertical Slider/Dial Phone Number -->
+<div>
+<div class="flex items-center justify-between mb-space-sm">
+<label class="font-label-md text-label-md text-on-surface-variant uppercase">Cortical Comms Frequency</label>
+<span class="font-label-sm text-label-sm text-primary-container">SYNC: LOCKED</span>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-space-lg flex flex-col sm:flex-row items-center gap-space-lg">
+<!-- Vertical Slider / Rotary Dial Control -->
+<div class="flex items-center gap-space-md select-none">
+<!-- Tick Marks -->
+<div class="flex flex-col justify-between h-40 py-1 text-right">
+<span class="font-label-sm text-label-sm text-primary-container">99</span>
+<span class="font-label-sm text-label-sm text-outline">75</span>
+<span class="font-label-sm text-label-sm text-primary-container">50</span>
+<span class="font-label-sm text-label-sm text-outline">25</span>
+<span class="font-label-sm text-label-sm text-outline">00</span>
+</div>
+<!-- Vertical Track & Thumb -->
+<div class="relative w-10 h-40 bg-surface-container border border-outline-variant rounded-lg cursor-ns-resize flex justify-center py-2" id="dial-track">
+<!-- Center hairline -->
+<div class="w-0.5 h-full bg-outline-variant/60"></div>
+<!-- Glowing Cyan Ticks -->
+<div class="absolute inset-x-1.5 top-3 h-px bg-primary-container/40 pointer-events-none"></div>
+<div class="absolute inset-x-2 top-1/4 h-px bg-outline-variant pointer-events-none"></div>
+<div class="absolute inset-x-1.5 top-1/2 h-px bg-primary-container/60 pointer-events-none"></div>
+<div class="absolute inset-x-2 top-3/4 h-px bg-outline-variant pointer-events-none"></div>
+<div class="absolute inset-x-1.5 bottom-3 h-px bg-primary-container/40 pointer-events-none"></div>
+<!-- Draggable Thumb -->
+<div class="absolute left-1 right-1 h-6 bg-primary-container/20 border border-primary-container rounded flex items-center justify-center cyan-glow transition-all duration-75" id="dial-thumb" style="top: 42%;">
+<div class="w-4 h-0.5 bg-primary-container"></div>
+</div>
+</div>
+</div>
+<!-- Readout & Frequency Info -->
+<div class="flex-1 w-full">
+<div class="font-label-sm text-label-sm text-on-surface-variant mb-1">ASSIGNED NEURAL UPLINK</div>
+<div class="font-headline-md text-headline-md text-primary-container tracking-wider mb-3" id="phone-readout">+1 (555) 019-4820</div>
+<div class="flex items-center justify-between text-body-sm font-body-sm text-on-surface-variant border-t border-outline-variant/50 pt-2">
+<span>BAND: 2.4 GHz SUB-CORTICAL</span>
+<span class="font-label-sm text-label-sm text-tertiary">DRAG DIAL TO TUNE</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Field 2: Cycles since last reboot -->
+<div>
+<label class="block font-label-md text-label-md text-on-surface-variant uppercase mb-space-sm">Cycles since last reboot</label>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-space-md flex items-center justify-between">
+<button aria-label="Decrease cycles" class="w-10 h-10 rounded bg-surface-container border border-outline-variant hover:border-primary-container hover:bg-surface-container-high text-on-surface flex items-center justify-center transition-colors duration-150" id="cycles-minus" type="button">
+<span class="material-symbols-outlined text-[20px]">remove</span>
+</button>
+<div class="flex items-baseline gap-2">
+<span class="font-headline-md text-headline-md text-on-surface" id="cycles-value">128</span>
+<span class="font-label-sm text-label-sm text-primary-container">CYCLES</span>
+</div>
+<button aria-label="Increase cycles" class="w-10 h-10 rounded bg-surface-container border border-outline-variant hover:border-primary-container hover:bg-surface-container-high text-on-surface flex items-center justify-center transition-colors duration-150" id="cycles-plus" type="button">
+<span class="material-symbols-outlined text-[20px]">add</span>
+</button>
+</div>
+</div>
+<!-- Primary CTA -->
+<div class="pt-space-sm">
+<button class="w-full py-3.5 px-space-lg rounded-lg bg-primary-container text-on-primary-fixed font-label-lg text-label-lg uppercase tracking-widest cyan-glow cyan-glow-hover transition-all duration-150 flex items-center justify-center gap-2" id="verify-btn" type="button">
+<span>VERIFY</span>
+<span class="material-symbols-outlined text-[18px]">verified_user</span>
+</button>
+<p class="hidden mt-3 text-center font-label-sm text-label-sm text-primary-container" id="verify-status">NEURAL LINK SYNCHRONIZATION VERIFIED // READY FOR IMPLANTATION.</p>
+</div>
+</div>
+</div>
+<!-- Bottom-Right DEEP CHROME Mascot Widget -->
+<div class="fixed bottom-20 right-6 z-30 hidden lg:flex flex-col items-end gap-2">
+<div class="bg-surface-container-high border border-primary-container/40 rounded-lg px-3.5 py-2.5 max-w-xs cyan-glow">
+<p class="font-body-sm text-body-sm text-on-surface">"Please hold. Your neural link is important to us."</p>
+</div>
+<div class="flex items-center gap-2.5 bg-surface-container-low border border-outline-variant rounded-full pl-3 pr-2 py-1.5">
+<span class="font-label-sm text-label-sm text-primary-container">DEEP CHROME</span>
+<div class="w-7 h-7 rounded-full bg-surface-container-high border border-primary-container flex items-center justify-center">
+<span class="material-symbols-outlined text-primary-container text-[16px]">smart_toy</span>
+</div>
+</div>
+</div>
+</main>
+<!-- Footer -->
+<footer class="bg-surface-container-low dark:bg-surface-container-low border-t border-outline-variant dark:border-outline-variant">
+<div class="flex flex-col md:flex-row justify-between items-center w-full max-w-7xl mx-auto px-margin py-space-lg gap-space-md">
+<span class="font-body-sm text-body-sm text-on-surface-variant">© Chromewell. Limb is final. No refunds.</span>
+<div class="flex flex-wrap items-center gap-space-lg">
+<a class="font-label-sm text-label-sm text-on-surface-variant dark:text-on-surface-variant hover:text-primary-container dark:hover:text-primary-container transition-colors duration-150" href="#">Legal Disclaimer</a>
+<a class="font-label-sm text-label-sm text-on-surface-variant dark:text-on-surface-variant hover:text-primary-container dark:hover:text-primary-container transition-colors duration-150" href="#">Biometric Policy</a>
+<a class="font-label-sm text-label-sm text-on-surface-variant dark:text-on-surface-variant hover:text-primary-container dark:hover:text-primary-container transition-colors duration-150" href="#">Terms of Integration</a>
+</div>
+</div>
+</footer>
+<script>
+    // Interactive Vertical Dial for Phone Number
+    const dialTrack = document.getElementById('dial-track');
+    const dialThumb = document.getElementById('dial-thumb');
+    const phoneReadout = document.getElementById('phone-readout');
+    let isDragging = false;
+
+    function updateDial(clientY) {
+      const rect = dialTrack.getBoundingClientRect();
+      let ratio = (clientY - rect.top) / rect.height;
+      ratio = Math.max(0.05, Math.min(0.85, ratio));
+      dialThumb.style.top = (ratio * 100) + '%';
+
+      const suffix = Math.floor(4000 + (1 - ratio) * 1999);
+      phoneReadout.textContent = `+1 (555) 019-${suffix}`;
+    }
+
+    dialTrack.addEventListener('mousedown', (e) => {
+      isDragging = true;
+      updateDial(e.clientY);
+    });
+    window.addEventListener('mousemove', (e) => {
+      if (isDragging) updateDial(e.clientY);
+    });
+    window.addEventListener('mouseup', () => {
+      isDragging = false;
+    });
+
+    // Interactive Cycles Stepper
+    const cyclesValue = document.getElementById('cycles-value');
+    const cyclesMinus = document.getElementById('cycles-minus');
+    const cyclesPlus = document.getElementById('cycles-plus');
+    let cycles = 128;
+
+    cyclesMinus.addEventListener('click', () => {
+      if (cycles > 0) {
+        cycles--;
+        cyclesValue.textContent = cycles;
+      }
+    });
+    cyclesPlus.addEventListener('click', () => {
+      cycles++;
+      cyclesValue.textContent = cycles;
+    });
+
+    // Verify CTA Feedback
+    const verifyBtn = document.getElementById('verify-btn');
+    const verifyStatus = document.getElementById('verify-status');
+    verifyBtn.addEventListener('click', () => {
+      verifyStatus.classList.remove('hidden');
+    });
+  </script>
+</body></html>

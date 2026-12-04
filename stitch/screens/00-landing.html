@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>CHROMEWELL // Cyberware Clinic Onboarding</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-container": "#1b1f2b",
+            "on-secondary-fixed-variant": "#8d004e",
+            "tertiary": "#e2f934",
+            "on-error-container": "#ffdad6",
+            "on-secondary-container": "#fffbff",
+            "secondary-container": "#e1007f",
+            "surface-tint": "#00daf3",
+            "secondary-fixed-dim": "#ffb0ca",
+            "surface": "#0e131e",
+            "inverse-surface": "#dee2f2",
+            "primary": "#c3f5ff",
+            "on-tertiary": "#2d3400",
+            "primary-fixed": "#9cf0ff",
+            "on-tertiary-fixed": "#1a1e00",
+            "primary-container": "#00e5ff",
+            "on-surface-variant": "#bac9cc",
+            "on-primary-fixed": "#001f24",
+            "secondary": "#ffb0ca",
+            "tertiary-fixed": "#d8ef28",
+            "on-primary": "#00363d",
+            "on-secondary": "#640035",
+            "outline": "#849396",
+            "background": "#0e131e",
+            "tertiary-container": "#c6dc04",
+            "inverse-primary": "#006875",
+            "surface-container-lowest": "#090e19",
+            "primary-fixed-dim": "#00daf3",
+            "on-tertiary-fixed-variant": "#434b00",
+            "surface-container-highest": "#303541",
+            "on-background": "#dee2f2",
+            "surface-container-high": "#252a36",
+            "inverse-on-surface": "#2b303c",
+            "surface-bright": "#343946",
+            "outline-variant": "#3b494c",
+            "surface-variant": "#303541",
+            "on-error": "#690005",
+            "tertiary-fixed-dim": "#bdd200",
+            "error-container": "#93000a",
+            "on-primary-fixed-variant": "#004f58",
+            "surface-container-low": "#171b27",
+            "secondary-fixed": "#ffd9e3",
+            "on-secondary-fixed": "#3e001f",
+            "error": "#ffb4ab",
+            "on-tertiary-container": "#545e00",
+            "on-surface": "#dee2f2",
+            "on-primary-container": "#00626e",
+            "surface-dim": "#0e131e"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "space-xs": "0.25rem",
+            "space-xl": "2rem",
+            "gutter": "1rem",
+            "space-sm": "0.5rem",
+            "space-md": "1rem",
+            "margin": "1.5rem",
+            "space-lg": "1.5rem"
+          },
+          "fontFamily": {
+            "body-md": ["Inter"],
+            "label-md": ["JetBrains Mono"],
+            "body-sm": ["Inter"],
+            "headline-md": ["JetBrains Mono"],
+            "headline-lg": ["JetBrains Mono"],
+            "label-lg": ["JetBrains Mono"],
+            "body-lg": ["Inter"],
+            "label-sm": ["JetBrains Mono"],
+            "headline-lg-mobile": ["JetBrains Mono"],
+            "headline-sm": ["JetBrains Mono"]
+          },
+          "fontSize": {
+            "body-md": ["14px", { "lineHeight": "20px", "letterSpacing": "0em", "fontWeight": "400" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.06em", "fontWeight": "500" }],
+            "body-sm": ["12px", { "lineHeight": "18px", "letterSpacing": "0.01em", "fontWeight": "400" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "headline-lg": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.04em", "fontWeight": "500" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "letterSpacing": "0em", "fontWeight": "400" }],
+            "label-sm": ["10px", { "lineHeight": "14px", "letterSpacing": "0.08em", "fontWeight": "600" }],
+            "headline-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "headline-sm": ["18px", { "lineHeight": "26px", "letterSpacing": "0em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .cyber-grid-bg {
+      background-image:
+        linear-gradient(to right, rgba(59, 73, 76, 0.14) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(59, 73, 76, 0.14) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+    .cyan-glow {
+      box-shadow: 0 0 12px rgba(0, 229, 255, 0.2);
+    }
+    .cyan-glow-hover:hover {
+      box-shadow: 0 0 16px rgba(0, 229, 255, 0.35);
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+    .mascot-float {
+      animation: floatSlow 4s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="bg-surface-container-lowest text-on-surface font-body-md text-body-md min-h-screen flex flex-col cyber-grid-bg antialiased selection:bg-primary-container selection:text-on-primary-fixed">
+<!-- TopNavBar -->
+<header class="bg-surface-container-low dark:bg-surface-container-low border-b border-outline-variant dark:border-outline-variant sticky top-0 z-40">
+<div class="flex justify-between items-center w-full max-w-7xl mx-auto px-margin py-space-md">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-lg bg-surface-container-high border border-primary-container/40 flex items-center justify-center text-primary-container cyan-glow">
+<span class="material-symbols-outlined text-[20px]">neurology</span>
+</div>
+<span class="text-headline-sm font-headline-sm font-bold text-primary-container dark:text-primary-container tracking-tight">CHROMEWELL</span>
+<span class="hidden sm:inline-block ml-space-xs px-2 py-0.5 rounded bg-primary-container/10 border border-primary-container/30 text-primary-container font-label-sm text-label-sm">CLINIC PORTAL v4.2</span>
+</div>
+<nav class="flex items-center gap-space-lg">
+<a class="font-label-md text-label-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface px-space-sm py-1 rounded transition-colors duration-150" href="#">Home</a>
+<a class="font-label-md text-label-md text-primary-container dark:text-primary-container border-b-2 border-primary-container dark:border-primary-container pb-1 transition-colors duration-150" href="#">Upgrades</a>
+<a class="font-label-md text-label-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface px-space-sm py-1 rounded transition-colors duration-150" href="#">Orders</a>
+<a class="font-label-md text-label-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface px-space-sm py-1 rounded transition-colors duration-150" href="#">Help</a>
+</nav>
+</div>
+</header>
+<!-- Humanity Bar -->
+<section class="bg-surface-container-low/90 border-b border-outline-variant backdrop-blur-sm">
+<div class="max-w-7xl mx-auto px-margin py-space-sm flex flex-wrap items-center justify-between gap-space-md">
+<div class="flex items-center gap-space-md">
+<div class="flex items-center gap-space-xs">
+<span class="w-2 h-2 rounded-full bg-primary-container animate-pulse"></span>
+<span class="font-label-md text-label-md text-on-surface tracking-wider">HUMANITY</span>
+</div>
+<div aria-label="Humanity capacity chess indicators" class="flex items-center gap-1.5">
+<!-- Active Cyan Pieces (King, Queen, Rook, Bishop, Knight, 6 Pawns) -->
+<span class="text-primary-container drop-shadow-[0_0_6px_rgba(0,229,255,0.45)]" title="King - Core Ego Integrity">
+<svg class="w-4 h-4 fill-current" viewbox="0 0 24 24"><path d="M11 2h2v2h2v2h-2v2.1c2.4.5 4 2.5 4 4.9 0 1.9-.9 3.6-2.4 4.5L16 20H8l1.4-2.5C7.9 16.6 7 14.9 7 13c0-2.4 1.6-4.4 4-4.9V6H9V4h2V2zm-4 19h10v2H7v-2z"></path></svg>
+</span>
+<span class="text-primary-container drop-shadow-[0_0_6px_rgba(0,229,255,0.45)]" title="Queen - Executive Function">
+<svg class="w-4 h-4 fill-current" viewbox="0 0 24 24"><path d="M4 7l3 5 5-6 5 6 3-5-2 10H6L4 7zm2 11h12v2H6v-2z"></path></svg>
+</span>
+<span class="text-primary-container drop-shadow-[0_0_6px_rgba(0,229,255,0.45)]" title="Rook - Motor Cortex">
+<svg class="w-4 h-4 fill-current" viewbox="0 0 24 24"><path d="M6 4h3v2h2V4h2v2h2V4h3v5l-2 2v7H8v-7L6 9V4zm0 15h12v2H6v-2z"></path></svg>
+</span>
+<span class="text-primary-container drop-shadow-[0_0_6px_rgba(0,229,255,0.45)]" title="Bishop - Sensory Processing">
+<svg class="w-4 h-4 fill-current" viewbox="0 0 24 24"><path d="M12 2a2 2 0 0 1 2 2c0 .7-.4 1.4-1 1.7 2.4 1.2 4 3.6 4 6.3 0 2.1-1 4-2.5 5.2L16 20H8l1.5-2.8C8 16 7 14.1 7 12c0-2.7 1.6-5.1 4-6.3-.6-.3-1-1-1-1.7a2 2 0 0 1 2-2zm-5 19h10v2H7v-2z"></path></svg>
+</span>
+<span class="text-primary-container drop-shadow-[0_0_6px_rgba(0,229,255,0.45)]" title="Knight - Reflexive Synapses">
+<svg class="w-4 h-4 fill-current" viewbox="0 0 24 24"><path d="M15 4c-2.5 0-4.7 1.2-6 3.1L7 9l2 2-2 3 2 2v2h8v-3c0-2.8-1.5-5.3-3.7-6.7.5-.8 1.1-1.3 1.7-1.3V4zM6 19h12v2H6v-2z"></path></svg>
+</span>
+<span class="h-3.5 w-px bg-outline-variant mx-0.5"></span>
+<!-- Active Pawns -->
+<span class="text-primary-container/90" title="Pawn - Active">
+<svg class="w-3.5 h-3.5 fill-current" viewbox="0 0 24 24"><path d="M12 4a3 3 0 0 1 3 3c0 1.1-.6 2.1-1.5 2.6L15 17H9l1.5-7.4C9.6 9.1 9 8.1 9 7a3 3 0 0 1 3-3zm-5 15h10v2H7v-2z"></path></svg>
+</span>
+<span class="text-primary-container/90" title="Pawn - Active">
+<svg class="w-3.5 h-3.5 fill-current" viewbox="0 0 24 24"><path d="M12 4a3 3 0 0 1 3 3c0 1.1-.6 2.1-1.5 2.6L15 17H9l1.5-7.4C9.6 9.1 9 8.1 9 7a3 3 0 0 1 3-3zm-5 15h10v2H7v-2z"></path></svg>
+</span>
+<span class="text-primary-container/90" title="Pawn - Active">
+<svg class="w-3.5 h-3.5 fill-current" viewbox="0 0 24 24"><path d="M12 4a3 3 0 0 1 3 3c0 1.1-.6 2.1-1.5 2.6L15 17H9l1.5-7.4C9.6 9.1 9 8.1 9 7a3 3 0 0 1 3-3zm-5 15h10v2H7v-2z"></path></svg>
+</span>
+<span class="text-primary-container/90" title="Pawn - Active">
+<svg class="w-3.5 h-3.5 fill-current" viewbox="0 0 24 24"><path d="M12 4a3 3 0 0 1 3 3c0 1.1-.6 2.1-1.5 2.6L15 17H9l1.5-7.4C9.6 9.1 9 8.1 9 7a3 3 0 0 1 3-3zm-5 15h10v2H7v-2z"></path></svg>
+</span>
+<span class="text-primary-container/90" title="Pawn - Active">
+<svg class="w-3.5 h-3.5 fill-current" viewbox="0 0 24 24"><path d="M12 4a3 3 0 0 1 3 3c0 1.1-.6 2.1-1.5 2.6L15 17H9l1.5-7.4C9.6 9.1 9 8.1 9 7a3 3 0 0 1 3-3zm-5 15h10v2H7v-2z"></path></svg>
+</span>
+<!-- Depleted Dimmed Pawns -->
+<span class="text-outline-variant/50" title="Pawn - Depleted">
+<svg class="w-3.5 h-3.5 fill-current" viewbox="0 0 24 24"><path d="M12 4a3 3 0 0 1 3 3c0 1.1-.6 2.1-1.5 2.6L15 17H9l1.5-7.4C9.6 9.1 9 8.1 9 7a3 3 0 0 1 3-3zm-5 15h10v2H7v-2z"></path></svg>
+</span>
+<span class="text-outline-variant/50" title="Pawn - Depleted">
+<svg class="w-3.5 h-3.5 fill-current" viewbox="0 0 24 24"><path d="M12 4a3 3 0 0 1 3 3c0 1.1-.6 2.1-1.5 2.6L15 17H9l1.5-7.4C9.6 9.1 9 8.1 9 7a3 3 0 0 1 3-3zm-5 15h10v2H7v-2z"></path></svg>
+</span>
+<span class="text-outline-variant/50" title="Pawn - Depleted">
+<svg class="w-3.5 h-3.5 fill-current" viewbox="0 0 24 24"><path d="M12 4a3 3 0 0 1 3 3c0 1.1-.6 2.1-1.5 2.6L15 17H9l1.5-7.4C9.6 9.1 9 8.1 9 7a3 3 0 0 1 3-3zm-5 15h10v2H7v-2z"></path></svg>
+</span>
+</div>
+</div>
+<div class="flex items-center gap-space-md">
+<span class="font-label-sm text-label-sm text-on-surface-variant">CAPACITY: <strong class="text-primary-container">68% (10/13 UNITS)</strong></span>
+<span class="px-2 py-0.5 rounded bg-primary-container/10 border border-primary-container/30 text-primary-container font-label-sm text-label-sm">STABLE</span>
+</div>
+</div>
+</section>
+<!-- Main Content: Centered Step Card -->
+<main class="flex-1 flex items-center justify-center px-margin py-space-xl">
+<div class="w-full max-w-3xl bg-surface-container-low border border-outline-variant rounded-xl p-space-lg md:p-space-xl shadow-none">
+<!-- Step Progress Indicator -->
+<div class="mb-space-lg">
+<div class="flex items-center justify-between mb-space-sm">
+<div class="flex items-center gap-space-xs">
+<span class="font-label-sm text-label-sm text-primary-container">01 // BIOMETRIC</span>
+<span class="text-outline-variant">/</span>
+<span class="font-label-sm text-label-sm text-primary-container font-bold">02 // CHASSIS &amp; NEURAL</span>
+<span class="text-outline-variant">/</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">03 // COMPLIANCE</span>
+<span class="text-outline-variant">/</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">04 // ACTIVATION</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">50% COMPLETE</span>
+</div>
+<div class="w-full h-1 bg-surface-container-highest rounded-full overflow-hidden">
+<div class="w-1/2 h-full bg-primary-container cyan-glow"></div>
+</div>
+</div>
+<!-- Card Header -->
+<div class="border-b border-outline-variant pb-space-md mb-space-lg">
+<div class="flex flex-wrap items-center justify-between gap-space-sm mb-space-xs">
+<h1 class="font-headline-md text-headline-md text-on-surface">STEP 02 // CHASSIS &amp; NEURAL ONBOARDING</h1>
+<span class="px-2.5 py-1 rounded bg-secondary-container/15 border border-secondary-container/40 text-secondary font-label-sm text-label-sm">CLASS-II IMPLANT</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant">
+          Select your primary cyberware calibration profile. Neural-link latency and cortical load will be synchronized prior to surgical bay assignment.
+        </p>
+</div>
+<!-- Selectable Cyberware / Biometric Calibration Options -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-md mb-space-lg" id="calibration-options">
+<!-- Option 1 (Selected by default - Cyan) -->
+<button class="option-card text-left p-space-md rounded-lg bg-surface-container-high border border-primary-container cyan-glow transition-all duration-150 flex flex-col justify-between gap-space-sm" data-option="optic" type="button">
+<div class="flex items-start justify-between w-full">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-primary-container text-[22px]">visibility</span>
+<span class="font-label-lg text-label-lg text-on-surface">Kiroshi-IX Optic Sync</span>
+</div>
+<span class="option-badge px-2 py-0.5 rounded bg-primary-container/10 border border-primary-container/40 text-primary-container font-label-sm text-label-sm">SELECTED</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+            Dual-spectrum retinal overlay with 0.4ms corporate telemetry feed and automated glare suppression.
+          </p>
+<div class="flex items-center justify-between pt-space-xs border-t border-outline-variant/60 w-full font-label-sm text-label-sm">
+<span class="text-on-surface-variant">HUMANITY COST: <strong class="text-primary-container">-1 UNIT</strong></span>
+<span class="text-primary-container">SYNC: 99.4%</span>
+</div>
+</button>
+<!-- Option 2 (Magenta highlight option) -->
+<button class="option-card text-left p-space-md rounded-lg bg-surface-container border border-outline-variant hover:border-secondary-container/60 hover:bg-surface-container-high transition-all duration-150 flex flex-col justify-between gap-space-sm" data-option="neural" type="button">
+<div class="flex items-start justify-between w-full">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-secondary text-[22px]">memory</span>
+<span class="font-label-lg text-label-lg text-on-surface">Synapse Overclock v3</span>
+</div>
+<span class="option-badge px-2 py-0.5 rounded bg-secondary-container/10 border border-secondary-container/40 text-secondary font-label-sm text-label-sm">HIGH LOAD</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+            Direct cortical bus acceleration for high-frequency trading, combat reflexes, and encrypted comms.
+          </p>
+<div class="flex items-center justify-between pt-space-xs border-t border-outline-variant/60 w-full font-label-sm text-label-sm">
+<span class="text-on-surface-variant">HUMANITY COST: <strong class="text-secondary">-3 UNITS</strong></span>
+<span class="text-secondary">SYNC: 84.1%</span>
+</div>
+</button>
+</div>
+<!-- Acid Yellow Warning Callout Box -->
+<div class="p-space-md rounded-lg bg-tertiary/10 border border-tertiary/60 flex items-start gap-space-md mb-space-xl">
+<span class="material-symbols-outlined text-tertiary text-[22px] shrink-0 mt-0.5">warning</span>
+<div>
+<div class="font-label-md text-label-md text-tertiary mb-1">INTEGRATION RISK ADVISORY // CODE 409-B</div>
+<p class="font-body-sm text-body-sm text-on-surface">
+            Exceeding 40% neural load within a single fiscal quarter may trigger temporary dissociation, phantom limb telemetry, or mandatory corporate recalibration.
+          </p>
+</div>
+</div>
+<!-- Action Buttons -->
+<div class="flex flex-col-reverse sm:flex-row items-center justify-between gap-space-md pt-space-md border-t border-outline-variant">
+<button class="w-full sm:w-auto px-space-lg py-2.5 rounded-lg bg-transparent border border-primary-container/40 text-primary-container hover:bg-surface-container-high font-label-md text-label-md transition-colors duration-150 flex items-center justify-center gap-space-xs" type="button">
+<span class="material-symbols-outlined text-[18px]">arrow_back</span>
+          BACK
+        </button>
+<button class="w-full sm:w-auto px-space-xl py-2.5 rounded-lg bg-primary-container text-on-primary-fixed hover:bg-primary font-label-md text-label-md font-bold cyan-glow-hover transition-all duration-150 flex items-center justify-center gap-space-xs" id="proceed-btn" type="button">
+          PROCEED TO INTEGRATION
+          <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+</button>
+</div>
+</div>
+</main>
+<!-- Bottom-Right Mascot: DEEP CHROME -->
+<div class="fixed bottom-16 right-6 z-50 flex items-end gap-space-sm max-w-xs md:max-w-sm">
+<!-- Speech Bubble -->
+<div class="bg-surface-container-high border border-primary-container/50 rounded-xl p-space-md cyan-glow relative" id="mascot-bubble">
+<p class="font-body-sm text-body-sm text-on-surface" id="mascot-text">
+<strong class="font-label-sm text-label-sm text-primary-container block mb-1">DEEP CHROME:</strong>
+        Optic nerve sync looks optimal! Shall we proceed?
+      </p>
+<div class="w-2.5 h-2.5 bg-surface-container-high border-r border-b border-primary-container/50 rotate-45 absolute -right-1.5 bottom-5"></div>
+</div>
+<!-- Robotic Eyeball Mascot -->
+<button class="mascot-float w-14 h-14 rounded-full bg-surface-container-high border-2 border-primary-container cyan-glow flex items-center justify-center shrink-0 cursor-pointer hover:scale-105 transition-transform" id="mascot-btn" title="Click DEEP CHROME for status" type="button">
+<div class="w-9 h-9 rounded-full bg-surface-container-lowest border border-outline-variant flex items-center justify-center relative">
+<div class="w-5 h-5 rounded-full bg-primary-container/20 border border-primary-container flex items-center justify-center">
+<div class="w-2.5 h-2.5 rounded-full bg-primary-container animate-pulse"></div>
+</div>
+<span class="w-1.5 h-1.5 rounded-full bg-secondary-container absolute top-1 right-1"></span>
+</div>
+</button>
+</div>
+<!-- Footer -->
+<footer class="bg-surface-container-low dark:bg-surface-container-low border-t border-outline-variant dark:border-outline-variant mt-auto">
+<div class="flex flex-col md:flex-row justify-between items-center w-full max-w-7xl mx-auto px-margin py-space-lg gap-space-md">
+<span class="font-body-sm text-body-sm text-on-surface-variant dark:text-on-surface-variant">© Chromewell. Limb is final. No refunds.</span>
+<div class="flex items-center gap-space-lg">
+<a class="font-label-sm text-label-sm text-on-surface-variant dark:text-on-surface-variant hover:text-primary-container dark:hover:text-primary-container transition-colors duration-150" href="#">Legal Disclaimer</a>
+<a class="font-label-sm text-label-sm text-on-surface-variant dark:text-on-surface-variant hover:text-primary-container dark:hover:text-primary-container transition-colors duration-150" href="#">Biometric Policy</a>
+<a class="font-label-sm text-label-sm text-on-surface-variant dark:text-on-surface-variant hover:text-primary-container dark:hover:text-primary-container transition-colors duration-150" href="#">Terms of Integration</a>
+</div>
+</div>
+</footer>
+<script>
+    const optionCards = document.querySelectorAll('.option-card');
+    optionCards.forEach(card => {
+      card.addEventListener('click', () => {
+        optionCards.forEach(c => {
+          c.classList.remove('bg-surface-container-high', 'border-primary-container', 'cyan-glow');
+          c.classList.add('bg-surface-container', 'border-outline-variant');
+          const badge = c.querySelector('.option-badge');
+          if (c.dataset.option === 'optic') {
+            badge.textContent = 'STANDARD';
+          } else {
+            badge.textContent = 'HIGH LOAD';
+          }
+        });
+        card.classList.remove('bg-surface-container', 'border-outline-variant');
+        card.classList.add('bg-surface-container-high', 'border-primary-container', 'cyan-glow');
+        const activeBadge = card.querySelector('.option-badge');
+        activeBadge.textContent = 'SELECTED';
+      });
+    });
+
+    const quips = [
+      'Optic nerve sync looks optimal! Shall we proceed?',
+      'Reminder: Corporate warranty covers firmware, not existential dread.',
+      'Your humanity score is above the minimum threshold. Good job!'
+    ];
+    let quipIndex = 0;
+    document.getElementById('mascot-btn').addEventListener('click', () => {
+      quipIndex = (quipIndex + 1) % quips.length;
+      document.getElementById('mascot-text').innerHTML =
+        '<strong class="font-label-sm text-label-sm text-primary-container block mb-1">DEEP CHROME:</strong>' + quips[quipIndex];
+    });
+  </script>
+</body></html>

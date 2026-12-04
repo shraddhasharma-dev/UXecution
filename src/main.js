@@ -1,0 +1,343 @@
+import "./styles/base.css";
+import "./styles/corruption.css";
+import "./styles/screens.css";
+
+import { gsap } from "gsap";
+import { copy, pick } from "./copy.js";
+import { DeepChrome } from "./mascot.js";
+import { hit, mountHud, toast } from "./hud.js";
+import { initCorruption } from "./fx/corruption.js";
+import { stop as stopPhysics } from "./fx/physics.js";
+import { prefersReducedMotion } from "./fx/text.js";
+import {
+  debugSnapshot,
+  failClick,
+  logMove,
+  on,
+  resetGame,
+  setFlag,
+  setScreen,
+  state,
+} from "./state.js";
+
+import screen01 from "./screens/01-name.js";
+import screen02 from "./screens/02-human.js";
+import screen03 from "./screens/03-consent.js";
+import screen04 from "./screens/04-pawn-shop.js";
+import screen05 from "./screens/05-neural-id.js";
+import screen06 from "./screens/06-checkout.js";
+import screen07 from "./screens/07-exit.js";
+import screen08 from "./screens/08-ending.js";
+
+const SCREENS = new Map([
+  [1, screen01],
+  [2, screen02],
+  [3, screen03],
+  [4, screen04],
+  [5, screen05],
+  [6, screen06],
+  [7, screen07],
+  [8, screen08],
+]);
+
+const screenRoot = document.getElementById("screen");
+const hudRoot = document.getElementById("hud");
+const mascotRoot = document.getElementById("mascot-root");
+
+if (!screenRoot || !hudRoot || !mascotRoot) {
+  throw new Error("CHROMEWELL shell is missing mount points (#screen, #hud, #mascot-root).");
+}
+
+const params = new URLSearchParams(window.location.search);
+const noStalemate = params.has("nostalemate");
+const IDLE_MS = 60_000;
+
+let currentScreen = 0;
+let currentModule = null;
+let idleTimer = 0;
+let zeroTimer = 0;
+let lastFailQuoteAt = 0;
+let legalBackdrop = null;
+let legalReturnFocus = null;
+
+const pad = (n) => String(n).padStart(2, "0");
+const clampScreen = (n) => Math.min(8, Math.max(1, Number(n) || 1));
+
+function screenFromUrl() {
+  const raw = params.get("screen");
+  if (raw === null) return null;
+  const n = Number(raw);
+  return Number.isInteger(n) && n >= 1 && n <= 8 ? n : null;
+}
+
+function updateUrl(screen) {
+  try {
+    const url = new URL(window.location.href);
+    url.searchParams.set("screen", String(screen));
+    window.history.replaceState({}, "", url);
+  } catch {
+    // file:// previews can reject replaceState; the app still works.
+  }
+}
+
+function screenApi(screen) {
+  return {
+    go,
+    next: () => {
+      if (screen >= 8) reboot();
+      else go(screen + 1);
+    },
+    back: () => {
+      if (screen > 1) go(screen - 1);
+    },
+    hit,
+    toast,
+    copy,
+    state,
+    logMove,
+    failClick,
+    giveUp,
+    reboot,
+  };
+}
+
+function go(target, options = {}) {
+  const screen = clampScreen(target);
+  const { replace = true } = options;
+
+  if (screen === currentScreen && currentModule) return;
+
+  const previous = currentModule;
+  previous?.unmount?.();
+  stopPhysics();
+  gsap.killTweensOf(screenRoot);
+  screenRoot.innerHTML = "";
+  currentModule = null;
+  currentScreen = screen;
+  setScreen(screen);
+
+  const module = SCREENS.get(screen);
+  try {
+    module.mount(screenRoot, screenApi(screen));
+    currentModule = module;
+  } catch (error) {
+    renderPanic(error, screen);
+  }
+
+  if (replace) updateUrl(screen);
+  resetIdle();
+
+  DeepChrome.intro(screen);
+
+  if (!prefersReducedMotion()) {
+    gsap.fromTo(
+      screenRoot,
+      { opacity: 0, y: 8 },
+      {
+        opacity: 1,
+        y: 0,
+        duration: 0.28,
+        ease: "power2.out",
+        clearProps: "opacity,transform",
+      },
+    );
+  }
+}
+
+function renderPanic(error, screen) {
+  console.error(`[chromewell] screen ${screen} failed to mount`, error);
+  const panic = copy.chrome.panic;
+  screenRoot.innerHTML = `
+    <section class="screen" aria-labelledby="panic-title">
+      <div class="screen__panel">
+        <div class="screen__topline">
+          <span class="kicker">${panic.kicker} // SCREEN ${pad(screen)}</span>
+          <span class="screen__pct">RECOVERY MODE</span>
+        </div>
+        <div class="progress-rail"><div class="progress-fill" style="width:100%"></div></div>
+        <h1 class="screen-title" id="panic-title">${panic.title}</h1>
+        <p class="screen-sub">${panic.body}</p>
+        <div class="placeholder__note mono">${String(error?.message || error)}</div>
+        <div class="screen__actions">
+          <button class="btn btn--primary" type="button" data-panic-next>${panic.cta} →</button>
+        </div>
+      </div>
+    </section>`;
+  screenRoot.querySelector("[data-panic-next]")?.addEventListener("click", () => {
+    if (screen >= 8) reboot();
+    else go(screen + 1);
+  });
+}
+
+function reboot() {
+  if (zeroTimer) {
+    window.clearTimeout(zeroTimer);
+    zeroTimer = 0;
+  }
+  resetGame();
+  toast(copy.narrator.reboot, "yellow", 5200);
+  go(1);
+}
+
+function giveUp() {
+  if (currentScreen >= 8) {
+    reboot();
+    return;
+  }
+  hit(15, "i give up");
+  logMove("0–1", "Resignation accepted");
+  toast("The board accepts your resignation. It does not accept your exit.", "yellow", 5200);
+  go(currentScreen + 1);
+}
+
+function resetIdle() {
+  if (noStalemate) return;
+  if (idleTimer) window.clearTimeout(idleTimer);
+  idleTimer = window.setTimeout(triggerStalemate, IDLE_MS);
+}
+
+function triggerStalemate() {
+  if (currentScreen >= 8 || state.flags.stalemate) return;
+  if (document.hidden) {
+    resetIdle();
+    return;
+  }
+  setFlag("stalemate", true);
+  logMove("½–½", "Stalemate declared");
+  toast(copy.narrator.idle, "yellow", 7000);
+  DeepChrome.say(copy.narrator.idle, { duration: 7000, mood: "smug" });
+  go(8);
+}
+
+function handleZeroHumanity() {
+  if (state.flags.humanityZero) return;
+  setFlag("humanityZero", true);
+  toast(copy.narrator.zero, "red", 6000);
+  DeepChrome.say(copy.narrator.zero, { duration: 6000, mood: "cracked" });
+  if (zeroTimer) window.clearTimeout(zeroTimer);
+  zeroTimer = window.setTimeout(() => {
+    zeroTimer = 0;
+    if (currentScreen !== 8) go(8);
+  }, 1400);
+}
+
+function wireState() {
+  on("humanity", ({ humanity, delta }) => {
+    if (delta >= 0 || humanity <= 0) return;
+    const now = Date.now();
+    if (now - lastFailQuoteAt > 10_000 && Math.random() < 0.55) {
+      lastFailQuoteAt = now;
+      DeepChrome.say(pick(copy.narrator.fail), { duration: 4800 });
+    }
+  });
+
+  on("humanity:zero", handleZeroHumanity);
+
+  on("reset", () => {
+    if (zeroTimer) {
+      window.clearTimeout(zeroTimer);
+      zeroTimer = 0;
+    }
+    lastFailQuoteAt = 0;
+  });
+}
+
+function wireActivity() {
+  const reset = () => resetIdle();
+  ["pointerdown", "keydown", "touchstart", "wheel", "scroll"].forEach((event) => {
+    window.addEventListener(event, reset, { passive: true });
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) resetIdle();
+  });
+}
+
+function wireLegal() {
+  document.querySelectorAll("[data-legal]").forEach((button) => {
+    button.addEventListener("click", () => openLegal(button.dataset.legal));
+  });
+}
+
+function openLegal(kind) {
+  const entry = copy.legal[kind];
+  if (!entry) return;
+  closeLegal();
+
+  legalReturnFocus = document.activeElement;
+  const backdrop = document.createElement("div");
+  backdrop.className = "modal-backdrop";
+  backdrop.innerHTML = `
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="legal-title">
+      <div class="kicker">LEGAL // ${kind.toUpperCase()}</div>
+      <h2 class="modal__title" id="legal-title">${entry.title}</h2>
+      <p class="modal__body">${entry.body}</p>
+      <p class="modal__foot">${entry.footnote}</p>
+      <div class="modal__actions">
+        <button class="btn btn--primary" type="button" data-legal-close>I have not read this</button>
+      </div>
+    </div>`;
+
+  const close = () => closeLegal();
+  const onKey = (event) => {
+    if (event.key === "Escape") close();
+  };
+
+  backdrop.addEventListener("click", (event) => {
+    if (event.target === backdrop) close();
+  });
+  backdrop.querySelector("[data-legal-close]")?.addEventListener("click", close);
+  document.addEventListener("keydown", onKey);
+
+  backdrop.__cwKey = onKey;
+  legalBackdrop = backdrop;
+  document.body.appendChild(backdrop);
+  backdrop.querySelector("[data-legal-close]")?.focus();
+}
+
+function closeLegal() {
+  if (!legalBackdrop) return;
+  document.removeEventListener("keydown", legalBackdrop.__cwKey);
+  legalBackdrop.remove();
+  legalBackdrop = null;
+  legalReturnFocus?.focus?.();
+  legalReturnFocus = null;
+}
+
+function boot() {
+  initCorruption();
+  mountHud(hudRoot, { go, giveUp });
+  DeepChrome.mount(mascotRoot);
+  wireState();
+  wireActivity();
+  wireLegal();
+
+  const requested = screenFromUrl();
+  if (params.has("screen") && requested === null) {
+    toast(copy.chrome.notFound.body, "red", 5200);
+  }
+
+  go(requested ?? 1);
+
+  if (requested && requested !== 1) {
+    toast(`DEBUG JUMP // screen ${pad(requested)}`, "yellow", 2600);
+  }
+
+  window.__CHROMEWELL__ = {
+    go,
+    hit,
+    toast,
+    state,
+    copy,
+    snapshot: debugSnapshot,
+    reboot,
+    get screen() {
+      return currentScreen;
+    },
+  };
+}
+
+window.addEventListener("pagehide", () => {
+  stopPhysics();
+});
+
+boot();

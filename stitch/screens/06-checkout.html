@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>CHROMEWELL // 06 // CHECKOUT</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "tertiary-fixed-dim": "#bdd200",
+            "on-error": "#690005",
+            "on-tertiary-container": "#545e00",
+            "tertiary": "#e2f934",
+            "outline-variant": "#3b494c",
+            "surface-container-highest": "#303541",
+            "on-surface-variant": "#bac9cc",
+            "on-secondary": "#640035",
+            "on-primary-fixed": "#001f24",
+            "surface-dim": "#0e131e",
+            "surface-tint": "#00daf3",
+            "on-tertiary": "#2d3400",
+            "error-container": "#93000a",
+            "surface-container-low": "#171b27",
+            "surface-container-high": "#252a36",
+            "on-primary-container": "#00626e",
+            "error": "#ffb4ab",
+            "secondary-fixed": "#ffd9e3",
+            "on-primary-fixed-variant": "#004f58",
+            "primary-fixed": "#9cf0ff",
+            "inverse-on-surface": "#2b303c",
+            "surface-bright": "#343946",
+            "background": "#0e131e",
+            "secondary-fixed-dim": "#ffb0ca",
+            "on-error-container": "#ffdad6",
+            "secondary-container": "#e1007f",
+            "primary-container": "#00e5ff",
+            "surface-variant": "#303541",
+            "surface": "#0e131e",
+            "on-tertiary-fixed": "#1a1e00",
+            "on-secondary-fixed-variant": "#8d004e",
+            "primary-fixed-dim": "#00daf3",
+            "surface-container": "#1b1f2b",
+            "tertiary-container": "#c6dc04",
+            "surface-container-lowest": "#090e19",
+            "secondary": "#ffb0ca",
+            "inverse-surface": "#dee2f2",
+            "on-tertiary-fixed-variant": "#434b00",
+            "on-secondary-fixed": "#3e001f",
+            "primary": "#c3f5ff",
+            "on-background": "#dee2f2",
+            "on-primary": "#00363d",
+            "tertiary-fixed": "#d8ef28",
+            "inverse-primary": "#006875",
+            "outline": "#849396",
+            "on-surface": "#dee2f2",
+            "on-secondary-container": "#fffbff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "space-md": "1rem",
+            "space-lg": "1.5rem",
+            "gutter": "1rem",
+            "space-xl": "2rem",
+            "space-sm": "0.5rem",
+            "margin": "1.5rem",
+            "space-xs": "0.25rem"
+          },
+          "fontFamily": {
+            "headline-lg": ["JetBrains Mono"],
+            "label-sm": ["JetBrains Mono"],
+            "headline-md": ["JetBrains Mono"],
+            "headline-sm": ["JetBrains Mono"],
+            "headline-lg-mobile": ["JetBrains Mono"],
+            "body-lg": ["Inter"],
+            "label-lg": ["JetBrains Mono"],
+            "body-sm": ["Inter"],
+            "body-md": ["Inter"],
+            "label-md": ["JetBrains Mono"]
+          },
+          "fontSize": {
+            "headline-lg": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "label-sm": ["10px", { "lineHeight": "14px", "letterSpacing": "0.08em", "fontWeight": "600" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "headline-sm": ["18px", { "lineHeight": "26px", "letterSpacing": "0em", "fontWeight": "600" }],
+            "headline-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "letterSpacing": "0em", "fontWeight": "400" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.04em", "fontWeight": "500" }],
+            "body-sm": ["12px", { "lineHeight": "18px", "letterSpacing": "0.01em", "fontWeight": "400" }],
+            "body-md": ["14px", { "lineHeight": "20px", "letterSpacing": "0em", "fontWeight": "400" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.06em", "fontWeight": "500" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .cyber-grid-bg {
+      background-image:
+        linear-gradient(to right, rgba(59, 73, 76, 0.16) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(59, 73, 76, 0.16) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+    .cyan-glow {
+      box-shadow: 0 0 12px rgba(0, 229, 255, 0.25);
+    }
+    .cyan-glow-hover:hover {
+      box-shadow: 0 0 18px rgba(0, 229, 255, 0.4);
+    }
+    @keyframes fan-spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .animate-fan {
+      animation: fan-spin 1.1s linear infinite;
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background min-h-screen flex flex-col cyber-grid-bg antialiased selection:bg-primary-container selection:text-on-primary-fixed">
+<!-- TopNavBar -->
+<header class="bg-surface-container-low dark:bg-surface-container-low docked full-width top-0 z-40 sticky">
+<div class="flex justify-between items-center w-full max-w-7xl mx-auto px-margin py-space-md">
+<div class="flex items-center gap-space-md">
+<a class="text-headline-sm font-headline-sm font-bold text-primary-container dark:text-primary-container tracking-tight" href="#">
+          CHROMEWELL
+        </a>
+<span class="px-space-sm py-space-xs rounded-lg bg-surface-container-high border border-outline-variant text-label-sm font-label-sm text-on-surface-variant">
+          CLINIC PORTAL v4.2
+        </span>
+</div>
+<nav aria-label="Primary Navigation" class="hidden md:flex items-center gap-space-xl">
+<a class="text-label-md font-label-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface px-space-sm py-space-xs rounded transition-colors duration-150" href="#">Home</a>
+<a class="text-label-md font-label-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface px-space-sm py-space-xs rounded transition-colors duration-150" href="#">Upgrades</a>
+<a class="text-label-md font-label-md text-primary-container dark:text-primary-container border-b-2 border-primary-container dark:border-primary-container pb-1 transition-colors duration-150" href="#">Orders</a>
+<a class="text-label-md font-label-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface px-space-sm py-space-xs rounded transition-colors duration-150" href="#">Help</a>
+</nav>
+</div>
+</header>
+<!-- Humanity Bar -->
+<section class="bg-surface-container-lowest border-y border-outline-variant/60">
+<div class="w-full max-w-7xl mx-auto px-margin py-space-sm flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm">
+<div class="flex items-center gap-space-md flex-wrap">
+<span class="text-label-md font-label-md text-on-surface-variant">HUMANITY</span>
+<div aria-label="Humanity capacity 10 of 13 units" class="flex items-center gap-space-xs">
+<!-- 10 Lit Cyan Units -->
+<span class="material-symbols-outlined text-primary-container text-body-lg" style="font-variation-settings: 'FILL' 1;">chess_pawn</span>
+<span class="material-symbols-outlined text-primary-container text-body-lg" style="font-variation-settings: 'FILL' 1;">chess_pawn</span>
+<span class="material-symbols-outlined text-primary-container text-body-lg" style="font-variation-settings: 'FILL' 1;">chess_pawn</span>
+<span class="material-symbols-outlined text-primary-container text-body-lg" style="font-variation-settings: 'FILL' 1;">chess_pawn</span>
+<span class="material-symbols-outlined text-primary-container text-body-lg" style="font-variation-settings: 'FILL' 1;">chess_pawn</span>
+<span class="material-symbols-outlined text-primary-container text-body-lg" style="font-variation-settings: 'FILL' 1;">chess_pawn</span>
+<span class="material-symbols-outlined text-primary-container text-body-lg" style="font-variation-settings: 'FILL' 1;">chess_pawn</span>
+<span class="material-symbols-outlined text-primary-container text-body-lg" style="font-variation-settings: 'FILL' 1;">chess_pawn</span>
+<span class="material-symbols-outlined text-primary-container text-body-lg" style="font-variation-settings: 'FILL' 1;">chess_pawn</span>
+<span class="material-symbols-outlined text-primary-container text-body-lg" style="font-variation-settings: 'FILL' 1;">chess_pawn</span>
+<!-- 3 Unlit Units -->
+<span class="material-symbols-outlined text-outline-variant text-body-lg">chess_pawn</span>
+<span class="material-symbols-outlined text-outline-variant text-body-lg">chess_pawn</span>
+<span class="material-symbols-outlined text-outline-variant text-body-lg">chess_pawn</span>
+</div>
+</div>
+<div class="flex items-center gap-space-sm">
+<span class="w-2 h-2 rounded-full bg-primary-container cyan-glow"></span>
+<span class="text-label-md font-label-md text-primary-container">CAPACITY: 68% (10/13 UNITS) STABLE</span>
+</div>
+</div>
+</section>
+<!-- Main Content -->
+<main class="flex-1 flex items-center justify-center w-full max-w-7xl mx-auto px-margin py-space-xl">
+<div class="w-full max-w-3xl bg-surface-container border border-outline-variant rounded-lg p-space-lg md:p-space-xl">
+<!-- Step Header & Progress Line -->
+<div class="mb-space-lg">
+<div class="flex items-center justify-between mb-space-sm">
+<span class="text-label-md font-label-md text-primary-container">06 // CHECKOUT</span>
+<span class="px-space-sm py-space-xs rounded-lg bg-primary-container/10 border border-primary-container/40 text-label-sm font-label-sm text-primary-container">
+            STEP 6 OF 6
+          </span>
+</div>
+<div class="w-full h-1 bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full w-full bg-primary-container cyan-glow"></div>
+</div>
+</div>
+<!-- Headline -->
+<div class="mb-space-xl border-b border-outline-variant/60 pb-space-lg">
+<h1 class="font-headline-lg text-headline-lg text-on-surface mb-space-xs">CHECKOUT.</h1>
+<p class="font-body-md text-body-md text-on-surface-variant">
+          Review your neural-link integration order and finalize cortical deployment.
+        </p>
+</div>
+<!-- Order Summary Section -->
+<section aria-labelledby="order-summary-heading" class="mb-space-xl">
+<div class="flex items-center justify-between mb-space-md">
+<h2 class="font-label-md text-label-md text-on-surface-variant" id="order-summary-heading">ORDER SUMMARY // MANIFEST</h2>
+<span class="font-label-sm text-label-sm text-outline">ID: CW-9942-NX</span>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg divide-y divide-outline-variant/50">
+<!-- Item 1 -->
+<div class="flex items-center justify-between p-space-md hover:bg-surface-container-high/50 transition-colors duration-150">
+<div class="flex items-center gap-space-md">
+<div class="w-9 h-9 rounded-lg bg-surface-container-high border border-outline-variant flex items-center justify-center text-primary-container">
+<span class="material-symbols-outlined text-body-lg">visibility</span>
+</div>
+<div>
+<p class="font-body-md text-body-md text-on-surface font-medium">Optic Nerve (MK-IV)</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Retinal HUD + Low-Light Telemetry</p>
+</div>
+</div>
+<span class="font-label-lg text-label-lg text-on-surface">₵4,200</span>
+</div>
+<!-- Item 2 -->
+<div class="flex items-center justify-between p-space-md hover:bg-surface-container-high/50 transition-colors duration-150">
+<div class="flex items-center gap-space-md">
+<div class="w-9 h-9 rounded-lg bg-surface-container-high border border-outline-variant flex items-center justify-center text-primary-container">
+<span class="material-symbols-outlined text-body-lg">neurology</span>
+</div>
+<div>
+<p class="font-body-md text-body-md text-on-surface font-medium">Neural-Sync Calibration</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Baseline synaptic latency tuning</p>
+</div>
+</div>
+<span class="font-label-md text-label-md text-primary-container">FREE</span>
+</div>
+<!-- Item 3 -->
+<div class="flex items-center justify-between p-space-md hover:bg-surface-container-high/50 transition-colors duration-150">
+<div class="flex items-center gap-space-md">
+<div class="w-9 h-9 rounded-lg bg-surface-container-high border border-outline-variant flex items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined text-body-lg">verified_user</span>
+</div>
+<div>
+<p class="font-body-md text-body-md text-on-surface font-medium">Cortical Compliance Fee</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Corporate biometric registry filing</p>
+</div>
+</div>
+<span class="font-label-lg text-label-lg text-on-surface-variant">₵0</span>
+</div>
+<!-- Total Row -->
+<div class="flex items-center justify-between p-space-md bg-surface-container-low">
+<div>
+<p class="font-label-md text-label-md text-on-surface">INTEGRATION TOTAL</p>
+<p class="font-label-sm text-label-sm text-on-surface-variant">NEURAL NET WORTH DEDUCTION</p>
+</div>
+<span class="font-headline-md text-headline-md text-primary-container">₵4,200</span>
+</div>
+</div>
+</section>
+<!-- Status / Progress Section -->
+<section aria-label="Integration Status" class="mb-space-xl bg-surface-container-lowest border border-secondary-container/40 rounded-lg p-space-md">
+<div class="flex items-center justify-between mb-space-sm">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-secondary animate-fan text-body-lg">mode_fan</span>
+<span class="font-label-md text-label-md text-on-surface">Installing emotions... 99%</span>
+</div>
+<span class="px-space-sm py-space-xs rounded-lg bg-secondary-container/15 border border-secondary-container/40 font-label-sm text-label-sm text-secondary">
+            THERMAL WARNING // 84°C
+          </span>
+</div>
+<div class="w-full h-2 bg-surface-container-high rounded-full overflow-hidden">
+<div class="h-full bg-primary-container cyan-glow transition-all duration-300" style="width: 99%;"></div>
+</div>
+</section>
+<!-- Action Buttons -->
+<div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-space-md pt-space-sm">
+<button class="w-full sm:w-auto px-space-lg py-space-md rounded-lg border border-primary-container/40 text-primary-container font-label-lg text-label-lg hover:bg-surface-container-high transition-colors duration-150" type="button">
+          Cancel
+        </button>
+<button class="w-full sm:w-auto px-space-xl py-space-md rounded-lg bg-primary-container text-on-primary-fixed font-label-lg text-label-lg font-bold cyan-glow cyan-glow-hover transition-all duration-150 flex items-center justify-center gap-space-sm" id="place-order-btn" type="button">
+<span>Place Order</span>
+<span class="material-symbols-outlined text-body-lg">arrow_forward</span>
+</button>
+</div>
+<!-- Confirmation Feedback (Hidden by default) -->
+<div class="hidden mt-space-lg p-space-md rounded-lg bg-primary-container/10 border border-primary-container/40 flex items-center gap-space-md" id="order-confirmation">
+<span class="material-symbols-outlined text-primary-container text-headline-sm">check_circle</span>
+<div>
+<p class="font-label-md text-label-md text-primary-container">DEPLOYMENT QUEUED // SURGICAL BAY 04</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Your cortical integration has been locked. Please remain still.</p>
+</div>
+</div>
+</div>
+</main>
+<!-- DEEP CHROME Mascot Widget -->
+<aside aria-label="DEEP CHROME Assistant" class="fixed bottom-20 right-6 z-50 hidden lg:flex flex-col items-end gap-space-sm">
+<div class="max-w-xs bg-surface-container-high border border-primary-container/40 rounded-lg p-space-md cyan-glow">
+<p class="font-body-sm text-body-sm text-on-surface" id="mascot-speech">
+        "Almost done. Try not to feel anything yet."
+      </p>
+</div>
+<button class="flex items-center gap-space-sm bg-surface-container border border-outline-variant hover:border-primary-container rounded-lg px-space-md py-space-sm transition-colors duration-150" id="mascot-btn" type="button">
+<span class="material-symbols-outlined text-primary-container text-headline-sm">smart_toy</span>
+<span class="font-label-sm text-label-sm text-primary-container">DEEP CHROME</span>
+</button>
+</aside>
+<!-- Footer -->
+<footer class="bg-surface-container-low dark:bg-surface-container-low docked full-width bottom-0 border-t border-outline-variant dark:border-outline-variant mt-auto">
+<div class="flex flex-col md:flex-row justify-between items-center w-full max-w-7xl mx-auto px-margin py-space-lg gap-space-md">
+<p class="text-body-sm font-body-sm text-on-surface-variant dark:text-on-surface-variant">
+        © Chromewell. Limb is final. No refunds.
+      </p>
+<div class="flex items-center gap-space-lg flex-wrap">
+<a class="text-label-sm font-label-sm text-on-surface-variant dark:text-on-surface-variant hover:text-primary-container dark:hover:text-primary-container transition-colors duration-150" href="#">Legal Disclaimer</a>
+<a class="text-label-sm font-label-sm text-on-surface-variant dark:text-on-surface-variant hover:text-primary-container dark:hover:text-primary-container transition-colors duration-150" href="#">Biometric Policy</a>
+<a class="text-label-sm font-label-sm text-on-surface-variant dark:text-on-surface-variant hover:text-primary-container dark:hover:text-primary-container transition-colors duration-150" href="#">Terms of Integration</a>
+</div>
+</div>
+</footer>
+<script>
+    const placeOrderBtn = document.getElementById('place-order-btn');
+    const orderConfirmation = document.getElementById('order-confirmation');
+    const mascotSpeech = document.getElementById('mascot-speech');
+
+    if (placeOrderBtn && orderConfirmation) {
+      placeOrderBtn.addEventListener('click', () => {
+        orderConfirmation.classList.remove('hidden');
+        placeOrderBtn.disabled = true;
+        placeOrderBtn.classList.add('opacity-60', 'cursor-not-allowed');
+        if (mascotSpeech) {
+          mascotSpeech.textContent = '"Order locked. Proceed to Surgical Bay 04."';
+        }
+      });
+    }
+  </script>
+</body></html>

@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>CHROMEWELL // Consent Gauntlet</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "inverse-surface": "#dee2f2",
+            "secondary-fixed-dim": "#ffb0ca",
+            "on-tertiary-container": "#545e00",
+            "surface": "#0e131e",
+            "surface-container": "#1b1f2b",
+            "on-secondary": "#640035",
+            "error": "#ffb4ab",
+            "tertiary-fixed": "#d8ef28",
+            "on-secondary-fixed-variant": "#8d004e",
+            "on-surface-variant": "#bac9cc",
+            "primary-fixed": "#9cf0ff",
+            "surface-container-highest": "#303541",
+            "on-primary-fixed-variant": "#004f58",
+            "outline": "#849396",
+            "on-primary-container": "#00626e",
+            "on-primary-fixed": "#001f24",
+            "secondary-container": "#e1007f",
+            "inverse-on-surface": "#2b303c",
+            "on-background": "#dee2f2",
+            "primary-container": "#00e5ff",
+            "error-container": "#93000a",
+            "primary-fixed-dim": "#00daf3",
+            "tertiary": "#e2f934",
+            "on-secondary-fixed": "#3e001f",
+            "tertiary-fixed-dim": "#bdd200",
+            "on-tertiary": "#2d3400",
+            "on-tertiary-fixed": "#1a1e00",
+            "inverse-primary": "#006875",
+            "secondary": "#ffb0ca",
+            "secondary-fixed": "#ffd9e3",
+            "on-error-container": "#ffdad6",
+            "background": "#0e131e",
+            "on-tertiary-fixed-variant": "#434b00",
+            "surface-container-high": "#252a36",
+            "outline-variant": "#3b494c",
+            "tertiary-container": "#c6dc04",
+            "on-secondary-container": "#fffbff",
+            "surface-variant": "#303541",
+            "surface-container-low": "#171b27",
+            "on-error": "#690005",
+            "surface-dim": "#0e131e",
+            "surface-container-lowest": "#090e19",
+            "surface-tint": "#00daf3",
+            "on-primary": "#00363d",
+            "primary": "#c3f5ff",
+            "surface-bright": "#343946",
+            "on-surface": "#dee2f2"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "space-xl": "2rem",
+            "space-xs": "0.25rem",
+            "space-md": "1rem",
+            "margin": "1.5rem",
+            "space-lg": "1.5rem",
+            "space-sm": "0.5rem",
+            "gutter": "1rem"
+          },
+          "fontFamily": {
+            "headline-lg": ["JetBrains Mono"],
+            "body-sm": ["Inter"],
+            "headline-sm": ["JetBrains Mono"],
+            "label-md": ["JetBrains Mono"],
+            "body-lg": ["Inter"],
+            "body-md": ["Inter"],
+            "headline-md": ["JetBrains Mono"],
+            "label-sm": ["JetBrains Mono"],
+            "headline-lg-mobile": ["JetBrains Mono"],
+            "label-lg": ["JetBrains Mono"]
+          },
+          "fontSize": {
+            "headline-lg": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "body-sm": ["12px", { "lineHeight": "18px", "letterSpacing": "0.01em", "fontWeight": "400" }],
+            "headline-sm": ["18px", { "lineHeight": "26px", "letterSpacing": "0em", "fontWeight": "600" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.06em", "fontWeight": "500" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "letterSpacing": "0em", "fontWeight": "400" }],
+            "body-md": ["14px", { "lineHeight": "20px", "letterSpacing": "0em", "fontWeight": "400" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "label-sm": ["10px", { "lineHeight": "14px", "letterSpacing": "0.08em", "fontWeight": "600" }],
+            "headline-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.04em", "fontWeight": "500" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .bg-cyber-grid {
+      background-image:
+        linear-gradient(to right, rgba(0, 229, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 229, 255, 0.04) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+
+    .terms-scrollbar::-webkit-scrollbar {
+      width: 6px;
+    }
+    .terms-scrollbar::-webkit-scrollbar-track {
+      background: #090e19;
+      border-left: 1px solid #3b494c;
+    }
+    .terms-scrollbar::-webkit-scrollbar-thumb {
+      background: #00e5ff;
+      border-radius: 2px;
+    }
+    .terms-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #c3f5ff;
+    }
+
+    @keyframes pulse-eye {
+      0%, 100% { transform: scale(1); opacity: 0.95; }
+      50% { transform: scale(1.06); opacity: 1; }
+    }
+    .eye-pulse {
+      animation: pulse-eye 3s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body-md text-body-md min-h-screen flex flex-col bg-cyber-grid selection:bg-primary-container selection:text-on-primary">
+<!-- TopNavBar -->
+<header class="bg-surface-container-low dark:bg-surface-container-low docked full-width top-0 border-b border-outline-variant dark:border-outline-variant z-40 sticky">
+<div class="flex justify-between items-center w-full max-w-7xl mx-auto px-margin py-space-md">
+<div class="flex items-center gap-space-md">
+<a class="text-headline-sm font-headline-sm font-bold text-primary-container dark:text-primary-container tracking-tight" href="#">CHROMEWELL</a>
+<span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-lg bg-primary-container/10 border border-primary-container/30 text-primary-container font-label-sm text-label-sm">
+          CLINIC PORTAL v4.2
+        </span>
+</div>
+<nav class="hidden md:flex items-center gap-space-xl">
+<a class="text-label-md font-label-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface px-2 py-1 rounded transition-colors duration-150" href="#">Home</a>
+<a class="text-label-md font-label-md text-primary-container dark:text-primary-container border-b-2 border-primary-container dark:border-primary-container pb-1 transition-colors duration-150" href="#">Upgrades</a>
+<a class="text-label-md font-label-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface px-2 py-1 rounded transition-colors duration-150" href="#">Orders</a>
+<a class="text-label-md font-label-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface px-2 py-1 rounded transition-colors duration-150" href="#">Help</a>
+</nav>
+</div>
+</header>
+<!-- Humanity / Capacity Telemetry Bar -->
+<div class="bg-surface-container-lowest border-b border-outline-variant/70">
+<div class="max-w-7xl mx-auto px-margin py-space-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-space-sm">
+<div class="flex items-center gap-space-md flex-wrap">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">HUMANITY INDEX</span>
+<div aria-label="10 of 13 humanity units active" class="flex items-center gap-1">
+<span class="material-symbols-outlined text-primary-container text-[16px]" style="font-variation-settings: 'FILL' 1;">chess_pawn</span>
+<span class="material-symbols-outlined text-primary-container text-[16px]" style="font-variation-settings: 'FILL' 1;">chess_pawn</span>
+<span class="material-symbols-outlined text-primary-container text-[16px]" style="font-variation-settings: 'FILL' 1;">chess_pawn</span>
+<span class="material-symbols-outlined text-primary-container text-[16px]" style="font-variation-settings: 'FILL' 1;">chess_pawn</span>
+<span class="material-symbols-outlined text-primary-container text-[16px]" style="font-variation-settings: 'FILL' 1;">chess_pawn</span>
+<span class="material-symbols-outlined text-primary-container text-[16px]" style="font-variation-settings: 'FILL' 1;">chess_pawn</span>
+<span class="material-symbols-outlined text-primary-container text-[16px]" style="font-variation-settings: 'FILL' 1;">chess_pawn</span>
+<span class="material-symbols-outlined text-primary-container text-[16px]" style="font-variation-settings: 'FILL' 1;">chess_pawn</span>
+<span class="material-symbols-outlined text-primary-container text-[16px]" style="font-variation-settings: 'FILL' 1;">chess_pawn</span>
+<span class="material-symbols-outlined text-primary-container text-[16px]" style="font-variation-settings: 'FILL' 1;">chess_pawn</span>
+<span class="material-symbols-outlined text-outline-variant text-[16px]">chess_pawn</span>
+<span class="material-symbols-outlined text-outline-variant text-[16px]">chess_pawn</span>
+<span class="material-symbols-outlined text-outline-variant text-[16px]">chess_pawn</span>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-primary-container shadow-[0_0_8px_rgba(0,229,255,0.6)]"></span>
+<span class="font-label-sm text-label-sm text-primary-container">CAPACITY: 68% (10/13 UNITS) STABLE</span>
+</div>
+</div>
+</div>
+<!-- Main Content: Centered Onboarding Step Card -->
+<main class="flex-1 flex items-center justify-center px-margin py-space-xl relative">
+<div class="w-full max-w-3xl bg-surface-container-low border border-outline-variant rounded-lg p-space-lg md:p-space-xl shadow-[0_0_40px_rgba(0,0,0,0.45)]">
+<!-- Step Indicator & 75% Progress Bar -->
+<div class="mb-space-lg">
+<div class="flex items-center justify-between mb-space-sm">
+<span class="font-label-md text-label-md text-primary-container">03 // COMPLIANCE</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">STEP 3 OF 4</span>
+</div>
+<div class="w-full h-1.5 bg-surface-container-lowest border border-outline-variant/60 rounded overflow-hidden">
+<div class="h-full bg-primary-container w-3/4 transition-all duration-300"></div>
+</div>
+</div>
+<!-- Main Heading -->
+<div class="mb-space-lg">
+<h1 class="font-headline-lg-mobile md:font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface tracking-tight mb-space-xs">
+          CONSENT GAUNTLET.
+        </h1>
+<p class="font-body-md text-body-md text-on-surface-variant">
+          Mandatory neural-link liability waiver and biometric indemnification.
+        </p>
+</div>
+<!-- Scrollable Terms Box -->
+<div class="mb-space-md">
+<div class="terms-scrollbar h-72 overflow-y-auto bg-surface-container-lowest border border-outline-variant rounded p-space-md md:p-space-lg space-y-4 font-body-sm text-body-sm text-on-surface-variant leading-relaxed" id="terms-box">
+<div class="flex items-center justify-between border-b border-outline-variant/50 pb-2">
+<span class="font-label-sm text-label-sm text-primary-container">DOC_ID: CW-994-INDEMNITY</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">REV 4.2.0</span>
+</div>
+<p>
+<strong class="text-on-surface font-label-md text-label-md block mb-1">CLAUSE 01 // NEURAL-LINK TELEMETRY &amp; CORTICAL ACCESS</strong>
+            By proceeding with surgical or non-invasive cybernetic integration at any CHROMEWELL Corp. facility, the Subject ("Recipient") grants CHROMEWELL Corp., its subsidiaries, and automated diagnostic daemons perpetual, irrevocable, royalty-free access to all sub-dermal, ocular, and cortical telemetry streams. Telemetry packets may be sampled at 1000Hz for quality assurance, predictive maintenance, and corporate compliance auditing.
+          </p>
+<p>
+<strong class="text-on-surface font-label-md text-label-md block mb-1">CLAUSE 02 // LIMB FINALITY &amp; BIOLOGICAL DISCARD</strong>
+            All organic tissue, bone structure, or neural pathways excised during the installation of CHROMEWELL hardware become the immediate intellectual and physical property of CHROMEWELL Corp. Biological material is incinerated or repurposed within 180 seconds of excision. Limb replacement is strictly final; organic re-attachment is neither supported nor covered under any corporate tier.
+          </p>
+<p>
+<strong class="text-on-surface font-label-md text-label-md block mb-1">CLAUSE 03 // CORTICAL OVERRIDE &amp; REMOTE THROTTLING</strong>
+            CHROMEWELL Corp. reserves the unilateral right to remotely throttle, suspend, or initiate a hard cortical override on any installed hardware in the event of: (a) missed installment payments exceeding 48 hours, (b) unauthorized firmware modification, (c) detection of subversive intent against CHROMEWELL infrastructure, or (d) scheduled firmware patches requiring temporary motor-function suspension.
+          </p>
+<p>
+<strong class="text-on-surface font-label-md text-label-md block mb-1">CLAUSE 04 // MANDATORY CORPORATE ARBITRATION</strong>
+            Recipient waives all rights to class-action litigation, jury trial, or public tribunal. Any dispute arising from phantom-limb syndrome, cyberpsychosis, firmware-induced insomnia, or catastrophic hardware rejection shall be resolved exclusively through binding neural-arbitration conducted by a CHROMEWELL-appointed AI adjudicator.
+          </p>
+<p>
+<strong class="text-on-surface font-label-md text-label-md block mb-1">CLAUSE 05 // ZERO-REFUND &amp; WARRANTY EXCLUSION</strong>
+            ALL INTEGRATIONS ARE PROVIDED "AS-IS" AND "WITH ALL FAULTS." CHROMEWELL CORP. DISCLAIMS ALL WARRANTIES, EXPRESS OR IMPLIED. NO REFUNDS, CREDITS, OR EXCHANGES WILL BE ISSUED UNDER ANY CIRCUMSTANCES, INCLUDING BUT NOT LIMITED TO RECIPIENT EXPIRATION DURING CALIBRATION.
+          </p>
+<p class="text-[10px] text-outline pt-2 border-t border-outline-variant/40">
+            END OF DOCUMENT // SCROLL VERIFICATION LOGGED.
+          </p>
+</div>
+<!-- Reading / Scroll Progress Bar -->
+<div class="mt-space-sm">
+<div class="flex items-center justify-between mb-1">
+<span class="font-label-sm text-label-sm text-tertiary" id="scroll-status-text">
+              READING PROGRESS: 12% — SCROLL TO BOTTOM TO UNLOCK
+            </span>
+<span class="font-label-sm text-label-sm text-on-surface-variant" id="scroll-percent-badge">12%</span>
+</div>
+<div class="w-full h-1 bg-surface-container-lowest rounded overflow-hidden">
+<div class="h-full bg-tertiary w-[12%] transition-all duration-150" id="scroll-progress-bar"></div>
+</div>
+</div>
+</div>
+<!-- Action Row -->
+<div class="pt-space-md border-t border-outline-variant/60 flex flex-col sm:flex-row items-center justify-between gap-space-md">
+<div class="flex items-center gap-space-md w-full sm:w-auto">
+<button class="px-space-lg py-2.5 rounded border border-primary-container/40 bg-transparent hover:bg-surface-container-high text-primary-container font-label-md text-label-md transition-colors duration-150" type="button">
+            BACK
+          </button>
+<button class="px-space-xl py-2.5 rounded bg-surface-container-highest text-outline font-label-md text-label-md cursor-not-allowed transition-all duration-200" disabled="" id="accept-btn" type="button">
+            ACCEPT
+          </button>
+</div>
+<a class="font-body-sm text-body-sm text-on-surface-variant/70 hover:text-secondary underline decoration-secondary-container/60 underline-offset-4 transition-colors duration-150" href="#">
+          Section 404: Consent not found
+        </a>
+</div>
+</div>
+<!-- Cute Robotic Eyeball Mascot: DEEP CHROME -->
+<div class="hidden lg:flex fixed bottom-20 right-6 z-30 items-end gap-3 max-w-xs">
+<!-- Speech Bubble -->
+<div class="bg-surface-container-high border border-primary-container/40 rounded-lg p-3 shadow-[0_0_16px_rgba(0,229,255,0.12)] relative">
+<p class="font-label-sm text-label-sm text-primary-container mb-1">DEEP CHROME //</p>
+<p class="font-body-sm text-body-sm text-on-surface">
+          "Read every word. Especially the ones in 4pt font."
+        </p>
+</div>
+<!-- Robotic Eyeball -->
+<div class="w-14 h-14 rounded-full bg-surface-container-lowest border-2 border-primary-container flex items-center justify-center shrink-0 shadow-[0_0_15px_rgba(0,229,255,0.25)] eye-pulse">
+<div class="w-8 h-8 rounded-full bg-surface-container-high border border-primary-container/60 flex items-center justify-center">
+<div class="w-3.5 h-3.5 rounded-full bg-primary-container shadow-[0_0_10px_rgba(0,229,255,0.9)]"></div>
+</div>
+</div>
+</div>
+</main>
+<!-- Footer -->
+<footer class="bg-surface-container-low dark:bg-surface-container-low docked full-width bottom-0 border-t border-outline-variant dark:border-outline-variant mt-auto">
+<div class="flex flex-col md:flex-row justify-between items-center w-full max-w-7xl mx-auto px-margin py-space-lg gap-space-md">
+<p class="font-body-sm text-body-sm text-on-surface-variant text-center md:text-left">
+        © Chromewell. Limb is final. No refunds.
+      </p>
+<div class="flex items-center gap-space-lg flex-wrap justify-center">
+<a class="font-label-sm text-label-sm text-on-surface-variant dark:text-on-surface-variant hover:text-primary-container dark:hover:text-primary-container transition-colors duration-150" href="#">Legal Disclaimer</a>
+<a class="font-label-sm text-label-sm text-on-surface-variant dark:text-on-surface-variant hover:text-primary-container dark:hover:text-primary-container transition-colors duration-150" href="#">Biometric Policy</a>
+<a class="font-label-sm text-label-sm text-on-surface-variant dark:text-on-surface-variant hover:text-primary-container dark:hover:text-primary-container transition-colors duration-150" href="#">Terms of Integration</a>
+</div>
+</div>
+</footer>
+<script>
+    const termsBox = document.getElementById('terms-box');
+    const progressBar = document.getElementById('scroll-progress-bar');
+    const statusText = document.getElementById('scroll-status-text');
+    const percentBadge = document.getElementById('scroll-percent-badge');
+    const acceptBtn = document.getElementById('accept-btn');
+
+    termsBox.addEventListener('scroll', () => {
+      const scrollTop = termsBox.scrollTop;
+      const scrollHeight = termsBox.scrollHeight - termsBox.clientHeight;
+      const rawPercent = scrollHeight > 0 ? Math.round((scrollTop / scrollHeight) * 100) : 100;
+      const percent = Math.max(12, Math.min(100, rawPercent));
+
+      progressBar.style.width = percent + '%';
+      percentBadge.textContent = percent + '%';
+
+      if (percent >= 98) {
+        progressBar.classList.remove('bg-tertiary');
+        progressBar.classList.add('bg-primary-container');
+        statusText.classList.remove('text-tertiary');
+        statusText.classList.add('text-primary-container');
+        statusText.textContent = 'READING PROGRESS: 100% — CONSENT UNLOCKED';
+
+        acceptBtn.disabled = false;
+        acceptBtn.classList.remove('bg-surface-container-highest', 'text-outline', 'cursor-not-allowed');
+        acceptBtn.classList.add('bg-primary-container', 'text-on-primary', 'hover:shadow-[0_0_12px_rgba(0,229,255,0.4)]', 'cursor-pointer');
+      } else {
+        statusText.textContent = `READING PROGRESS: ${percent}% — SCROLL TO BOTTOM TO UNLOCK`;
+      }
+    });
+  </script>
+</body></html>

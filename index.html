@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0a0f1a" />
+    <meta
+      name="description"
+      content="CHROMEWELL — a cyberware clinic onboarding portal that is definitely here to help you. Parody demo. Nothing is saved."
+    />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <title>CHROMEWELL // Cyberware Clinic Onboarding</title>
+  </head>
+  <body data-c="0">
+    <a class="skip-link" href="#screen">Skip to the onboarding you cannot skip</a>
+
+    <div class="app-bg" aria-hidden="true"></div>
+
+    <header id="hud" class="hud" role="banner"></header>
+
+    <main id="screen" class="app-main" tabindex="-1" aria-live="polite"></main>
+
+    <div id="notation-root"></div>
+    <div id="mascot-root"></div>
+    <div id="toast-root" class="toast-stack" aria-live="polite" aria-atomic="false"></div>
+    <div id="cookie-root"></div>
+    <div id="net-root"></div>
+
+    <footer class="site-footer">
+      <div class="site-footer__inner">
+        <div class="site-footer__legal">
+          <span>© Chromewell. Limb is final. No refunds.</span>
+          <span class="site-footer__parody">Parody demo. Nothing is saved.</span>
+        </div>
+        <nav class="site-footer__links" aria-label="Legal-ish links">
+          <button
+            type="button"
+            class="link-button"
+            data-legal="disclaimer"
+            title="Tell #1: every trick on this site has a discoverable tell. This tooltip is one."
+          >
+            Legal Disclaimer
+          </button>
+          <button type="button" class="link-button" data-legal="biometric">
+            Biometric Policy
+          </button>
+          <button type="button" class="link-button" data-legal="terms">
+            Terms of Integration
+          </button>
+          <span class="site-footer__version" aria-label="Version">v0.9 // Ghost in the Shell Company</span>
+        </nav>
+      </div>
+    </footer>
+
+    <noscript>
+      <div class="noscript">
+        <strong>JAVASCRIPT REQUIRED.</strong> Your humanity is non-refundable without it.
+      </div>
+    </noscript>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
