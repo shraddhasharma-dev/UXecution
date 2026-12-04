@@ -20,6 +20,10 @@ const START = [
 const GLYPH = { k: "♚", q: "♛", r: "♜", b: "♝", n: "♞", p: "♟" };
 const FILES = "abcdefgh";
 const TIME_LIMIT_MS = 45000;
+const FAST_MS = 10000; // solve faster than this (or with 0 wrong moves) = bonus challenge
+const BUS_SECONDS = 2.8;   // time for the bus to cross (lower = harder)
+const BUS_MIN_SECONDS = 1.4; // fastest it can get after failures
+const BUS_COVER = 0.55;    // fraction of a square the bus must cover to count (higher = harder)
 
 const isWhite = (p) => p && p === p.toUpperCase();
 const isBlack = (p) => p && p === p.toLowerCase();
@@ -33,6 +37,8 @@ function createScreen02() {
   let solved = false;
   let startTs = 0;
   let timerId = 0;
+  let wrongCount = 0;
+  let puzzleStartTs = 0; // never resets, unlike the 45s timer
 
   function resetBoard() {
     board = START.map((row) => row.split("").map((ch) => (ch === "." ? "" : ch)));
@@ -161,6 +167,122 @@ function createScreen02() {
     el.style.color = text === "..." ? TEAL : YELLOW;
   }
 
+  function unlockNext() {
+    if (!rootEl) return;
+    const next = rootEl.querySelector("[data-next]");
+    if (next) next.disabled = false;
+    const status = rootEl.querySelector("[data-status]");
+    if (status) status.textContent = "HUMANITY CONFIRMED // MATE";
+    api?.toast?.("Checkmate. Humanity provisionally confirmed.", "ok");
+  }
+
+  // ---------- bonus challenge: moving-bus captcha ----------
+    function openBusCaptcha() {
+    if (!rootEl) return;
+    const sel = new Set();
+    let seconds = BUS_SECONDS;
+    const ov = document.createElement("div");
+    ov.style.cssText =
+      "position:fixed;inset:0;z-index:9999;background:rgba(5,8,15,0.88);display:flex;align-items:center;justify-content:center;padding:16px;";
+
+    const cellsHtml = Array.from({ length: 9 }, (_, i) =>
+      `<button type="button" data-cell="${i}" style="background:transparent;border:1px solid rgba(255,255,255,0.35);cursor:pointer;position:relative;"></button>`
+    ).join("");
+
+    ov.innerHTML = `
+      <style>
+        @keyframes s2-bus { from { left:-75%; } to { left:105%; } }
+        .s2-cell-on { outline:3px solid ${TEAL}; outline-offset:-3px; background:rgba(0,229,255,0.18) !important; }
+        .s2-cell-on::after { content:"✓"; position:absolute; top:4px; left:4px; width:18px; height:18px; border-radius:50%; background:${TEAL}; color:#00181c; font:700 12px/18px 'JetBrains Mono',monospace; }
+        .s2-cell-bad { outline:3px solid ${MAGENTA}; outline-offset:-3px; background:rgba(225,0,127,0.25) !important; }
+        .s2-cell-bad::after { content:"✕"; position:absolute; top:4px; left:4px; width:18px; height:18px; border-radius:50%; background:${MAGENTA}; color:#fff; font:700 12px/18px 'JetBrains Mono',monospace; }
+      </style>
+      <div style="width:min(340px,92vw);background:#171b27;border:1px solid #1d4b55;border-radius:8px;padding:16px;font-family:'JetBrains Mono',monospace;">
+        <div style="background:${TEAL};color:#00181c;padding:12px 14px;border-radius:4px;">
+          <div style="font-size:11px;letter-spacing:0.08em;">SELECT ALL SQUARES WITH</div>
+          <div style="font-size:24px;font-weight:700;">A BUS</div>
+        </div>
+        <div style="position:relative;margin-top:12px;aspect-ratio:1/1;overflow:hidden;border-radius:4px;background:linear-gradient(#2a3a5c 0 33.3%, #3a3d46 33.3% 66.6%, #2d4a2f 66.6%);">
+          <div style="position:absolute;top:50%;left:0;width:100%;height:2px;background:repeating-linear-gradient(90deg,#e2f934 0 14px,transparent 14px 28px);opacity:0.6;"></div>
+          <div data-bus style="position:absolute;top:36%;height:28%;width:70%;animation:s2-bus ${seconds}s linear infinite;">
+            <div style="position:absolute;inset:0 0 14% 0;background:#f5b800;border-radius:8px 14px 4px 4px;"></div>
+            <div style="position:absolute;top:16%;left:6%;right:6%;height:34%;background:repeating-linear-gradient(90deg,#9fd8ff 0 12%,transparent 12% 15%);"></div>
+            <div style="position:absolute;bottom:0;left:12%;width:14%;aspect-ratio:1/1;border-radius:50%;background:#111;border:2px solid #555;"></div>
+            <div style="position:absolute;bottom:0;right:12%;width:14%;aspect-ratio:1/1;border-radius:50%;background:#111;border:2px solid #555;"></div>
+          </div>
+          <div style="position:absolute;inset:0;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);">${cellsHtml}</div>
+        </div>
+        <button type="button" data-verify style="width:100%;margin-top:12px;padding:12px;background:${TEAL};color:#00181c;border:0;font:700 13px 'JetBrains Mono',monospace;cursor:pointer;">VERIFY</button>
+      </div>
+    `;
+
+    const busEl = ov.querySelector("[data-bus]");
+    const cellEls = Array.from(ov.querySelectorAll("[data-cell]"));
+
+    // Which squares does the bus cover right now? (reads the live animated position)
+    const coveredNow = () => {
+      const bus = busEl.getBoundingClientRect();
+      const out = new Set();
+      cellEls.forEach((el, i) => {
+        const cell = el.getBoundingClientRect();
+        const ox = Math.min(bus.right, cell.right) - Math.max(bus.left, cell.left);
+        const oy = Math.min(bus.bottom, cell.bottom) - Math.max(bus.top, cell.top);
+        if (ox > cell.width * BUS_COVER && oy > 0) out.add(i);
+      });
+      return out;
+    };
+
+    // Live colouring: selected + bus present = teal, selected + bus gone = red
+    const refresh = () => {
+      if (!ov.isConnected) return; // overlay closed or screen unmounted
+      const cov = coveredNow();
+      cellEls.forEach((el, i) => {
+        const picked = sel.has(i);
+        el.classList.toggle("s2-cell-on", picked && cov.has(i));
+        el.classList.toggle("s2-cell-bad", picked && !cov.has(i));
+      });
+      requestAnimationFrame(refresh);
+    };
+
+    ov.addEventListener("click", (e) => {
+      const cell = e.target.closest("[data-cell]");
+      if (cell) {
+        const i = Number(cell.dataset.cell);
+        if (sel.has(i)) sel.delete(i);
+        else sel.add(i);
+        return;
+      }
+
+      if (e.target.closest("[data-verify]")) {
+        const cov = coveredNow(); // judged at this exact moment
+        const wrong = [...sel].filter((i) => !cov.has(i));
+        const missing = [...cov].filter((i) => !sel.has(i));
+
+        if (sel.size > 0 && wrong.length === 0 && missing.length === 0) {
+          ov.remove();
+          unlockNext();
+          return;
+        }
+
+        api?.hit?.(2, "failed bus verification");
+        api?.failClick?.();
+        api?.toast?.(
+          wrong.length
+            ? "A selected square has no bus in it. -2 HUMANITY."
+            : "The bus is still in a square you missed. -2 HUMANITY.",
+          "danger"
+        );
+
+        // Every failure makes the bus faster
+        seconds = Math.max(BUS_MIN_SECONDS, seconds * 0.88);
+        busEl.style.animationDuration = `${seconds}s`;
+      }
+    });
+
+    rootEl.appendChild(ov);
+    requestAnimationFrame(refresh);
+  }
+
   // ---------- interaction ----------
   function attemptMove(from, to) {
     const isMate = from.r === 3 && from.c === 7 && to.r === 1 && to.c === 5; // Qh5xf7#
@@ -174,15 +296,21 @@ function createScreen02() {
       renderBoard();
       setLogRow4("Qxf7#");
       api?.logMove?.("Qxf7#");
-      const next = rootEl.querySelector("[data-next]");
-      if (next) next.disabled = false;
-      const status = rootEl.querySelector("[data-status]");
-      if (status) status.textContent = "HUMANITY CONFIRMED // MATE";
-      api?.toast?.("Checkmate. Humanity provisionally confirmed.", "ok");
+
+      const solveMs = performance.now() - puzzleStartTs;
+      if (wrongCount === 0 || solveMs < FAST_MS) {
+        const status = rootEl.querySelector("[data-status]");
+        if (status) status.textContent = "ANOMALY DETECTED // ADDITIONAL VERIFICATION";
+        api?.toast?.("Solved suspiciously well. Additional verification required.", "warn");
+        setTimeout(openBusCaptcha, 900);
+      } else {
+        unlockNext();
+      }
       return;
     }
 
     // Legal move, but not mate: board stays as is, player pays for it
+    wrongCount++;
     selected = null;
     targets = [];
     renderBoard();
@@ -344,6 +472,7 @@ function createScreen02() {
       rootEl = el;
       api = screenApi;
       solved = false;
+      wrongCount = 0;
       resetBoard();
       rootEl.innerHTML = markup();
       renderBoard();
@@ -352,6 +481,7 @@ function createScreen02() {
       rootEl.addEventListener("click", onClick);
 
       startTs = performance.now();
+      puzzleStartTs = performance.now();
       timerId = setInterval(tick, 50);
     },
 
