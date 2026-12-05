@@ -51,6 +51,8 @@ let lastSlowClickAt = 0;
 let lastPopupAt = 0;
 let maxedAnnounced = false;
 let warningChatTimer = 0;
+let infoTimer = 0;
+let infoLineIndex = 0;
 let stressDebrisTimer = 0;
 let adwareTimer = 0;
 let slowEl = null;
@@ -346,6 +348,20 @@ function spawnChat() {
     el.remove();
     chatEls = chatEls.filter((node) => node !== el);
   }, 2800);
+}
+
+function spawnInfo() {
+  if (!initialized || loadPaused() || busy) return;
+  const host = ensureLayer();
+  const el = document.createElement("span");
+  el.className = "cw-overload-chat cw-overload-chat--info";
+  const lines = copy.overload.informative;
+  el.textContent = `ℹ ${lines[infoLineIndex % lines.length]}`;
+  infoLineIndex += 1;
+  el.style.left = `${rand(14, Math.max(15, window.innerWidth - 320))}px`;
+  el.style.top = `${rand(120, Math.max(121, window.innerHeight - 180))}px`;
+  host.appendChild(el);
+  window.setTimeout(() => el.remove(), 2800);
 }
 
 function startWarningChat() {
@@ -1172,6 +1188,10 @@ export function initOverload() {
   renderGauge(true);
   raf = window.requestAnimationFrame(tick);
   scheduleAdware();
+  if (infoTimer) window.clearInterval(infoTimer);
+  infoTimer = window.setInterval(() => {
+    if (initialized) spawnInfo();
+  }, 4500);
 
   if (new URLSearchParams(window.location.search).get("debug") === "1") {
     mountDebug();
@@ -1196,6 +1216,10 @@ export function resetOverload() {
   stopWarningChat();
   stopStress();
   clearDecayBoost();
+  if (!initialized) {
+    if (infoTimer) window.clearInterval(infoTimer);
+    infoTimer = 0;
+  }
   setCursorLag(false);
   document.body.classList.remove("is-overloading");
   document.querySelector(".mascot")?.classList.remove("is-sweating");
@@ -1225,6 +1249,8 @@ export function destroyOverload() {
   if (raf) window.cancelAnimationFrame(raf);
   raf = 0;
   lastFrame = 0;
+  if (infoTimer) window.clearInterval(infoTimer);
+  infoTimer = 0;
   resetOverload();
   layer?.remove();
   layer = null;

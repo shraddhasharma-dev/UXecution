@@ -2360,3 +2360,14 @@
 .cw-overload-popup[data-ad-style="scrollbait"] .cw-overload-popup__title {
   color: inherit;
 }
+
+/* Informative overload chatter. */
+.cw-overload-chat--info {
+  max-width: 300px;
+  border-color: rgba(226, 249, 52, 0.42);
+  color: #efffc8;
+  background: rgba(8, 14, 10, 0.96);
+  font-size: 9px;
+  letter-spacing: 0.03em;
+  animation-duration: 4.5s;
+}
