@@ -69,6 +69,9 @@ The console API is exposed as `window.__CHROMEWELL__`:
 __CHROMEWELL__.screen          // current screen number
 __CHROMEWELL__.state          // in-memory state
 __CHROMEWELL__.rage()         // rage, stage, meltdowns, checkpoint
+__CHROMEWELL__.setRage(65)    // jump to furious (triggers the stage)
+__CHROMEWELL__.setRage(90)    // jump to meltdown
+__CHROMEWELL__.addRage(10)    // nudge the meter
 __CHROMEWELL__.hit(10)        // spend humanity
 __CHROMEWELL__.reboot()       // reset the run
 ```

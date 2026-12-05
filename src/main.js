@@ -12,10 +12,12 @@ import { activateHostiles, destroyHostiles, initHostileObserver } from "./fx/hos
 import { stop as stopPhysics } from "./fx/physics.js";
 import { prefersReducedMotion } from "./fx/text.js";
 import {
+  addRage,
   destroyRage,
   getRageSnapshot,
   initRage,
   setCheckpoint,
+  setRage,
 } from "./mascot/rage.js";
 import {
   debugSnapshot,
@@ -368,6 +370,8 @@ function boot() {
     copy,
     snapshot: debugSnapshot,
     rage: getRageSnapshot,
+    setRage,
+    addRage,
     reboot,
     get screen() {
       return currentScreen;
