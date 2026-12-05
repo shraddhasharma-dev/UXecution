@@ -24,6 +24,8 @@ let resizeHandler = null;
 
 /** body.id → { body, el, w, h, prevStyle, removeOnExit } */
 const records = new Map();
+/** Elements hidden by the reduced-motion fake collapse; restored by stop(). */
+const fakeCollapsed = new Set();
 
 export function isPhysicsEnabled() {
   return !prefersReducedMotion() && typeof window !== "undefined";
@@ -326,6 +328,7 @@ export function fakeCollapseAll(rootEl, options = {}) {
 
   els.slice(0, MAX_BODIES).forEach((el, index) => {
     if (el.closest(".notation, .mascot, .toast-stack")) return;
+    fakeCollapsed.add(el);
     const reduced = prefersReducedMotion();
     gsap.to(el, {
       y: reduced ? 0 : gsap.utils.random(80, window.innerHeight * 0.7),
@@ -356,6 +359,16 @@ export function stop() {
     removeRecord(record, { hide: false });
   }
   records.clear();
+
+  // The reduced-motion collapse hides elements with visibility instead of
+  // handing them to Matter. Restore them here, or HUD controls stay invisible
+  // after a checkpoint restore.
+  for (const el of fakeCollapsed) {
+    gsap.killTweensOf(el);
+    gsap.set(el, { clearProps: "opacity,transform,x,y,rotation" });
+    el.style.visibility = "";
+  }
+  fakeCollapsed.clear();
 
   if (engine) {
     Composite.clear(engine.world, false, true);

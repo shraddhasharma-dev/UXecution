@@ -38,6 +38,8 @@ let bubbleHovered = false;
 let clickCount = 0;
 let onPointerMove = null;
 let onPointerLeave = null;
+let onRageChange = null;
+let onRageSay = null;
 
 function moodForHumanity(humanity = state.humanity) {
   if (humanity < 33) return "cracked";
@@ -174,6 +176,31 @@ export const DeepChrome = {
     };
 
     mood(moodForHumanity());
+    els.mascot.dataset.rage = "smug";
+
+    // Rage engine stage mirror. Deep Chrome does not just track state; he
+    // visibly changes posture and commentary with it.
+    onRageChange = (event) => {
+      if (!els) return;
+      const stage = event.detail?.stage || "smug";
+      els.mascot.dataset.rage = stage;
+      if (stage === "furious" || stage === "meltdown") mood("cracked");
+      else mood("smug");
+    };
+    onRageSay = (event) => {
+      if (!els) return;
+      const message = event.detail?.message;
+      if (!message) return;
+      const stage = event.detail?.stage || els.mascot.dataset.rage || "smug";
+      say(message, {
+        duration: event.detail?.duration ?? 5200,
+        mood:
+          event.detail?.mood ||
+          (stage === "furious" || stage === "meltdown" ? "cracked" : "smug"),
+      });
+    };
+    window.addEventListener("cw:rage-change", onRageChange);
+    window.addEventListener("cw:rage-say", onRageSay);
 
     if (!prefersReducedMotion()) {
       quickX = gsap.quickTo(els.iris, "x", { duration: 0.28, ease: "power2.out" });
@@ -214,8 +241,12 @@ export const DeepChrome = {
     currentScramble = null;
     if (onPointerMove) window.removeEventListener("pointermove", onPointerMove);
     if (onPointerLeave) document.removeEventListener("pointerleave", onPointerLeave);
+    if (onRageChange) window.removeEventListener("cw:rage-change", onRageChange);
+    if (onRageSay) window.removeEventListener("cw:rage-say", onRageSay);
     onPointerMove = null;
     onPointerLeave = null;
+    onRageChange = null;
+    onRageSay = null;
     quickX = null;
     quickY = null;
     if (els) {

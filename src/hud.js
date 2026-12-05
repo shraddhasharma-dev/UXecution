@@ -10,6 +10,7 @@ import {
 } from "./state.js";
 import { bodyFromElement, fall, isPhysicsEnabled } from "./fx/physics.js";
 import { prefersReducedMotion } from "./fx/text.js";
+import { isMuted, toggleMuted } from "./fx/sfx.js";
 
 const LOGO = `
 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -67,7 +68,14 @@ function hudMarkup() {
     </div>
     <nav class="hud__nav" aria-label="Primary">${nav}</nav>
     <div class="hud__meta">
+      <span class="rage-pill" data-rage-pill data-stage="smug" title="Deep Chrome's rage. Keep it low.">
+        <span class="rage-pill__label">RAGE</span>
+        <span class="rage-pill__value" data-rage-value>0</span>
+        <span class="rage-pill__bar" aria-hidden="true"><i data-rage-fill></i></span>
+      </span>
       <span class="hud__online"><span class="dot"></span> ${copy.chrome.offline}</span>
+      <button type="button" class="btn btn--sm btn--ghost" data-mute aria-pressed="false"
+        title="Mute synthesized sound effects">SND ON</button>
       <button type="button" class="btn btn--sm btn--danger btn--giveup" data-giveup
         title="${copy.hud.giveUpTitle}">${copy.hud.giveUp}</button>
     </div>
@@ -133,6 +141,7 @@ function createHud(root, api = {}) {
     warningInner: root.querySelector("[data-warning-inner]"),
     steps: root.querySelector("[data-steps]"),
     giveUp: root.querySelector("[data-giveup]"),
+    mute: root.querySelector("[data-mute]"),
     notation: notationRoot?.querySelector("[data-notation]"),
     notationToggle: notationRoot?.querySelector("[data-notation-toggle]"),
     notationList: notationRoot?.querySelector("[data-notation-list]"),
@@ -475,6 +484,22 @@ function createHud(root, api = {}) {
     if (typeof api.giveUp === "function") api.giveUp();
     else toast("You cannot give up. You are the product.", "red");
   });
+
+  function syncMute() {
+    if (!els.mute) return;
+    const muted = isMuted();
+    els.mute.textContent = muted ? "SND OFF" : "SND ON";
+    els.mute.setAttribute("aria-pressed", String(muted));
+    els.mute.classList.toggle("is-muted", muted);
+  }
+  const onMuteChange = () => syncMute();
+  els.mute?.addEventListener("click", () => {
+    toggleMuted();
+    syncMute();
+  });
+  window.addEventListener("cw:sfx-mute", onMuteChange);
+  unsubs.push(() => window.removeEventListener("cw:sfx-mute", onMuteChange));
+  syncMute();
 
   els.notationToggle?.addEventListener("click", () => {
     setNotationCollapsed(!els.notation.classList.contains("is-collapsed"));

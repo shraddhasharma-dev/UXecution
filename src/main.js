@@ -1,6 +1,7 @@
 import "./styles/base.css";
 import "./styles/corruption.css";
 import "./styles/screens.css";
+import "./styles/rage.css";
 
 import { gsap } from "gsap";
 import { copy, pick } from "./copy.js";
@@ -10,6 +11,12 @@ import { initCorruption } from "./fx/corruption.js";
 import { activateHostiles, destroyHostiles, initHostileObserver } from "./fx/hostile.js";
 import { stop as stopPhysics } from "./fx/physics.js";
 import { prefersReducedMotion } from "./fx/text.js";
+import {
+  destroyRage,
+  getRageSnapshot,
+  initRage,
+  setCheckpoint,
+} from "./mascot/rage.js";
 import {
   debugSnapshot,
   failClick,
@@ -104,9 +111,9 @@ function screenApi(screen) {
 
 function go(target, options = {}) {
   const screen = clampScreen(target);
-  const { replace = true } = options;
+  const { replace = true, force = false } = options;
 
-  if (screen === currentScreen && currentModule) return;
+  if (screen === currentScreen && currentModule && !force) return;
 
   const previous = currentModule;
   previous?.unmount?.();
@@ -123,6 +130,7 @@ function go(target, options = {}) {
     module.mount(screenRoot, screenApi(screen));
     currentModule = module;
     activateHostiles(screenRoot, { screen });
+    setCheckpoint({ screen });
   } catch (error) {
     renderPanic(error, screen);
   }
@@ -334,6 +342,13 @@ function boot() {
   wireActivity();
   wireLegal();
 
+  initRage({
+    hit,
+    toast,
+    wipe: () => go(currentScreen, { force: true }),
+    restore: (checkpoint) => go(checkpoint?.screen ?? currentScreen, { force: true }),
+  });
+
   const requested = screenFromUrl();
   if (params.has("screen") && requested === null) {
     toast(copy.chrome.notFound.body, "red", 5200);
@@ -352,6 +367,7 @@ function boot() {
     state,
     copy,
     snapshot: debugSnapshot,
+    rage: getRageSnapshot,
     reboot,
     get screen() {
       return currentScreen;
@@ -360,6 +376,7 @@ function boot() {
 }
 
 window.addEventListener("pagehide", () => {
+  destroyRage();
   stopPhysics();
 });
 

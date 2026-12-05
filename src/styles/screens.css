@@ -33,8 +33,9 @@
   opacity: 0;
   transform: translateY(6px);
   transition: opacity 0.2s ease, transform 0.2s ease;
-  pointer-events: auto;
-  cursor: pointer;
+  /* Informational only. The bubble must never steal a click from a control
+     underneath it; the eye button remains the interactive part. */
+  pointer-events: none;
 }
 
 .mascot__bubble.is-visible {
@@ -558,6 +559,61 @@
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Screen 1 — cyberpsychosis glitch swap
+   -------------------------------------------------------------------------- */
+
+@keyframes cw-glitch-veil {
+  0% { opacity: 0; transform: translate3d(0, 0, 0) scaleY(1); }
+  8% { opacity: 1; transform: translate3d(-4px, 0, 0) scaleY(1.02); }
+  18% { opacity: 0.25; transform: translate3d(5px, -3px, 0) scaleY(0.98); }
+  30% { opacity: 0.9; transform: translate3d(-7px, 2px, 0) scaleY(1.04); }
+  46% { opacity: 0.15; transform: translate3d(3px, 1px, 0) scaleY(0.97); }
+  62% { opacity: 0.8; transform: translate3d(6px, -1px, 0) scaleY(1.03); }
+  80% { opacity: 0.2; transform: translate3d(-2px, 0, 0) scaleY(1); }
+  100% { opacity: 0; transform: translate3d(0, 0, 0) scaleY(1); }
+}
+
+@keyframes cw-glitch-band {
+  0% { transform: translateX(-8%); opacity: 0; }
+  10% { opacity: 1; transform: translateX(3%); }
+  24% { transform: translateX(-12%); opacity: 0.4; }
+  38% { transform: translateX(9%); opacity: 1; }
+  56% { transform: translateX(-5%); opacity: 0.35; }
+  72% { transform: translateX(11%); opacity: 0.9; }
+  100% { transform: translateX(-2%); opacity: 0; }
+}
+
+.cw-glitch-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 97;
+  overflow: hidden;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  background:
+    repeating-linear-gradient(0deg, rgba(0, 229, 255, 0.12) 0 1px, transparent 1px 5px),
+    repeating-linear-gradient(90deg, rgba(255, 45, 149, 0.08) 0 2px, transparent 2px 13px);
+  animation: cw-glitch-veil 0.4s steps(2, end) both;
+}
+
+.cw-glitch-veil i {
+  position: absolute;
+  left: -10%;
+  display: block;
+  width: 120%;
+  filter: blur(0.4px);
+  mix-blend-mode: screen;
+  animation: cw-glitch-band 0.36s steps(2, end) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cw-glitch-veil {
+    animation: none;
+    opacity: 0;
   }
 }
 

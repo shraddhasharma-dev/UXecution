@@ -1,0 +1,666 @@
+/* ==========================================================================
+   DEEP CHROME — rage engine + meltdown recovery
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   HUD rage meter
+   -------------------------------------------------------------------------- */
+
+.rage-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 92px;
+  padding: 5px 8px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: rgba(9, 14, 25, 0.9);
+  font-family: var(--font-head);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  color: var(--text-dim);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.rage-pill__label {
+  color: var(--muted);
+}
+
+.rage-pill__value {
+  color: var(--cyan);
+  font-weight: 700;
+}
+
+.rage-pill__bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: #1b2330;
+}
+
+.rage-pill__bar > i {
+  display: block;
+  height: 100%;
+  width: 0%;
+  background: var(--cyan);
+  box-shadow: 0 0 8px rgba(0, 229, 255, 0.5);
+  transition: width 0.35s ease;
+}
+
+.rage-pill[data-stage="irritated"] {
+  border-color: rgba(232, 255, 59, 0.55);
+}
+.rage-pill[data-stage="irritated"] .rage-pill__value {
+  color: var(--yellow);
+}
+.rage-pill[data-stage="irritated"] .rage-pill__bar > i {
+  background: var(--yellow);
+  box-shadow: 0 0 8px rgba(232, 255, 59, 0.5);
+}
+
+.rage-pill[data-stage="furious"] {
+  border-color: var(--magenta);
+  box-shadow: 0 0 14px rgba(255, 45, 149, 0.22);
+}
+.rage-pill[data-stage="furious"] .rage-pill__value {
+  color: var(--magenta);
+}
+.rage-pill[data-stage="furious"] .rage-pill__bar > i {
+  background: var(--magenta);
+  box-shadow: 0 0 8px rgba(255, 45, 149, 0.6);
+}
+
+.rage-pill[data-stage="meltdown"] {
+  border-color: var(--red);
+  animation: cw-rage-pill-pulse 0.9s steps(1, end) infinite;
+}
+.rage-pill[data-stage="meltdown"] .rage-pill__value {
+  color: var(--red);
+}
+.rage-pill[data-stage="meltdown"] .rage-pill__bar > i {
+  background: var(--red);
+  box-shadow: 0 0 10px rgba(255, 77, 109, 0.7);
+}
+
+@keyframes cw-rage-pill-pulse {
+  0%,
+  100% {
+    background: rgba(9, 14, 25, 0.9);
+  }
+  50% {
+    background: rgba(147, 0, 10, 0.45);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Deep Chrome stage posture
+   -------------------------------------------------------------------------- */
+
+.mascot__bubble.is-rage {
+  max-width: 390px;
+  padding: 12px 15px;
+  border-color: var(--magenta);
+  box-shadow: 0 8px 34px rgba(0, 0, 0, 0.5), 0 0 22px rgba(255, 45, 149, 0.22);
+  font-size: 13px;
+  animation: cw-rage-bubble 0.3s steps(2, end) 2;
+}
+
+@keyframes cw-rage-bubble {
+  0% {
+    transform: translate(0, 0) scale(1);
+  }
+  35% {
+    transform: translate(-3px, 1px) scale(1.02);
+  }
+  70% {
+    transform: translate(3px, -1px) scale(1);
+  }
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+}
+
+.mascot[data-rage="irritated"] .mascot__eye {
+  border-color: var(--yellow);
+  box-shadow: 0 0 26px rgba(232, 255, 59, 0.28);
+}
+
+.mascot[data-rage="furious"] .mascot__eye,
+.mascot[data-rage="meltdown"] .mascot__eye {
+  border-color: var(--magenta);
+  box-shadow: 0 0 34px rgba(255, 45, 149, 0.4);
+}
+
+.mascot[data-rage="meltdown"] .mascot__eye {
+  animation: cw-mascot-meltdown 0.45s steps(1, end) infinite;
+}
+
+@keyframes cw-mascot-meltdown {
+  0%,
+  100% {
+    transform: translate(0, 0);
+    border-color: var(--magenta);
+  }
+  33% {
+    transform: translate(-2px, 1px);
+    border-color: var(--red);
+  }
+  66% {
+    transform: translate(2px, -1px);
+    border-color: var(--yellow);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Shared full-screen effects
+   -------------------------------------------------------------------------- */
+
+.cw-hide-cursor,
+.cw-hide-cursor * {
+  cursor: none !important;
+}
+
+.cw-rage-static {
+  position: fixed;
+  inset: 0;
+  z-index: 9600;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(0deg, rgba(0, 229, 255, 0.11) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(90deg, rgba(255, 45, 149, 0.07) 0 2px, transparent 2px 17px);
+  mix-blend-mode: screen;
+}
+
+.cw-rage-static span {
+  padding: 10px 16px;
+  border: 1px solid var(--magenta);
+  background: #0a0f1a;
+  color: var(--yellow);
+  font: 700 13px/1 "JetBrains Mono", monospace;
+  letter-spacing: 0.14em;
+  box-shadow: 0 0 30px rgba(255, 45, 149, 0.35);
+}
+
+.cw-rage-shake {
+  animation: cw-rage-shake 0.55s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+@keyframes cw-rage-shake {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  10% {
+    transform: translate(-5px, 2px) rotate(-0.4deg);
+  }
+  20% {
+    transform: translate(6px, -2px) rotate(0.3deg);
+  }
+  30% {
+    transform: translate(-7px, 1px);
+  }
+  40% {
+    transform: translate(5px, 3px) rotate(0.2deg);
+  }
+  55% {
+    transform: translate(-4px, -2px);
+  }
+  70% {
+    transform: translate(3px, 1px);
+  }
+  85% {
+    transform: translate(-2px, 0);
+  }
+}
+
+.cw-rage-slam {
+  animation: cw-rage-slam 0.4s cubic-bezier(0.2, 0.9, 0.2, 1) both;
+}
+
+@keyframes cw-rage-slam {
+  0% {
+    transform: scale(1);
+  }
+  18% {
+    transform: scale(1.035) translate(0, -6px);
+  }
+  36% {
+    transform: scale(0.985) translate(3px, 2px);
+  }
+  100% {
+    transform: scale(1) translate(0, 0);
+  }
+}
+
+.cw-rage-cleared {
+  outline: 2px solid var(--red) !important;
+  outline-offset: 2px;
+}
+
+.cw-eye-cursor {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 10050;
+  width: 34px;
+  height: 34px;
+  pointer-events: none;
+  will-change: transform;
+  filter: drop-shadow(0 0 8px rgba(0, 229, 255, 0.6));
+}
+
+.cw-eye-cursor__sclera {
+  display: block;
+  width: 34px;
+  height: 34px;
+  border: 2px solid var(--cyan);
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 32%, #f2ffff, #b9f8ff 25%, #43e4f5 58%, #00515c 100%);
+}
+
+.cw-eye-cursor__sclera > i {
+  display: block;
+  position: relative;
+  left: 11px;
+  top: 9px;
+  width: 12px;
+  height: 16px;
+  border-radius: 50%;
+  background: #050a12;
+  box-shadow: inset 0 0 0 3px #00a5ba;
+}
+
+.cw-rage-crack,
+.cw-rage-pixel {
+  position: fixed;
+  inset: 0;
+  z-index: 9500;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+}
+
+.cw-rage-pixel {
+  z-index: 9520;
+  mix-blend-mode: screen;
+}
+
+.cw-rage-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 9540;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 45%, rgba(255, 45, 149, 0.55), rgba(147, 0, 10, 0.15) 55%, transparent 80%);
+  animation: cw-rage-flash 0.45s steps(1, end) 2 both;
+}
+
+/* two pulses over 0.9s ≈ 2.2 flashes/sec */
+@keyframes cw-rage-flash {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  45% {
+    opacity: 1;
+  }
+}
+
+.cw-rage-eyezoom {
+  position: fixed;
+  inset: 0;
+  z-index: 9700;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  pointer-events: none;
+  background: rgba(3, 6, 12, 0.72);
+}
+
+.cw-rage-eye {
+  width: 90px;
+  height: 90px;
+  will-change: transform, opacity;
+}
+
+.cw-rage-eye svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* --------------------------------------------------------------------------
+   BSOD / unresponsive dialog
+   -------------------------------------------------------------------------- */
+
+.cw-rage-bsod {
+  position: fixed;
+  inset: 0;
+  z-index: 10020;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: #0a2a8a;
+  color: #f2f6ff;
+  font-family: var(--font-head);
+  cursor: pointer;
+}
+
+.cw-rage-bsod__inner {
+  width: min(680px, 100%);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.cw-rage-bsod__face {
+  font-size: clamp(46px, 10vw, 86px);
+  line-height: 1;
+  margin-bottom: 18px;
+  letter-spacing: -0.04em;
+}
+
+.cw-rage-bsod h2 {
+  margin: 0 0 8px;
+  font-size: clamp(18px, 3vw, 26px);
+  letter-spacing: 0.04em;
+}
+
+.cw-rage-bsod p {
+  margin: 0 0 10px;
+  max-width: 60ch;
+}
+
+.cw-rage-bsod__code {
+  color: var(--yellow);
+  font-weight: 700;
+}
+
+.cw-rage-bsod__foot {
+  color: rgba(242, 246, 255, 0.7);
+  font-size: 11px;
+}
+
+.cw-rage-dialog {
+  position: fixed;
+  inset: 0;
+  z-index: 9650;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(3, 6, 12, 0.78);
+  backdrop-filter: blur(3px);
+}
+
+.cw-rage-dialog__box {
+  width: min(440px, 100%);
+  padding: 22px;
+  border: 1px solid var(--magenta);
+  background: #151a27;
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.75), 0 0 30px rgba(255, 45, 149, 0.18);
+  font-family: var(--font-head);
+}
+
+.cw-rage-dialog__box h2 {
+  margin: 8px 0;
+  font-size: 20px;
+  letter-spacing: -0.02em;
+  color: #f3f5ff;
+}
+
+.cw-rage-dialog__box p {
+  margin: 0 0 16px;
+  color: var(--text-dim);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.cw-rage-dialog__actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.cw-rage-dialog__actions .btn {
+  flex: 1 1 auto;
+}
+
+/* --------------------------------------------------------------------------
+   Fake reload / recovery loading
+   -------------------------------------------------------------------------- */
+
+.cw-rage-boot {
+  position: fixed;
+  inset: 0;
+  z-index: 9900;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: #03060c;
+  font-family: var(--font-head);
+}
+
+.cw-rage-boot__box {
+  width: min(720px, 100%);
+}
+
+.cw-rage-boot__log {
+  min-height: 210px;
+  margin: 16px 0;
+  padding: 16px;
+  border: 1px solid #1d4b55;
+  background: #060a12;
+  color: #7df3ff;
+  font: 500 12px/1.8 "JetBrains Mono", monospace;
+  white-space: pre-wrap;
+  overflow: hidden;
+  text-shadow: 0 0 8px rgba(0, 229, 255, 0.35);
+}
+
+.cw-rage-boot__skip {
+  min-width: 240px;
+}
+
+/* Author display rules on .btn would otherwise beat the UA [hidden] rule. */
+.cw-rage-boot__skip[hidden],
+.cw-breakout [data-bo-skip][hidden] {
+  display: none !important;
+}
+
+.cw-rage-restore {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(3, 6, 12, 0.92);
+  font-family: var(--font-head);
+}
+
+.cw-rage-restore__box {
+  width: min(460px, 100%);
+  text-align: center;
+}
+
+.cw-rage-restore__box p {
+  margin: 12px 0 16px;
+  color: var(--text-dim);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+}
+
+.cw-rage-restore__bar {
+  height: 6px;
+  border: 1px solid #1d4b55;
+  background: #060a12;
+  overflow: hidden;
+}
+
+.cw-rage-restore__bar > i {
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, var(--cyan), var(--yellow));
+  transform-origin: left center;
+  animation: cw-rage-restore 1.2s ease both;
+}
+
+@keyframes cw-rage-restore {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   BREAKOUT recovery
+   -------------------------------------------------------------------------- */
+
+.cw-breakout {
+  position: fixed;
+  inset: 0;
+  z-index: 9800;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #04070d;
+  cursor: none;
+  font-family: var(--font-head);
+}
+
+.cw-breakout__hud {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px clamp(14px, 3vw, 28px);
+  border-bottom: 1px solid rgba(0, 229, 255, 0.18);
+  background: rgba(4, 7, 13, 0.86);
+}
+
+.cw-breakout__title {
+  color: var(--cyan);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+}
+
+.cw-breakout__count {
+  margin-right: auto;
+  color: var(--yellow);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+}
+
+.cw-breakout__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: none;
+}
+
+.cw-breakout__hint {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 6px 10px;
+  border: 1px solid rgba(0, 229, 255, 0.22);
+  background: rgba(4, 7, 13, 0.8);
+  color: var(--muted);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.cw-breakout__win {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 8px;
+  padding: 24px;
+  background: rgba(4, 7, 13, 0.88);
+  text-align: center;
+}
+
+.cw-breakout__win[hidden] {
+  display: none;
+}
+
+.cw-breakout__win h2 {
+  margin: 0;
+  color: var(--yellow);
+  font-size: clamp(24px, 4vw, 40px);
+  letter-spacing: -0.03em;
+}
+
+.cw-breakout__win p {
+  margin: 0;
+  max-width: 56ch;
+  color: var(--text-dim);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.cw-breakout__restoring {
+  margin-top: 12px !important;
+  color: var(--cyan) !important;
+  letter-spacing: 0.12em;
+}
+
+/* --------------------------------------------------------------------------
+   Mobile / reduced motion
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 680px) {
+  .rage-pill {
+    min-width: 76px;
+    padding: 4px 6px 7px;
+    font-size: 8px;
+  }
+
+  .cw-breakout__hud {
+    gap: 8px;
+    padding: 10px 12px;
+  }
+
+  .cw-breakout__title {
+    width: 100%;
+  }
+
+  .cw-breakout__hint {
+    width: calc(100vw - 24px);
+    white-space: normal;
+    font-size: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cw-rage-shake,
+  .cw-rage-slam,
+  .cw-rage-flash,
+  .cw-rage-pill,
+  .mascot__bubble.is-rage,
+  .mascot[data-rage="meltdown"] .mascot__eye {
+    animation: none !important;
+  }
+
+  .cw-rage-flash {
+    opacity: 0;
+  }
+}

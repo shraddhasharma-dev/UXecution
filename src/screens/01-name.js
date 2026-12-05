@@ -1,4 +1,6 @@
-import { copy } from "../copy.js";
+import { copy, pick } from "../copy.js";
+import { prefersReducedMotion } from "../fx/text.js";
+import { DeepChrome } from "../mascot.js";
 import { state } from "../state.js";
 
 // 26 letters + underscore, split like the mockup (16 / 11)
@@ -26,6 +28,14 @@ function createScreen01() {
   const BRICK_COOLDOWN = 2; // seconds before a brick can type again
 
   let lastHitBrick = null;
+  let swapAttempts = 0;
+  let swapYieldAt = 3;
+  let launchYielded = false;
+  let swapBusy = false;
+  let activeVeil = null;
+  let suppressLaunchUntil = 0;
+  let suppressEraseUntil = 0;
+  const swapTimers = new Set();
   let paddle = { x: W / 2 - 64, y: H - 28, w: 128, h: 12, speed: 520 };
   let ball = { x: W / 2, y: H - 44, r: 8, vx: 210, vy: -250, stuck: true };
   let bricks = [];
@@ -101,6 +111,217 @@ function createScreen01() {
       statusEl.style.color = ready ? YELLOW : "#849396";
     }
     if (submitBtn) submitBtn.disabled = name.trim().length < 2;
+  }
+
+  function later(fn, ms) {
+    const id = window.setTimeout(() => {
+      swapTimers.delete(id);
+      if (rootEl) fn();
+    }, ms);
+    swapTimers.add(id);
+    return id;
+  }
+
+  function clearSwapTimers() {
+    swapTimers.forEach((id) => window.clearTimeout(id));
+    swapTimers.clear();
+  }
+
+  function launchAndErase() {
+    return {
+      launch: rootEl?.querySelector("[data-launch]"),
+      erase: rootEl?.querySelector("[data-clear-name]"),
+    };
+  }
+
+  /**
+   * Cyberpsychosis snap: the button tears itself into RGB slices, teleports,
+   * and reassembles. Deliberately not a smooth slide.
+   */
+  function glitchElement(el, delay = 0) {
+    if (!el || prefersReducedMotion()) return;
+    el.animate(
+      [
+        {
+          transform: "translate(0, 0) skewX(0deg)",
+          clipPath: "inset(0 0 0 0)",
+          filter: "none",
+          textShadow: "none",
+          opacity: 1,
+          offset: 0,
+        },
+        {
+          transform: "translate(-6px, 1px) skewX(-14deg)",
+          clipPath: "inset(10% 0 56% 0)",
+          filter: "hue-rotate(80deg) saturate(2.4) contrast(1.4)",
+          textShadow: "4px 0 #ff2d95, -4px 0 #00e5ff",
+          opacity: 0.86,
+          offset: 0.08,
+        },
+        {
+          transform: "translate(7px, -2px) skewX(11deg)",
+          clipPath: "inset(58% 0 8% 0)",
+          filter: "invert(1) hue-rotate(180deg)",
+          textShadow: "-5px 0 #ff2d95, 5px 0 #e8ff3b",
+          opacity: 0.72,
+          offset: 0.16,
+        },
+        {
+          transform: "translate(-10px, 2px) skewX(-7deg)",
+          clipPath: "inset(32% 0 42% 0)",
+          filter: "hue-rotate(300deg) saturate(3)",
+          textShadow: "6px 0 #00e5ff, -6px 0 #ff2d95",
+          opacity: 0.9,
+          offset: 0.24,
+        },
+        {
+          transform: "translate(3px, -1px) skewX(4deg)",
+          clipPath: "inset(4% 0 72% 0)",
+          filter: "none",
+          textShadow: "-2px 0 #ff2d95, 2px 0 #00e5ff",
+          opacity: 0.62,
+          offset: 0.34,
+        },
+        {
+          transform: "translate(-2px, 0) skewX(-2deg)",
+          clipPath: "inset(76% 0 2% 0)",
+          filter: "hue-rotate(120deg)",
+          textShadow: "3px 0 #e8ff3b, -3px 0 #ff2d95",
+          opacity: 0.95,
+          offset: 0.46,
+        },
+        {
+          transform: "translate(0, 0) skewX(0deg)",
+          clipPath: "inset(0 0 0 0)",
+          filter: "none",
+          textShadow: "none",
+          opacity: 1,
+          offset: 1,
+        },
+      ],
+      {
+        duration: 380,
+        delay,
+        easing: "steps(2, end)",
+        fill: "none",
+      },
+    );
+  }
+
+  function glitchVeil() {
+    if (prefersReducedMotion()) return null;
+    const veil = document.createElement("div");
+    veil.className = "cw-glitch-veil";
+    veil.dataset.cwRageUi = "true";
+    veil.setAttribute("aria-hidden", "true");
+
+    // Random horizontal torn bands over the whole viewport.
+    for (let i = 0; i < 5; i += 1) {
+      const band = document.createElement("i");
+      band.style.top = `${Math.random() * 100}%`;
+      band.style.height = `${2 + Math.random() * 12}px`;
+      band.style.background =
+        i % 2
+          ? "linear-gradient(90deg, transparent, rgba(255,45,149,0.75), transparent)"
+          : "linear-gradient(90deg, transparent, rgba(0,229,255,0.8), transparent)";
+      band.style.animationDelay = `${Math.random() * 90}ms`;
+      veil.appendChild(band);
+    }
+
+    document.body.appendChild(veil);
+    return veil;
+  }
+
+  /** Physically trade slots with Erase ALL so the cursor lands on the wrong control. */
+  function swapLaunchAndErase() {
+    const { launch, erase } = launchAndErase();
+    if (!launch || !erase || !launch.parentElement) return false;
+
+    const parent = launch.parentElement;
+    const launchIsFirst = Boolean(
+      launch.compareDocumentPosition(erase) & Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+
+    if (launchIsFirst) {
+      const afterErase = erase.nextSibling;
+      parent.insertBefore(erase, launch);
+      parent.insertBefore(launch, afterErase);
+    } else {
+      const afterLaunch = launch.nextSibling;
+      parent.insertBefore(launch, erase);
+      parent.insertBefore(erase, afterLaunch);
+    }
+    return true;
+  }
+
+  function purgeDesignation() {
+    state.playerName = "";
+    syncNameUi();
+  }
+
+  function onRageClearField() {
+    purgeDesignation();
+  }
+
+  function onLaunchPointerDown(event) {
+    if (launchYielded || swapBusy) return;
+    const button = event.target.closest?.("[data-launch]");
+    if (!button || !rootEl?.contains(button)) return;
+    if (event.button !== undefined && event.button !== 0) return;
+    if (event.__cwHostileBypass) return;
+
+    swapAttempts += 1;
+
+    if (swapAttempts >= swapYieldAt) {
+      launchYielded = true;
+      button.dataset.hostileYielded = "true";
+      button.classList.add("cw-hostile-yielded");
+      api?.toast?.(`LAUNCH YIELDED // ${copy.screens[1].launchYield}`, "ok", 4600);
+      api?.logMove?.("1. Launch", "Launch survived the swap");
+      return;
+    }
+
+    // Stop the launch; the glitch owns the pointer for the next 360ms.
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    swapBusy = true;
+    suppressLaunchUntil = performance.now() + 700;
+    suppressEraseUntil = performance.now() + 700;
+
+    const { launch, erase } = launchAndErase();
+    if (!launch || !erase) {
+      swapBusy = false;
+      return;
+    }
+
+    activeVeil = glitchVeil();
+    glitchElement(launch);
+    glitchElement(erase, 20);
+    // Smirk while the buttons are still tearing, not after the punchline.
+    DeepChrome.mood("smug");
+
+    // Freeze, then teleport: the swap lands at the ugliest part of the tear.
+    later(() => {
+      swapLaunchAndErase();
+    }, 120);
+
+    later(() => {
+      purgeDesignation();
+      DeepChrome.mood("smug");
+      DeepChrome.say(pick(copy.screens[1].launchSwap), { duration: 4600, mood: "smug" });
+      api?.toast?.(
+        "SIGNAL COLLISION // Launch traded squares with Erase ALL. Your designation is gone.",
+        "magenta",
+        4000,
+      );
+      api?.logMove?.("O-O-O", "Launch glitch-swapped with Erase ALL");
+    }, 260);
+
+    later(() => {
+      activeVeil?.remove();
+      activeVeil = null;
+      swapBusy = false;
+    }, 440);
   }
 
   function applyBrickHit(brick) {
@@ -339,6 +560,7 @@ function createScreen01() {
     if (!btn) return;
 
     if (btn.matches("[data-launch]")) {
+      if (performance.now() < suppressLaunchUntil) return;
       launchBall();
       return;
     }
@@ -350,6 +572,7 @@ function createScreen01() {
     }
 
     if (btn.matches("[data-clear-name]")) {
+      if (performance.now() < suppressEraseUntil) return;
       state.playerName = "";
       syncNameUi();
       api?.toast?.("Designation purged. Kinetic progress reset.", "warn");
@@ -417,6 +640,9 @@ function createScreen01() {
             <button type="button" data-clear-name style="${btnBase} color:#ff8fcb; border:1px solid ${MAGENTA};">🗑 Erase ALL</button>
             <button type="button" class="btn btn--primary" data-submit-name disabled style="margin-left:auto;">Continue →</button>
           </div>
+          <p class="mono" style="margin:8px 0 0; font-size:9px; letter-spacing:0.08em; color:#6f7f83;">
+            TELL: Launch and Erase ALL share a square. Only one of them is yours.
+          </p>
         </div>
       </section>
     `;
@@ -430,6 +656,20 @@ function createScreen01() {
       canvas = rootEl.querySelector("[data-breakout]");
       ctx = canvas.getContext("2d");
 
+      clearSwapTimers();
+      activeVeil?.remove();
+      activeVeil = null;
+      swapAttempts = 0;
+      launchYielded = false;
+      swapBusy = false;
+      suppressLaunchUntil = 0;
+      suppressEraseUntil = 0;
+      const corruption = Number(document.body?.dataset?.c || 0);
+      swapYieldAt =
+        copy.hostile.attemptsByCorruption[
+          Math.min(2, Math.max(0, Number.isFinite(corruption) ? corruption : 0))
+        ] ?? 3;
+
       initBricks();
       resetBall();
       syncNameUi();
@@ -437,6 +677,8 @@ function createScreen01() {
       canvas.addEventListener("pointermove", onPointerMove);
       canvas.addEventListener("click", launchBall);
       rootEl.addEventListener("click", onClick);
+      rootEl.addEventListener("pointerdown", onLaunchPointerDown, true);
+      window.addEventListener("cw:rage-clear-field", onRageClearField);
       window.addEventListener("keydown", onKeyDown);
       window.addEventListener("keyup", onKeyUp);
 
@@ -446,9 +688,15 @@ function createScreen01() {
 
     unmount() {
       cancelAnimationFrame(rafId);
+      clearSwapTimers();
+      activeVeil?.remove();
+      activeVeil = null;
+      swapBusy = false;
       canvas?.removeEventListener("pointermove", onPointerMove);
       canvas?.removeEventListener("click", launchBall);
       rootEl?.removeEventListener("click", onClick);
+      rootEl?.removeEventListener("pointerdown", onLaunchPointerDown, true);
+      window.removeEventListener("cw:rage-clear-field", onRageClearField);
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
       rootEl = null;
