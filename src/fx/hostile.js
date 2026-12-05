@@ -335,7 +335,8 @@ function makeController(el, personality, opts = {}) {
     if (ctrl.destroyed || ctrl.yielded || ctrl.reduced) return;
     const container = containerFor(el);
     const b = boundsFor(el, container, 4);
-    const step = Math.max(20, Math.min(42, el.offsetWidth || 36));
+    const navBoost = el.closest(".hud__nav") ? 1.65 : 1;
+    const step = Math.max(20, Math.min(42, el.offsetWidth || 36)) * navBoost;
 
     if (personality === "knight") {
       const sx = Math.random() < 0.5 ? -1 : 1;
