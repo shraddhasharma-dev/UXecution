@@ -33,6 +33,11 @@ import {
   initDecay,
   scanDecay,
 } from "./fx/decay.js";
+import {
+  destroyFlowGlitch,
+  initFlowGlitch,
+  triggerFlowGlitch,
+} from "./fx/flow-glitch.js";
 import { activateHostiles, destroyHostiles, initHostileObserver } from "./fx/hostile.js";
 import { stop as stopPhysics } from "./fx/physics.js";
 import { prefersReducedMotion } from "./fx/text.js";
@@ -167,6 +172,9 @@ function go(target, options = {}) {
     module.mount(screenRoot, screenApi(screen));
     currentModule = module;
     scanDecay(screenRoot);
+    if (Math.random() < 0.55) {
+      window.setTimeout(() => triggerFlowGlitch(), 320);
+    }
     if (isGamePaused()) {
       window.dispatchEvent(
         new CustomEvent("cw:game-pause", {
@@ -394,6 +402,7 @@ function closeLegal() {
 
 function boot() {
   initDecay();
+  initFlowGlitch();
   mountHud(hudRoot, {
     go,
     giveUp,
@@ -444,6 +453,7 @@ function boot() {
       count: getGestureCount,
       setMode: setGestureMode,
     },
+    glitch: triggerFlowGlitch,
     snapshot: debugSnapshot,
     rage: getRageSnapshot,
     setRage,
@@ -459,6 +469,7 @@ window.addEventListener("pagehide", () => {
   destroyRage();
   destroyGestures();
   destroyDecay();
+  destroyFlowGlitch();
   stopPhysics();
 });
 
