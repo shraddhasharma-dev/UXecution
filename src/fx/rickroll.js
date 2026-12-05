@@ -71,17 +71,12 @@ export function openRick(options = {}) {
       <div class="cw-rick__media" data-rick-media>
         <iframe
           data-rick-frame
-          src="${copy.rickroll.embed}"
+          src="${copy.rickroll.autoplayEmbed}"
           title="${copy.rickroll.embedTitle}"
-          loading="lazy"
           referrerpolicy="strict-origin-when-cross-origin"
           allow="autoplay; accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share"
           allowfullscreen
         ></iframe>
-        <button type="button" class="cw-rick__play" data-rick-play>
-          <strong>${copy.rickroll.play}</strong>
-          <span>${copy.rickroll.playHint}</span>
-        </button>
         <div class="cw-rick__fallback" data-rick-fallback hidden>
           <strong>${copy.rickroll.fallbackTitle}</strong>
           <span>${copy.rickroll.fallback}</span>
@@ -103,7 +98,6 @@ export function openRick(options = {}) {
 
   const frame = el.querySelector("[data-rick-frame]");
   const fallback = el.querySelector("[data-rick-fallback]");
-  const playButton = el.querySelector("[data-rick-play]");
   const closeButton = el.querySelector("[data-rick-close]");
   let fallbackTimer = 0;
   let loaded = false;
@@ -126,22 +120,6 @@ export function openRick(options = {}) {
   frame?.addEventListener("error", showFallback, { once: true });
   if (typeof navigator !== "undefined" && navigator.onLine === false) showFallback();
   fallbackTimer = window.setTimeout(showFallback, 12000);
-
-  playButton?.addEventListener("click", () => {
-    if (!frame) return;
-    playButton.hidden = true;
-    if (fallback) fallback.hidden = true;
-    if (fallbackTimer) window.clearTimeout(fallbackTimer);
-    fallbackTimer = 0;
-    loaded = false;
-    try {
-      const url = new URL(copy.rickroll.embed);
-      url.searchParams.set("autoplay", "1");
-      frame.src = url.toString();
-    } catch {
-      frame.src = `${copy.rickroll.embed}&autoplay=1`;
-    }
-  });
 
   const dodge = (event) => {
     if (closing) return false;
