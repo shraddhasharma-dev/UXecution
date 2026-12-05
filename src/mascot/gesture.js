@@ -246,8 +246,11 @@ function onClick(event) {
     "button, a[href], [role='button'], canvas, input, [data-track]",
   );
   if (!el) return;
-  lastClickTarget = el;
+  // Closing an overlay is not a new insult. Do not record or react to a
+  // control inside an ignored overlay; only fresh interactions count.
+  if (event.target?.closest?.(".cw-rick")) return;
   if (isIgnoredTarget(el)) return;
+  lastClickTarget = el;
 
   const now = performance.now();
   const entry = clickCounts.get(el);
@@ -267,6 +270,8 @@ function onKeyDown(event) {
   if (event.key !== "Enter" && event.key !== " ") return;
   const active = document.activeElement;
   if (!active?.matches?.("[data-hostile]")) return;
+  // A keyboard close inside an overlay is dismissal, not a hostile bypass.
+  if (active.closest?.(".cw-rick, .cw-cookie, .cw-catapult, .cw-rage-ui")) return;
   flipOff(active);
 }
 
