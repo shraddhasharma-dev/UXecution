@@ -495,7 +495,7 @@ function showNow(screenId, options = {}) {
       }
 
       if (wall) {
-        const speed = Math.min(16, Math.hypot(b.vx, b.vy) * 1.05);
+        const speed = Math.min(22, Math.hypot(b.vx, b.vy) * 1.08);
         const angle = Math.atan2(b.vy, b.vx);
         b.vx = Math.cos(angle) * speed;
         b.vy = Math.sin(angle) * speed;
@@ -546,7 +546,7 @@ function showNow(screenId, options = {}) {
       el.style.margin = "0";
       el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
 
-      const speed = rand(1.6, 2.8);
+      const speed = rand(3.2, 4.8);
       const angle = rand(-Math.PI * 0.85, -Math.PI * 0.15);
       cookie.bounce = {
         x,

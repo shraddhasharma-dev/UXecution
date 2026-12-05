@@ -550,8 +550,8 @@ export const legal = {
 
 export const cookie = {
   maxPerRun: 5,
-  ignoreMs: 8000,
-  screensaverMs: 20000,
+  ignoreMs: 6000,
+  screensaverMs: 14000,
   declineRage: 4,
   ignoredRageBase: 10,
   ignoredRageStep: 8,
