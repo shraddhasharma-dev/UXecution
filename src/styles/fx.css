@@ -1817,6 +1817,33 @@
   overflow: hidden;
 }
 
+/* Loading states are no longer automatic. Hold one to spin it. */
+[aria-busy="true"],
+[role="progressbar"],
+.eye__ring,
+.s6-blades,
+.s6-fill,
+.progress-fill,
+.humanity__fill,
+.cw-overload-error__rail i,
+.cw-rage-restore__bar i {
+  cursor: grab;
+  touch-action: none;
+}
+
+[aria-busy="true"].is-hand-spinning,
+[role="progressbar"].is-hand-spinning,
+.eye__ring.is-hand-spinning,
+.s6-blades.is-hand-spinning,
+.s6-fill.is-hand-spinning,
+.progress-fill.is-hand-spinning,
+.humanity__fill.is-hand-spinning,
+.cw-overload-error__rail i.is-hand-spinning,
+.cw-rage-restore__bar i.is-hand-spinning {
+  animation-play-state: paused !important;
+  cursor: grabbing;
+}
+
 .cw-overload-error__rail i {
   display: block;
   width: 0;

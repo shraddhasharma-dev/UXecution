@@ -564,10 +564,33 @@ function feedJogendar(el) {
 function bindDrag(el) {
   let drag = null;
 
+  const onPointerMove = (event) => {
+    if (!drag || drag.id !== event.pointerId) return;
+    const dx = event.clientX - drag.startX;
+    const dy = event.clientY - drag.startY;
+    if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true;
+
+    const w = el.offsetWidth || 240;
+    const h = el.offsetHeight || 110;
+    const x = clamp(event.clientX - drag.offsetX, 4, Math.max(4, window.innerWidth - w - 4));
+    const y = clamp(event.clientY - drag.offsetY, 4, Math.max(4, window.innerHeight - h - 4));
+    el.style.left = `${x}px`;
+    el.style.top = `${y}px`;
+
+    const near = mouthOverlap(
+      el.getBoundingClientRect(),
+      jogendarMouth?.getBoundingClientRect(),
+    );
+    jogendarEl?.classList.toggle("is-hungry", near > 0.04);
+  };
+
   const endDrag = (event) => {
     if (!drag || drag.id !== event.pointerId) return;
     const data = drag;
     drag = null;
+    document.removeEventListener("pointermove", onPointerMove);
+    document.removeEventListener("pointerup", endDrag);
+    document.removeEventListener("pointercancel", endDrag);
     el.classList.remove("is-dragging");
     jogendarEl?.classList.remove("is-hungry");
     try {
@@ -609,11 +632,21 @@ function bindDrag(el) {
       startY: event.clientY,
       left: rect.left,
       top: rect.top,
+      offsetX: clamp(event.clientX - rect.left, 0, rect.width),
+      offsetY: clamp(event.clientY - rect.top, 0, rect.height),
       moved: false,
     };
+    document.addEventListener("pointermove", onPointerMove);
+    document.addEventListener("pointerup", endDrag);
+    document.addEventListener("pointercancel", endDrag);
     ensureJogendar();
     el.classList.add("is-dragging");
+    // No pickup teleport: capture the exact offset and keep the element at
+    // its current left/top before attaching pointer events.
+    el.style.left = `${rect.left}px`;
+    el.style.top = `${rect.top}px`;
     document.body.appendChild(el);
+    if (jogendarEl) document.body.appendChild(jogendarEl); // keep the mouth above clutter
     try {
       el.setPointerCapture?.(event.pointerId);
     } catch {
@@ -622,28 +655,7 @@ function bindDrag(el) {
     event.preventDefault();
   });
 
-  el.addEventListener("pointermove", (event) => {
-    if (!drag || drag.id !== event.pointerId) return;
-    const dx = event.clientX - drag.startX;
-    const dy = event.clientY - drag.startY;
-    if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true;
-
-    const w = el.offsetWidth || 240;
-    const h = el.offsetHeight || 110;
-    const x = clamp(drag.left + dx, 4, Math.max(4, window.innerWidth - w - 4));
-    const y = clamp(drag.top + dy, 4, Math.max(4, window.innerHeight - h - 4));
-    el.style.left = `${x}px`;
-    el.style.top = `${y}px`;
-
-    const near = mouthOverlap(
-      el.getBoundingClientRect(),
-      jogendarMouth?.getBoundingClientRect(),
-    );
-    jogendarEl?.classList.toggle("is-hungry", near > 0.04);
-  });
-
-  el.addEventListener("pointerup", endDrag);
-  el.addEventListener("pointercancel", endDrag);
+  el.addEventListener("pointermove", onPointerMove);
 }
 
 function createPopup() {
@@ -657,12 +669,11 @@ function createPopup() {
   el.innerHTML = `
     <div class="cw-overload-popup__bar">
       <span>CHROMEWELL // AD</span>
-      <span>CHROMEWELL // AD</span>
     </div>
     <p class="cw-overload-popup__title" data-overload-popup-title></p>`;
   const barSpan = el.querySelector(".cw-overload-popup__bar span");
   if (barSpan) {
-    const label = pick(["CHROMEWELL // AD", "ADWARE", "FREE OFFER", "SPONSORED", "CLICK HERE", "SYSTEM", "NOT SURE WHY THIS IS HERE"]);
+    const label = pick(["CHROMEWELL // AD", "ADWARE", "FREE OFFER", "SPONSORED", "CLICK HERE", "SYSTEM", "JUNK MAIL"]);
     barSpan.textContent = label;
   }
   host.appendChild(el);
@@ -1175,6 +1186,61 @@ function mountDebug() {
 }
 
 /* --------------------------------------------------------------------------
+   Hand-driven loaders + ad dragging
+   -------------------------------------------------------------------------- */
+
+const LOADER_SELECTOR =
+  '[aria-busy="true"], [role="progressbar"], .eye__ring, .s6-blades, .s6-fill, .progress-fill, .humanity__fill, .cw-overload-error__rail i, .cw-rage-restore__bar i';
+
+let loaderDrag = null;
+
+function loaderAngle(event, rect) {
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+  return (Math.atan2(event.clientY - cy, event.clientX - cx) * 180) / Math.PI;
+}
+
+function onLoaderPointerDown(event) {
+  const el = event.target?.closest?.(LOADER_SELECTOR);
+  if (!el || event.button !== undefined && event.button !== 0) return;
+  if (event.target?.closest?.(".cw-overload-popup")) return;
+
+  const rect = el.getBoundingClientRect();
+  loaderDrag = {
+    el,
+    id: event.pointerId,
+    lastAngle: loaderAngle(event, rect),
+    total: 0,
+  };
+  el.classList.add("is-hand-spinning");
+  try {
+    el.setPointerCapture?.(event.pointerId);
+  } catch {
+    // Pointer capture is an enhancement.
+  }
+  event.preventDefault();
+}
+
+function onLoaderPointerMove(event) {
+  if (!loaderDrag || loaderDrag.id !== event.pointerId) return;
+  const rect = loaderDrag.el.getBoundingClientRect();
+  const angle = loaderAngle(event, rect);
+  let delta = angle - loaderDrag.lastAngle;
+  if (delta > 180) delta -= 360;
+  if (delta < -180) delta += 360;
+  loaderDrag.total += delta;
+  loaderDrag.lastAngle = angle;
+  loaderDrag.el.style.transform = `rotate(${loaderDrag.total}deg)`;
+  event.preventDefault();
+}
+
+function onLoaderPointerUp(event) {
+  if (!loaderDrag || loaderDrag.id !== event.pointerId) return;
+  loaderDrag.el.classList.remove("is-hand-spinning");
+  loaderDrag = null;
+}
+
+/* --------------------------------------------------------------------------
    Lifecycle
    -------------------------------------------------------------------------- */
 
@@ -1184,6 +1250,10 @@ export function initOverload() {
   maxedAnnounced = false;
   document.addEventListener("pointerdown", onPointerDown, true);
   document.addEventListener("click", onClickSlow, true);
+  document.addEventListener("pointerdown", onLoaderPointerDown, true);
+  document.addEventListener("pointermove", onLoaderPointerMove);
+  document.addEventListener("pointerup", onLoaderPointerUp);
+  document.addEventListener("pointercancel", onLoaderPointerUp);
   on("reset", resetOverload);
   ensureLayer();
   renderGauge(true);
@@ -1247,6 +1317,10 @@ export function destroyOverload() {
   initialized = false;
   document.removeEventListener("pointerdown", onPointerDown, true);
   document.removeEventListener("click", onClickSlow, true);
+  document.removeEventListener("pointerdown", onLoaderPointerDown, true);
+  document.removeEventListener("pointermove", onLoaderPointerMove);
+  document.removeEventListener("pointerup", onLoaderPointerUp);
+  document.removeEventListener("pointercancel", onLoaderPointerUp);
   if (raf) window.cancelAnimationFrame(raf);
   raf = 0;
   lastFrame = 0;
