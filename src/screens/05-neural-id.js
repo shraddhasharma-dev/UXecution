@@ -244,8 +244,23 @@ function createScreen05() {
       }
       state.neuralId = phone;
       state.cycles = age;
-      api?.toast?.("Neural link verified. Please hold.", "ok");
-      api?.next?.();
+      if (api?.catapult?.open) {
+        api?.toast?.("Neural link verified. Consent catapult armed.", "ok");
+        api.catapult.open({
+          screen: 5,
+          small: true,
+          targetLabel: copy.catapult.target5,
+          clauses: 1,
+          onHit: () => api?.next?.(),
+          onSkip: () => {
+            api?.toast?.(copy.catapult.skipNote, "warn");
+            api?.next?.();
+          },
+        });
+      } else {
+        api?.toast?.("Neural link verified. Please hold.", "ok");
+        api?.next?.();
+      }
     }
   }
 

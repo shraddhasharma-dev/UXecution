@@ -337,8 +337,22 @@ function createScreen03() {
         return;
       }
       if (!(finalised && checked)) return;
-      api?.toast?.("Consent recorded. You had no choice anyway.", "ok");
-      api?.next?.();
+      if (api?.catapult?.open) {
+        api?.toast?.("Consent pending. The I AGREE target is on the far rail.", "ok");
+        api.catapult.open({
+          screen: 3,
+          targetLabel: copy.catapult.target3,
+          clauses: docEl?.querySelectorAll("[data-clause]").length || copy.catapult.clauses,
+          onHit: () => api?.next?.(),
+          onSkip: () => {
+            api?.toast?.(copy.catapult.skipNote, "warn");
+            api?.next?.();
+          },
+        });
+      } else {
+        api?.toast?.("Consent recorded. You had no choice anyway.", "ok");
+        api?.next?.();
+      }
     }
   }
 

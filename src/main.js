@@ -18,6 +18,11 @@ import {
   isRickOpen,
   openRick,
 } from "./fx/rickroll.js";
+import {
+  closeCatapult,
+  isCatapultOpen,
+  openCatapult,
+} from "./fx/catapult.js";
 import { isPaused as isGamePaused, pauseSources } from "./fx/pause.js";
 import { initCorruption } from "./fx/corruption.js";
 import { activateHostiles, destroyHostiles, initHostileObserver } from "./fx/hostile.js";
@@ -122,6 +127,7 @@ function screenApi(screen) {
     reboot,
     cookie: { show: showCookie, isOpen: isCookieOpen },
     rickroll: (trigger = "giveup") => openRick({ trigger }),
+    catapult: { open: openCatapult, isOpen: isCatapultOpen },
   };
 }
 
@@ -132,6 +138,7 @@ function go(target, options = {}) {
   if (screen === currentScreen && currentModule && !force) return;
 
   closeCookie("navigation");
+  closeCatapult("navigation");
   const previous = currentModule;
   previous?.unmount?.();
   destroyHostiles(screenRoot);
@@ -415,6 +422,7 @@ function boot() {
     copy,
     cookie: { show: showCookie, isOpen: isCookieOpen },
     rickroll: { open: openRick, isOpen: isRickOpen },
+    catapult: { open: openCatapult, isOpen: isCatapultOpen },
     snapshot: debugSnapshot,
     rage: getRageSnapshot,
     setRage,
