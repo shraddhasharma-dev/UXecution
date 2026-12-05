@@ -661,7 +661,7 @@ export const rickroll = {
   kicker: "COOKIE PARTNER // ASTRLEY HOLDINGS LTD.",
   title: "NEVER GONNA GIVE YOU UP",
   embed:
-    "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0&modestbranding=1&playsinline=1&mute=1",
+    "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0&modestbranding=1&playsinline=1",
   embedTitle: "Rick Astley - Never Gonna Give You Up (Official Video)",
   muteClose: "MUTE & CLOSE",
   closeNow: "FINE. CLOSE.",

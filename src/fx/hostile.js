@@ -871,7 +871,7 @@ export function makeHostile(el, personality, opts = {}) {
   return ctrl;
 }
 
-export function activateHostiles(root, { screen = "global", max } = {}) {
+export function activateHostiles(root, { screen = "global", max, yieldAt } = {}) {
   if (!root) return [];
   registerClickables(root);
 
@@ -893,7 +893,11 @@ export function activateHostiles(root, { screen = "global", max } = {}) {
     for (const el of matches) {
       if (controllers.length >= limit) break;
       if (instances.has(el) || isIgnored(el)) continue;
-      const ctrl = makeHostile(el, entry.personality, { ...entry.opts, label: entry.label });
+      const ctrl = makeHostile(el, entry.personality, {
+        ...entry.opts,
+        ...(yieldAt ? { yieldAt } : {}),
+        label: entry.label,
+      });
       if (ctrl) controllers.push(ctrl);
     }
   }

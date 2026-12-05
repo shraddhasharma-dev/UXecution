@@ -85,7 +85,7 @@ export function openRick(options = {}) {
       </div>
       <div class="cw-rick__meta">
         <span>OFFICIAL VIDEO // youtube-nocookie.com</span>
-        <span>NO AUTOPLAY // STARTS MUTED // NO LYRICS // NO NAVIGATION</span>
+        <span>NO AUTOPLAY // CLICK THE VIDEO TO PLAY // NO LYRICS // NO NAVIGATION</span>
       </div>
       <div class="cw-rick__controls">
         <button type="button" class="cw-rick__close" data-rick-close>${copy.rickroll.muteClose}</button>
@@ -120,7 +120,7 @@ export function openRick(options = {}) {
   frame?.addEventListener("load", markLoaded, { once: true });
   frame?.addEventListener("error", showFallback, { once: true });
   if (typeof navigator !== "undefined" && navigator.onLine === false) showFallback();
-  fallbackTimer = window.setTimeout(showFallback, 3600);
+  fallbackTimer = window.setTimeout(showFallback, 8000);
 
   const dodge = (event) => {
     if (closing) return false;
