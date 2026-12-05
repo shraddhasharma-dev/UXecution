@@ -19,6 +19,8 @@ export const state = {
   humanity: HUMANITY_MAX,
   /** Global count of clicks the portal has judged. */
   clickFails: 0,
+  /** Overload crashes survived this run (max 3). */
+  overloads: 0,
   /** Threefold-repetition tracking: popup kind → times seen. */
   popupCounts: {},
   /** Whatever the breakout game spelled. */
@@ -134,6 +136,7 @@ export function setFlag(key, value = true) {
 export function resetGame({ countRun = true } = {}) {
   state.humanity = HUMANITY_MAX;
   state.clickFails = 0;
+  state.overloads = 0;
   state.popupCounts = {};
   state.playerName = "";
   state.flags = {};

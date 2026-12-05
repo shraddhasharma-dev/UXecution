@@ -200,6 +200,7 @@ function createScreen02() {
     const sel = new Set();
     let seconds = BUS_SECONDS;
     const ov = document.createElement("div");
+    ov.dataset.overload = "ignore";
     ov.style.cssText =
       "position:fixed;inset:0;z-index:9999;background:rgba(5,8,15,0.88);display:flex;align-items:center;justify-content:center;padding:16px;";
 

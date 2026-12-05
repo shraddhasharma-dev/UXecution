@@ -1,6 +1,7 @@
 import { gsap } from "gsap";
 import { copy, pick } from "../copy.js";
 import { prefersReducedMotion } from "./text.js";
+import { getHostileModifiers } from "./overload.js";
 
 /**
  * HOSTILE CLICK ENGINE
@@ -257,7 +258,7 @@ function moveTo(el, container, targetX, targetY, options = {}) {
   });
 }
 
-function activate(el) {
+function activateNow(el) {
   if (!el || !el.isConnected) return;
   el.__cwHostileBypass = true;
   try {
@@ -265,6 +266,16 @@ function activate(el) {
   } finally {
     el.__cwHostileBypass = false;
   }
+}
+
+function activate(el) {
+  if (!el || !el.isConnected) return;
+  const lag = getHostileModifiers().lagMs;
+  if (lag > 0) {
+    window.setTimeout(() => activateNow(el), lag);
+    return;
+  }
+  activateNow(el);
 }
 
 function makeController(el, personality, opts = {}) {
@@ -807,7 +818,9 @@ function makeController(el, personality, opts = {}) {
     }
 
     const isNav = Boolean(el.closest(".hud__nav"));
-    const radius = isNav ? 128 : personality === "knight" ? 80 : 64;
+    const radius =
+      (isNav ? 128 : personality === "knight" ? 80 : 64) *
+      getHostileModifiers().radius;
     if (distance > radius) return;
     if (now - ctrl.lastDodge < (isNav ? 220 : 420)) return;
 

@@ -58,6 +58,8 @@ const TICK_MIN = 800;
 
 let initialized = false;
 let decay = 0;
+let baseDecay = 0;
+let decayBoost = 0;
 let reduced = false;
 let timer = 0;
 let active = new Map();
@@ -66,7 +68,7 @@ let fallen = new Set();
 let busy = new Map();
 let scanned = new WeakSet();
 let originalText = new WeakMap();
-let cursorCleanup = null;
+let cursorLag = null;
 let unsubs = [];
 
 const rand = (min, max) => min + Math.random() * (max - min);
@@ -104,12 +106,29 @@ export function getScars() {
 }
 
 export function applyDecay(humanity = state.humanity) {
-  decay = decayValue(humanity);
+  baseDecay = decayValue(humanity);
+  decay = clamp(baseDecay + decayBoost, 0, 1);
   document.body.style.setProperty("--decay", decay.toFixed(3));
   document.body.dataset.decayValue = decay.toFixed(2);
   const coarse = decay < 0.25 ? "0" : decay < 0.5 ? "1" : "2";
   if (document.body.dataset.c !== coarse) document.body.dataset.c = coarse;
   return decay;
+}
+
+/** Temporarily raise the effective decay (used by the Overload stress phase). */
+export function boostDecay(amount = 0) {
+  decayBoost = clamp(Number(amount) || 0, 0, 1);
+  applyDecay(state.humanity);
+  schedule();
+  return decay;
+}
+
+export function clearDecayBoost() {
+  return boostDecay(0);
+}
+
+export function getDecayBoost() {
+  return decayBoost;
 }
 
 function schedule() {
@@ -572,9 +591,7 @@ function effectColor() {
   }, 760);
 }
 
-function effectCursor() {
-  if (reduced || decay < 0.45) return;
-
+function createLagCursor() {
   const target = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
   const ghost = { ...target };
   const dot = document.createElement("span");
@@ -599,19 +616,40 @@ function effectCursor() {
   };
   raf = window.requestAnimationFrame(loop);
 
-  trackEffect(() => {
-    window.cancelAnimationFrame(raf);
-    window.removeEventListener("pointermove", onMove);
-    dot.remove();
-    trail.remove();
-    cursorCleanup = null;
-  }, 2400);
-  cursorCleanup = () => {
+  return () => {
     window.cancelAnimationFrame(raf);
     window.removeEventListener("pointermove", onMove);
     dot.remove();
     trail.remove();
   };
+}
+
+function ensureLagCursor(source) {
+  if (reduced || prefersReducedMotion()) return;
+  if (!cursorLag) {
+    cursorLag = { cleanup: createLagCursor(), forced: false, effect: false };
+  }
+  cursorLag[source] = true;
+}
+
+function releaseLagCursor(source) {
+  if (!cursorLag) return;
+  cursorLag[source] = false;
+  if (cursorLag.forced || cursorLag.effect) return;
+  cursorLag.cleanup();
+  cursorLag = null;
+}
+
+/** Persistent cursor lag used by Overload. */
+export function setCursorLag(enabled) {
+  if (enabled) ensureLagCursor("forced");
+  else releaseLagCursor("forced");
+}
+
+function effectCursor() {
+  if (reduced || decay < 0.45) return;
+  ensureLagCursor("effect");
+  trackEffect(() => releaseLagCursor("effect"), 2400);
 }
 
 function textTarget(el) {
@@ -675,8 +713,8 @@ function clearEffects() {
     }
   }
   active.clear();
-  cursorCleanup?.();
-  cursorCleanup = null;
+  releaseLagCursor("effect");
+  releaseLagCursor("forced");
 }
 
 function resetDecay() {
@@ -695,6 +733,7 @@ function resetDecay() {
   fallen.clear();
   busy.clear();
   document.querySelectorAll(".decay-slice-clone, .decay-layout-clone, .decay-missing, .decay-deadpixel, .decay-cursor").forEach((el) => el.remove());
+  decayBoost = 0;
   applyDecay(100);
   schedule();
 }

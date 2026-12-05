@@ -813,6 +813,123 @@ export const decay = {
   },
 };
 
+export const overload = {
+  gauge: "NEURAL BANDWIDTH",
+  ping: "ping {ms}ms",
+  slowDown: "Slow down",
+  numb: "I am numb. The system will only warn now.",
+  chat: [
+    "bro is spamming",
+    "he is clicking like rent is due",
+    "the cursor has a family",
+  ],
+  warning: {
+    clean: [
+      "Easy. I am rate limited.",
+      "You click like a metronome with a grudge.",
+    ],
+    glitched: [
+      "EASY. I AM RATE LIM...",
+      "click slower, meat modem",
+    ],
+    rotted: [
+      "eepy. too many taps.",
+      "my brain is buffering your enthusiasm",
+    ],
+  },
+  popups: {
+    clean: [
+      "429: Patience not found",
+      "Neural bandwidth exceeded",
+      "Verify you are human (again)",
+      "Update available (1 of 847)",
+      "Your cursor has been flagged",
+      "Congratulations, you are visitor #1,000,000",
+      "Cookie settings updated",
+      "Install Soul Antivirus",
+    ],
+    glitched: [
+      "429: P4tience n0t f0und",
+      "Neural bandw1dth exc33ded",
+      "Verify you are h uman (again)",
+      "Update available (1 of 847)",
+      "Y0ur cursor has been fl4gged",
+      "C0ngratulations, you are visitor #1,000,000",
+      "C00kie settings updated",
+      "Install S0ul Antivirus",
+    ],
+    rotted: [
+      "429: patience is a subscription",
+      "bandwidth? in this economy?",
+      "verify you are human (emotionally)",
+      "update available (1 of 847) (do not)",
+      "your cursor has been reported",
+      "visitor #1,000,000 (the prize is another popup)",
+      "cookies updated themselves",
+      "soul antivirus found 1 threat: you",
+    ],
+  },
+  crashLog: {
+    clean: [
+      "rate limiter: bro what",
+      "restoring session... OK",
+      "coolant: borrowed from the fan",
+      "memory: 99.9% (the last 0.1% is you)",
+      "patience.exe: not responding",
+      "closing 847 popups... 846...",
+    ],
+    glitched: [
+      "rate limiter: br0 wh4t",
+      "rest0ring session... 0K",
+      "coolant: b0rr0wed from the fan",
+      "memory: 99.9% (the last 0.1% is y0u)",
+      "patience.exe: n0t resp0nding",
+      "cl0sing 847 p0pups... 846...",
+    ],
+    rotted: [
+      "rate limiter: bro what",
+      "restoring session... ok bestie",
+      "coolant: the fan is crying",
+      "memory: 99.9% (the last 0.1% is trauma)",
+      "patience.exe has left the chat",
+      "closing 847 popups... one popped back",
+    ],
+  },
+  recovery: {
+    clean: [
+      "Restored. Please click slower.",
+      "Your session survived. Your dignity has a dent.",
+      "Slow mode: ten seconds. The cursor knows what it did.",
+      "Humanity -5. Convenience fee.",
+    ],
+    glitched: [
+      "R3stored. Please click sl0wer.",
+      "Your sessi0n survived. Your dignity has a d3nt.",
+      "Sl0w mode: ten sec0nds. The cursor kn0ws what it did.",
+      "Humanity -5. C0nvenience fee.",
+    ],
+    rotted: [
+      "restored. please click slower (emotionally)",
+      "session survived. dignity is in the shop",
+      "slow mode: ten seconds. be normal.",
+      "humanity -5. the fee is the friends we made",
+    ],
+  },
+  crash: {
+    title: "FATAL: PATIENCE.EXE has stopped responding",
+    collecting: "Collecting error info...",
+    booting: "restoring session... OK",
+    memory: "MEMORY",
+    coolant: "COOLANT",
+    locked: "INPUT LOCKED // 2s",
+  },
+};
+
+export const overload_warning = overload.warning;
+export const overload_popups = overload.popups;
+export const overload_crash_log = overload.crashLog;
+export const overload_recovery = overload.recovery;
+
 export const tells = [
   "Every trick has a tell. The footer tooltip is one.",
   "The Cancel button only dodges when the fan is on. The fan is always on.",
@@ -1335,6 +1452,11 @@ export const copy = {
   gesture,
   catapult,
   decay,
+  overload,
+  overload_warning,
+  overload_popups,
+  overload_crash_log,
+  overload_recovery,
   tells,
   stats,
   hostile,

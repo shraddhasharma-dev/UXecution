@@ -68,7 +68,7 @@ export function openCatapult(options = {}) {
       <p class="cw-catapult__body">
         ${options.small ? copy.catapult.body5 : copy.catapult.body3}
       </p>
-      <div class="cw-catapult__stage" data-catapult-stage>
+      <div class="cw-catapult__stage" data-catapult-stage data-overload="ignore">
         <div class="cw-catapult__rail" data-catapult-rail>
           <div class="cw-catapult__target${options.small ? " is-small" : ""}" data-catapult-target>
             <span class="cw-catapult__rook">♜</span>

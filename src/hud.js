@@ -89,6 +89,12 @@ function hudMarkup() {
     <div class="hud__capacity">
       <span data-capacity>${copy.hud.capacity}: 100% (13/13 ${copy.hud.units})</span>
       <span class="status-pill" data-status data-status-key="stable" data-decay="text">${copy.chrome.status.stable}</span>
+      <span class="overload-gauge" data-overload-gauge data-cw-ui="overload" data-overload="ignore" aria-label="Neural bandwidth load">
+        <span class="overload-gauge__label">NEURAL BANDWIDTH</span>
+        <span class="overload-gauge__rail" aria-hidden="true"><i data-overload-fill></i></span>
+        <span class="overload-gauge__value" data-overload-value>0%</span>
+        <span class="overload-gauge__ping" data-overload-ping hidden>ping 12ms</span>
+      </span>
       <span title="Unverified shame stat">PREV: ${copy.stats.previousVersions}</span>
     </div>
   </div>

@@ -38,6 +38,12 @@ import {
   initFlowGlitch,
   triggerFlowGlitch,
 } from "./fx/flow-glitch.js";
+import {
+  destroyOverload,
+  forceOverload,
+  getOverloadSnapshot,
+  initOverload,
+} from "./fx/overload.js";
 import { activateHostiles, destroyHostiles, initHostileObserver } from "./fx/hostile.js";
 import { stop as stopPhysics } from "./fx/physics.js";
 import { prefersReducedMotion } from "./fx/text.js";
@@ -426,6 +432,7 @@ function boot() {
     wipe: () => go(currentScreen, { force: true }),
     restore: (checkpoint) => go(checkpoint?.screen ?? currentScreen, { force: true }),
   });
+  initOverload();
 
   const requested = screenFromUrl();
   if (params.has("screen") && requested === null) {
@@ -454,6 +461,7 @@ function boot() {
       setMode: setGestureMode,
     },
     glitch: triggerFlowGlitch,
+    overload: { force: forceOverload, snapshot: getOverloadSnapshot },
     mascot: {
       lookAt: DeepChrome.lookAt,
       roamTo: DeepChrome.roamTo,
@@ -473,6 +481,7 @@ function boot() {
 window.addEventListener("pagehide", () => {
   destroyRage();
   destroyGestures();
+  destroyOverload();
   destroyDecay();
   destroyFlowGlitch();
   stopPhysics();

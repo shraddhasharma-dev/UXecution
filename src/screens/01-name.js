@@ -631,9 +631,10 @@ function createScreen01() {
             </div>
 
             <!-- Game: scales with viewport height so everything stays on screen -->
-            <div style="background:#090e19; border:1px solid #1d4b55; padding:0; width:100%; max-width:min(100%, calc((100vh - 470px) * 2.14)); min-width:480px; margin:0 auto;">
+            <div data-overload="ignore" style="background:#090e19; border:1px solid #1d4b55; padding:0; width:100%; max-width:min(100%, calc((100vh - 470px) * 2.14)); min-width:480px; margin:0 auto;">
               <canvas
                 data-breakout
+                data-overload="ignore"
                 width="${W}"
                 height="${H}"
                 style="width:100%; height:auto; display:block; cursor:crosshair;"
