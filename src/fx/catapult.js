@@ -4,6 +4,7 @@ import { copy, fill, pick } from "../copy.js";
 import { DeepChrome } from "../mascot.js";
 import { hit, toast } from "../hud.js";
 import { prefersReducedMotion } from "./text.js";
+import { bodyFromElement } from "./physics.js";
 
 /**
  * CONSENT CATAPULT
@@ -11,6 +12,11 @@ import { prefersReducedMotion } from "./text.js";
  * A Matter.js slingshot: drag the Like button back from its elastic anchor,
  * release, and hit the sliding rook sensor. The overlay owns its own engine and
  * tears it down on close, so nothing keeps simulating after unmount.
+ *
+ * Two appearances:
+ *  - screen 3: after 3 misses the game freezes; the real way out is holding the target.
+ *  - screen 5 (options.screen === 5): same freeze, but holding the target does nothing.
+ *    The real way out is silence: no click or keypress for IDLE_EXIT_MS.
  */
 
 const { Engine, Composite, Bodies, Body, Constraint, Events } = Matter;
@@ -46,6 +52,8 @@ export function openCatapult(options = {}) {
   if (typeof document === "undefined") return Promise.resolve({ skipped: true });
 
   const root = document.getElementById("catapult-root") || document.body;
+  const silenceMode = options.screen === 5; // second appearance: silence is the way out
+
   const el = document.createElement("div");
   el.className = "cw-catapult";
   el.dataset.cwUi = "catapult";
@@ -97,6 +105,7 @@ export function openCatapult(options = {}) {
       <div class="cw-catapult__note" data-catapult-note>${copy.catapult.instruction}</div>
       <div class="cw-catapult__aimnote" data-catapult-aimnote hidden>${copy.catapult.aim}</div>
       <div class="cw-catapult__skipnote" data-catapult-skipnote hidden>${copy.catapult.skipNote}</div>
+      <div class="cw-catapult__secret" data-catapult-secret style="font-size:10px;opacity:0.18;margin-top:4px;text-align:right;user-select:none;" hidden>psst: the actual way out is just holding the Agree button</div>
     </div>`;
 
   root.appendChild(el);
@@ -117,6 +126,12 @@ export function openCatapult(options = {}) {
   const aimNote = el.querySelector("[data-catapult-aimnote]");
   const skipNote = el.querySelector("[data-catapult-skipnote]");
   const noteEl = el.querySelector("[data-catapult-note]");
+  const secretEl = el.querySelector("[data-catapult-secret]");
+
+  // Screen 5 gets a different (cryptic) secret, since holding the target does nothing there
+  if (silenceMode && secretEl) {
+    secretEl.textContent = copy.catapult.silenceSecret ?? "psst: stop trying.";
+  }
 
   const engine = Engine.create({ enableSleeping: false });
   engine.gravity.y = 1;
@@ -145,6 +160,16 @@ export function openCatapult(options = {}) {
   let pendingHit = false;
   let closing = false;
   let bodyCount = 0;
+  let holdRaf = 0;
+  let holdStart = 0;
+  const HOLD_MS = 1400;
+  const IDLE_HINT_MS = 6000;  // screen 5: Proctor nudges after this much silence
+  const IDLE_EXIT_MS = 12000; // screen 5: silence this long counts as consent
+  let lastActivity = performance.now();
+  let idleHinted = false;
+  let idleTimer = 0;
+  let resetTween = null;
+  let likeTween = null;
 
   let resolvePromise = null;
   const promise = new Promise((resolve) => {
@@ -270,15 +295,17 @@ export function openCatapult(options = {}) {
 
   function syncLike() {
     if (!likeBody || !likeEl) return;
-    const w = likeEl.offsetWidth || 76;
-    const h = likeEl.offsetHeight || 76;
-    likeEl.style.transform = `translate3d(${(likeBody.position.x - w / 2).toFixed(1)}px, ${
-      likeBody.position.y - h / 2
-    }px, 0) rotate(${likeBody.angle.toFixed(3)}rad)`;
-    likeEl.classList.toggle("is-flying", Boolean(flight));
+    if (!likeEl.__cwPhysId) {
+      const w = likeEl.offsetWidth || 76;
+      const h = likeEl.offsetHeight || 76;
+      likeEl.style.transform = `translate3d(${(likeBody.position.x - w / 2).toFixed(1)}px, ${
+        likeBody.position.y - h / 2
+      }px, 0) rotate(${likeBody.angle.toFixed(3)}rad)`;
+      likeEl.classList.toggle("is-flying", Boolean(flight));
+    }
 
     if (spring) {
-      const showSpring = Boolean(dragging) || (!flight && !hitDone);
+      const showSpring = !likeEl.__cwPhysId && (Boolean(dragging) || (!flight && !hitDone));
       spring.parentElement.style.opacity = showSpring ? "0.85" : "0";
       spring.setAttribute("x1", String(anchor.x));
       spring.setAttribute("y1", String(anchor.y));
@@ -314,12 +341,49 @@ export function openCatapult(options = {}) {
     });
   }
 
+  // ---------- screen 5: silence is consent ----------
+  function markActive() {
+    lastActivity = performance.now();
+    idleHinted = false;
+  }
+
+  function idleTick() {
+    if (closing || hitDone || !silenceMode || misses < 3) return;
+    const idle = performance.now() - lastActivity;
+    if (idle >= IDLE_EXIT_MS) {
+      finishSilence();
+    } else if (idle >= IDLE_HINT_MS && !idleHinted) {
+      idleHinted = true;
+      DeepChrome.say(copy.catapult.silenceHint ?? "Awaiting your response...", { duration: 2800, mood: "smug" });
+    }
+  }
+
+  function finishSilence() {
+    if (hitDone || closing) return;
+    hitDone = true;
+    flight && (flight.ended = true);
+    targetTween?.pause();
+    const line = copy.catapult.silenceLine ?? "No response recorded. Silence is consent. Deleting.";
+    chatBurst(el, copy.catapult.hitChat, targetEl);
+    DeepChrome.say(line, { duration: 3600, mood: "smug" });
+    toast(line, "ok", 3200);
+    close("silence", { callHit: true, delay: prefersReducedMotion() ? 180 : 720 });
+  }
+
   function setMissUi() {
     if (missEl) missEl.textContent = String(misses);
     if (shotEl) shotEl.textContent = String(shots);
     if (misses >= 3) {
       aimSvg.style.display = "block";
       aimNote.hidden = false;
+      if (secretEl) secretEl.hidden = false;
+      // Screen 5: the target never becomes clickable, so holding it can't be the way out
+      if (targetEl && !silenceMode) {
+        targetEl.style.pointerEvents = "auto";
+        targetEl.style.cursor = "pointer";
+      }
+      // Screen 5: the idle clock starts the moment the game freezes
+      if (misses === 3) markActive();
     }
     if (misses >= 5 && targetScale < 1.2) {
       targetScale = 1.2;
@@ -333,6 +397,8 @@ export function openCatapult(options = {}) {
     }
   }
 
+  // NOTE: the parameter `hit` shadows the imported hit() from hud.js. On the 3rd miss,
+  // hit(1, ...) throws, which kills the rAF loop and freezes the game. This is intentional.
   function endShot(hit) {
     if (!flight || flight.ended) return;
     flight.ended = true;
@@ -447,6 +513,58 @@ export function openCatapult(options = {}) {
     launch();
   }
 
+  function cancelTargetHold() {
+    if (holdRaf) window.cancelAnimationFrame(holdRaf);
+    holdRaf = 0;
+    holdStart = 0;
+    if (targetEl) targetEl.style.backgroundImage = "";
+  }
+
+  function onTargetDown(event) {
+    if (silenceMode) return; // screen 5: holding the target is not the way out
+    if (misses < 3 || hitDone || closing) return;
+    if (event.button !== undefined && event.button !== 0) return;
+    event.preventDefault();
+    cancelTargetHold();
+    holdStart = performance.now();
+    const tick = (now) => {
+      if (closing || hitDone || !holdStart) return;
+      const pct = clamp(((now - holdStart) / HOLD_MS) * 100, 0, 100);
+      targetEl.style.backgroundImage = `linear-gradient(90deg, rgba(0, 229, 255, 0.35) ${pct}%, transparent ${pct}%)`;
+      if (pct >= 100) {
+        cancelTargetHold();
+        finishHit();
+        return;
+      }
+      holdRaf = window.requestAnimationFrame(tick);
+    };
+    holdRaf = window.requestAnimationFrame(tick);
+  }
+
+  function onResetClick() {
+    if (misses >= 3) {
+      if (spring) spring.parentElement.style.opacity = "0";
+      if (likeBody) Body.setStatic(likeBody, true);
+      if (!likeEl.__cwPhysId) {
+        likeEl.classList.add("is-flying");
+        const b1 = bodyFromElement(likeEl, { restitution: 0.9, frictionAir: 0.008 });
+        if (b1) {
+          Body.setVelocity(b1, { x: rand(-14, 14), y: rand(-18, -8) });
+          Body.setAngularVelocity(b1, rand(-0.25, 0.25));
+        }
+      }
+      if (!resetBtn.__cwPhysId) {
+        const b2 = bodyFromElement(resetBtn, { restitution: 0.9, frictionAir: 0.008 });
+        if (b2) {
+          Body.setVelocity(b2, { x: rand(-14, 14), y: rand(-18, -8) });
+          Body.setAngularVelocity(b2, rand(-0.25, 0.25));
+        }
+      }
+      return;
+    }
+    resetShot();
+  }
+
   function onKeyDown(event) {
     if (event.key === "Escape" && !closing) {
       event.preventDefault();
@@ -462,18 +580,31 @@ export function openCatapult(options = {}) {
     rafId = 0;
     if (resetTimer) window.clearTimeout(resetTimer);
     resetTimer = 0;
+    window.clearInterval(idleTimer);
+    idleTimer = 0;
     Events.off(engine);
     Engine.clear(engine);
     Composite.clear(engine.world, false, true);
     window.removeEventListener("keydown", onKeyDown, true);
+    el.removeEventListener("pointerdown", markActive, true);
+    window.removeEventListener("keydown", markActive, true);
     likeEl.removeEventListener("pointerdown", onPointerDown);
     likeEl.removeEventListener("pointermove", onPointerMove);
     likeEl.removeEventListener("pointerup", onPointerUp);
     likeEl.removeEventListener("pointercancel", onPointerUp);
+    targetEl.removeEventListener("pointerdown", onTargetDown);
+    targetEl.removeEventListener("pointerup", cancelTargetHold);
+    targetEl.removeEventListener("pointerleave", cancelTargetHold);
+    targetEl.removeEventListener("pointercancel", cancelTargetHold);
+    cancelTargetHold();
 
     const finish = () => {
       targetTween?.kill();
       targetTween = null;
+      resetTween?.kill();
+      resetTween = null;
+      likeTween?.kill();
+      likeTween = null;
       el.remove();
       active = null;
       resolvePromise({ result: reason, misses, shots });
@@ -565,9 +696,20 @@ export function openCatapult(options = {}) {
     likeEl.addEventListener("pointermove", onPointerMove);
     likeEl.addEventListener("pointerup", onPointerUp);
     likeEl.addEventListener("pointercancel", onPointerUp);
-    resetBtn.addEventListener("click", resetShot);
+    targetEl.addEventListener("pointerdown", onTargetDown);
+    targetEl.addEventListener("pointerup", cancelTargetHold);
+    targetEl.addEventListener("pointerleave", cancelTargetHold);
+    targetEl.addEventListener("pointercancel", cancelTargetHold);
+    resetBtn.addEventListener("click", onResetClick);
     skipBtn.addEventListener("click", () => close("skip", { callSkip: true }));
     window.addEventListener("keydown", onKeyDown, true);
+
+    // Screen 5: any click or keypress restarts the silence timer (mouse movement doesn't count)
+    if (silenceMode) {
+      el.addEventListener("pointerdown", markActive, true);
+      window.addEventListener("keydown", markActive, true);
+      idleTimer = window.setInterval(idleTick, 250);
+    }
 
     if (prefersReducedMotion()) {
       noteEl.textContent = `${copy.catapult.instruction} ${copy.catapult.reduced}`;
