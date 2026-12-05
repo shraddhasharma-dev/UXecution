@@ -2258,3 +2258,105 @@
   pointer-events: none;
   animation: cw-overload-gauge 0.9s steps(2, end) infinite;
 }
+
+/* Checkout install progress: smooth, visible, but still untrustworthy. */
+.s6-rail[data-install-bar] {
+  cursor: ew-resize;
+  touch-action: none;
+  outline-offset: 3px;
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(0, 229, 255, 0.08) 0 1px,
+    transparent 1px 10px
+  );
+}
+
+.s6-rail[data-install-bar]:focus-visible {
+  outline: 2px solid var(--yellow, #e2f934);
+}
+
+.s6-rail[data-install-bar].is-dragging .s6-fill {
+  filter: brightness(1.25);
+}
+
+.s6-fill.is-misbehaving {
+  animation: cw-progress-snub 0.48s steps(3, end) both;
+}
+
+.s6-fill.is-stall {
+  animation: cw-progress-stall 0.42s ease-in-out infinite;
+}
+
+@keyframes cw-progress-snub {
+  0% { filter: none; }
+  30% { filter: brightness(1.7); }
+  100% { filter: none; }
+}
+
+@keyframes cw-progress-stall {
+  0%, 100% { opacity: 0.72; filter: saturate(0.8); }
+  50% { opacity: 1; filter: saturate(1.25); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .s6-fill.is-misbehaving,
+  .s6-fill.is-stall {
+    animation: none !important;
+  }
+}
+
+/* Suspicious-ad clutter styles. */
+.cw-overload-popup--toast .cw-overload-popup__ok { display: none; }
+
+.cw-overload-popup__drag {
+  display: none !important;
+}
+
+.cw-overload-popup[data-ad-style="gothic"] {
+  background: #080006;
+  color: #f4e8d0;
+  border-color: #8dff00;
+  box-shadow: 8px 8px 0 #5c1420, 0 0 0 2px #000;
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+.cw-overload-popup[data-ad-style="sticker"] {
+  border-style: dashed;
+  transform: rotate(-2deg);
+}
+
+.cw-overload-popup[data-ad-style="cyberpunk"] {
+  background: #020b12;
+  color: #9ff7ff;
+  border-color: #00e5ff;
+  box-shadow: 8px 8px 0 #e1007f, 0 0 22px rgba(0,229,255,0.25);
+  font-family: var(--font-mono, monospace);
+}
+
+.cw-overload-popup[data-ad-style="scrollbait"] {
+  background: #fffdf0;
+  border-color: #111;
+  transform: rotate(1deg);
+}
+
+.cw-overload-popup[data-ad-style="loud"] {
+  background: #fff200;
+  color: #080c14;
+  border-color: #111;
+  box-shadow: 8px 8px 0 #ff2d95, 0 0 0 2px #000;
+  font-family: var(--font-head);
+}
+
+.cw-overload-popup[data-ad-style="datacenter"] {
+  background: #07110b;
+  color: #8dff00;
+  border-color: #2f5d32;
+  font-family: var(--font-mono, monospace);
+}
+
+.cw-overload-popup[data-ad-style="gothic"] .cw-overload-popup__bar,
+.cw-overload-popup[data-ad-style="gothic"] .cw-overload-popup__title,
+.cw-overload-popup[data-ad-style="scrollbait"] .cw-overload-popup__bar,
+.cw-overload-popup[data-ad-style="scrollbait"] .cw-overload-popup__title {
+  color: inherit;
+}

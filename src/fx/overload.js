@@ -640,10 +640,14 @@ function createPopup() {
   el.innerHTML = `
     <div class="cw-overload-popup__bar">
       <span>CHROMEWELL // AD</span>
-      <span>NOT CLOSABLE</span>
+      <span>CHROMEWELL // AD</span>
     </div>
-    <p class="cw-overload-popup__title" data-overload-popup-title></p>
-    <div class="cw-overload-popup__drag">⇱ DRAG TO JOGENDAR</div>`;
+    <p class="cw-overload-popup__title" data-overload-popup-title></p>`;
+  const barSpan = el.querySelector(".cw-overload-popup__bar span");
+  if (barSpan) {
+    const label = pick(["CHROMEWELL // AD", "ADWARE", "FREE OFFER", "SPONSORED", "CLICK HERE", "SYSTEM", "NOT SURE WHY THIS IS HERE"]);
+    barSpan.textContent = label;
+  }
   host.appendChild(el);
   bindDrag(el);
   return el;
@@ -670,21 +674,31 @@ function spawnPopup() {
   const title = el.querySelector("[data-overload-popup-title]");
   if (title) title.textContent = pick(tierLines("popups"));
 
+  // Ads may overlap, cover each other, sit half-offscreen, and be visually
+  // aggressive, but they remain inside the overlay layer and draggable.
+  const width = Math.min(260, Math.max(150, window.innerWidth - 12));
+  el.style.width = `${Math.round(rand(150, width))}px`;
+  el.style.opacity = String(rand(0.72, 1));
+
   const toastLike = Math.random() < 0.3;
   el.classList.toggle("cw-overload-popup--toast", toastLike);
+  el.dataset.adStyle = pick(["gothic", "sticker", "cyberpunk", "scrollbait", "loud", "datacenter", "junkmail"]);
   el.classList.remove("is-shaking", "is-dragging");
   el.style.setProperty("--ad-a", pick(["#fff200", "#ff2d95", "#00e5ff", "#e2f934"]));
   el.style.setProperty("--ad-b", pick(["#ff2d95", "#00e5ff", "#e1007f", "#111111"]));
-  el.style.left = `${rand(8, Math.max(9, window.innerWidth - 270))}px`;
-  el.style.top = `${rand(76, Math.max(77, window.innerHeight - 150))}px`;
+  const scatter = Math.random() < 0.5;
+  const maxX = Math.max(4, window.innerWidth - 260);
+  const maxY = Math.max(4, window.innerHeight - 130);
+  el.style.left = `${Math.round(rand(scatter ? -34 : 4, scatter ? maxX + 46 : maxX))}px`;
+  el.style.top = `${Math.round(rand(scatter ? -18 : 4, scatter ? maxY + 34 : maxY))}px`;
   gsap.set(el, { clearProps: "transform,opacity" });
   livePopups.add(el);
 
   if (!reduced()) {
     gsap.fromTo(
       el,
-      { scale: 0.84, opacity: 0, rotate: rand(-2, 2) },
-      { scale: 1, opacity: 1, rotate: 0, duration: 0.18, ease: "back.out(2)" },
+      { scale: 0.84, opacity: 0, rotate: rand(-8, 8) },
+      { scale: 1, opacity: rand(0.72, 1), rotate: rand(-4, 4), duration: 0.18, ease: "back.out(2)" },
     );
   }
 }
@@ -694,6 +708,9 @@ function closePopup(el, { eaten = false } = {}) {
   livePopups.delete(el);
   gsap.set(el, { clearProps: "transform,opacity" });
   el.style.display = "none";
+  el.style.width = "";
+  el.style.opacity = "";
+  el.style.rotate = "";
   popupPool.push(el);
   while (popupPool.length > POPUP_LIMIT) popupPool.shift()?.remove();
 

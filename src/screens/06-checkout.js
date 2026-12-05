@@ -9,6 +9,19 @@ const YELLOW = "#e2f934";
 const STAGE_MS = 760;
 const DODGE_LIMIT = 3;
 
+const PROGRESS_STOPS = [3, 11, 27, 48, 76, 99];
+const PROGRESS_START = PROGRESS_STOPS[0];
+const PROGRESS_END = PROGRESS_STOPS[PROGRESS_STOPS.length - 1];
+
+function clampProgress(n) {
+  return Math.min(100, Math.max(0, Number.isFinite(Number(n)) ? Number(n) : 0));
+}
+
+function parseProgress(stage) {
+  const value = Number(String(stage).replace("%", "")) || 3;
+  return clampProgress(value);
+}
+
 function createScreen06() {
   let rootEl = null;
   let api = null;
@@ -19,19 +32,59 @@ function createScreen06() {
   let resolved = false;
   let cancelRestoreTimer = 0;
   let paused = false;
+  let progress = PROGRESS_START;
+  let lastFillWidth = PROGRESS_START;
+  let progressDragging = false;
+  let progressTimer = 0;
+  let progressTween = null;
+  let progressNudges = 0;
   const windTimers = new Set();
   const clones = new Set();
 
-  const stages = copy.checkout.installStages;
+  const stages = copy.checkout.installStages.map(parseProgress);
 
-  function setProgress(value, label) {
+  function currentProgress() {
+    return clampProgress(progress);
+  }
+
+  function setProgress(value, label, { source = "auto" } = {}) {
     if (!rootEl) return;
+    const next = clampProgress(value);
+    progress = next;
+
     const fill = rootEl.querySelector("[data-install-fill]");
     const pct = rootEl.querySelector("[data-install-pct]");
     const text = rootEl.querySelector("[data-install-label]");
-    if (fill) fill.style.width = `${value}%`;
-    if (pct) pct.textContent = `${value}%`;
+    const bar = rootEl.querySelector("[data-install-bar]");
+
+    if (fill) {
+      fill.style.width = `${next.toFixed(1)}%`;
+      if (next + 0.01 < lastFillWidth && !prefersReducedMotion()) {
+        fill.classList.remove("is-stall", "is-misbehaving");
+        void fill.offsetWidth;
+        fill.classList.add("is-misbehaving");
+        progressNudges += 1;
+        clearTimeout(progressTimer);
+        progressTimer = setTimeout(() => {
+          progressTimer = 0;
+          fill.classList.remove("is-misbehaving");
+          fill.classList.add("is-stall");
+        }, 480);
+      } else if (source !== "drag") {
+        clearTimeout(progressTimer);
+        progressTimer = 0;
+        fill.classList.remove("is-stall", "is-misbehaving");
+      }
+      lastFillWidth = next;
+    }
+
+    if (pct) pct.textContent = `${Math.round(next)}%`;
     if (text) text.textContent = label;
+    if (bar) bar.setAttribute("aria-valuenow", String(Math.round(next)));
+  }
+
+  function progressLabel(value) {
+    return `${copy.checkout.installLabel} ${Math.round(clampProgress(value))}%`;
   }
 
   function onGamePause(event) {
@@ -40,9 +93,39 @@ function createScreen06() {
 
   function tickInstall() {
     if (!rootEl || resolved || paused) return;
-    stageIndex = (stageIndex + 1) % stages.length;
-    const value = Number(String(stages[stageIndex]).replace("%", "")) || 3;
-    setProgress(value, `${copy.checkout.installLabel} ${value}%`);
+
+    const reduced = prefersReducedMotion();
+    const stageMs = STAGE_MS;
+
+    if (!reduced) {
+      const stopIndex = stageIndex % PROGRESS_STOPS.length;
+      const nextStopIndex = (stageIndex + 1) % PROGRESS_STOPS.length;
+      const from = stageIndex === 0 ? PROGRESS_START : PROGRESS_STOPS[stopIndex];
+      const to = PROGRESS_STOPS[nextStopIndex];
+      const duration = Math.max(180, Math.round(stageMs * 0.62));
+      const startedAt = performance.now();
+      const token = {};
+      progressTween = token;
+
+      const frame = (now) => {
+        if (progressTween !== token) return;
+        if (!rootEl || resolved || paused || progressDragging) {
+          requestAnimationFrame(frame);
+          return;
+        }
+        const t = Math.min(1, (now - startedAt) / duration);
+        const eased = t * t * (3 - 2 * t);
+        const current = from + (to - from) * eased;
+        setProgress(current, progressLabel(current));
+        if (t < 1) requestAnimationFrame(frame);
+        else progressTween = null;
+      };
+      requestAnimationFrame(frame);
+    }
+
+    stageIndex = (stageIndex + 1) % PROGRESS_STOPS.length;
+    const value = PROGRESS_STOPS[stageIndex];
+    if (reduced) setProgress(value, progressLabel(value));
 
     const near = rootEl.querySelector("[data-near]");
     if (near) {
@@ -52,7 +135,7 @@ function createScreen06() {
       api?.cookie?.show?.(6);
     }
 
-    if (value === 3 && stageIndex === stages.length - 1) {
+    if (value === 3 && stageIndex === 0) {
       api?.hit?.(1, "near-miss reset");
       api?.toast?.(pick(copy.narrator.nearMiss), "warn", 3400);
       const thermal = rootEl.querySelector("[data-thermal]");
@@ -61,6 +144,58 @@ function createScreen06() {
         setTimeout(() => thermal?.classList.remove("is-hot"), 900);
       }
     }
+  }
+
+  function progressValueFromPointer(event, bar) {
+    const rect = bar.getBoundingClientRect();
+    if (!rect.width) return currentProgress();
+    return clampProgress(((event.clientX - rect.left) / rect.width) * 100);
+  }
+
+  function onProgressPointerDown(event) {
+    const bar = event.target.closest("[data-install-bar]");
+    if (!bar || !rootEl?.contains(bar)) return;
+    progressDragging = true;
+    progressTween = null;
+    bar.classList.add("is-dragging");
+    try {
+      bar.setPointerCapture?.(event.pointerId);
+    } catch {
+      // Pointer capture is a nicety; the drag still works without it.
+    }
+    const value = progressValueFromPointer(event, bar);
+    setProgress(value, progressLabel(value), { source: "drag" });
+    event.preventDefault();
+  }
+
+  function onProgressPointerMove(event) {
+    if (!progressDragging) return;
+    const bar = rootEl?.querySelector("[data-install-bar]");
+    if (!bar) return;
+    const value = progressValueFromPointer(event, bar);
+    setProgress(value, progressLabel(value), { source: "drag" });
+    event.preventDefault();
+  }
+
+  function onProgressPointerUp() {
+    if (!progressDragging) return;
+    progressDragging = false;
+    rootEl?.querySelector("[data-install-bar]")?.classList.remove("is-dragging");
+  }
+
+  function onProgressKeyDown(event) {
+    const bar = event.target.closest("[data-install-bar]");
+    if (!bar || !rootEl?.contains(bar)) return;
+    const step = event.shiftKey ? 10 : 1;
+    let value = currentProgress();
+    if (event.key === "ArrowRight" || event.key === "ArrowUp") value += step;
+    else if (event.key === "ArrowLeft" || event.key === "ArrowDown") value -= step;
+    else if (event.key === "Home") value = 0;
+    else if (event.key === "End") value = 100;
+    else return;
+    event.preventDefault();
+    progressTween = null;
+    setProgress(value, progressLabel(value), { source: "drag" });
   }
 
   function releaseClone(clone) {
@@ -190,6 +325,17 @@ function createScreen06() {
 
     if (button.matches("[data-back]")) {
       api?.back?.();
+      return;
+    }
+
+    if (button.matches("[data-place]")) {
+      resolve("place");
+      return;
+    }
+
+    if (dodgeCount < DODGE_LIMIT && Math.random() < 0.2) {
+      api?.hit?.(1, "misbehaving button");
+      api?.failClick?.();
     }
   }
 
@@ -293,7 +439,7 @@ function createScreen06() {
                   <span data-install-label>${copy.checkout.installLabel} ${first}</span>
                   <span data-install-pct>${first}</span>
                 </div>
-                <div class="s6-rail" role="progressbar" aria-label="Installing emotions" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${firstValue}">
+                <div class="s6-rail" data-install-bar role="progressbar" aria-label="Installing emotions" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${firstValue}">
                   <div class="s6-fill" data-install-fill style="width:${first}"></div>
                 </div>
                 <div class="s6-near" data-near>${copy.checkout.nearMiss}</div>
@@ -344,12 +490,34 @@ function createScreen06() {
       cancel?.addEventListener("pointerenter", onCancelEnter);
 
       installTimer = setInterval(tickInstall, STAGE_MS);
-      setProgress(3, `${copy.checkout.installLabel} ${stages[0] || "3%"}`);
+      setProgress(3, `${copy.checkout.installLabel} ${stages[0] || 3}`);
+
+      const installBar = rootEl.querySelector("[data-install-bar]");
+      installBar?.setAttribute("tabindex", "0");
+      installBar?.setAttribute(
+        "aria-label",
+        "Installing emotions. Drag to set progress. Arrow keys adjust.",
+      );
+      installBar?.addEventListener("pointerdown", onProgressPointerDown);
+      installBar?.addEventListener("pointermove", onProgressPointerMove);
+      installBar?.addEventListener("pointerup", onProgressPointerUp);
+      installBar?.addEventListener("pointercancel", onProgressPointerUp);
+      installBar?.addEventListener("keydown", onProgressKeyDown);
     },
 
     unmount() {
       clearInterval(installTimer);
       installTimer = 0;
+      progressTween = null;
+      progressDragging = false;
+      clearTimeout(progressTimer);
+      progressTimer = 0;
+      const installBar = rootEl?.querySelector("[data-install-bar]");
+      installBar?.removeEventListener("pointerdown", onProgressPointerDown);
+      installBar?.removeEventListener("pointermove", onProgressPointerMove);
+      installBar?.removeEventListener("pointerup", onProgressPointerUp);
+      installBar?.removeEventListener("pointercancel", onProgressPointerUp);
+      installBar?.removeEventListener("keydown", onProgressKeyDown);
       if (cancelRestoreTimer) clearTimeout(cancelRestoreTimer);
       cancelRestoreTimer = 0;
       windTimers.forEach((timer) => clearInterval(timer));
