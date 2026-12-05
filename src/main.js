@@ -45,6 +45,13 @@ import {
   setRage,
 } from "./mascot/rage.js";
 import {
+  destroyGestures,
+  flipOff,
+  getGestureCount,
+  initGestures,
+  setGestureMode,
+} from "./mascot/gesture.js";
+import {
   debugSnapshot,
   failClick,
   on,
@@ -397,6 +404,7 @@ function boot() {
   activateHostiles(hudRoot, { screen: "hud", max: 5 });
   initHostileObserver();
   DeepChrome.mount(mascotRoot);
+  initGestures();
   initRickroll();
   wireState();
   wireHostiles();
@@ -431,6 +439,11 @@ function boot() {
     rickroll: { open: openRick, isOpen: isRickOpen },
     catapult: { open: openCatapult, isOpen: isCatapultOpen },
     decay: { value: getDecay, scars: getScars, tick: forceDecayTick, heal: healScars },
+    gesture: {
+      flipOff,
+      count: getGestureCount,
+      setMode: setGestureMode,
+    },
     snapshot: debugSnapshot,
     rage: getRageSnapshot,
     setRage,
@@ -444,6 +457,7 @@ function boot() {
 
 window.addEventListener("pagehide", () => {
   destroyRage();
+  destroyGestures();
   destroyDecay();
   stopPhysics();
 });
