@@ -410,7 +410,7 @@ function boot() {
   });
   scanDecay(hudRoot);
   scanDecay(document.querySelector(".site-footer"));
-  activateHostiles(hudRoot, { screen: "hud", max: 5, yieldAt: 8 });
+  activateHostiles(hudRoot, { screen: "hud", max: 5, yieldAt: 10 });
   initHostileObserver();
   DeepChrome.mount(mascotRoot);
   initGestures();

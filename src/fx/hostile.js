@@ -335,7 +335,7 @@ function makeController(el, personality, opts = {}) {
     if (ctrl.destroyed || ctrl.yielded || ctrl.reduced) return;
     const container = containerFor(el);
     const b = boundsFor(el, container, 4);
-    const navBoost = el.closest(".hud__nav") ? 1.65 : 1;
+    const navBoost = el.closest(".hud__nav") ? 2.3 : 1;
     const step = Math.max(20, Math.min(42, el.offsetWidth || 36)) * navBoost;
 
     if (personality === "knight") {
@@ -806,9 +806,10 @@ function makeController(el, personality, opts = {}) {
       return;
     }
 
-    const radius = personality === "knight" ? 80 : 64;
+    const isNav = Boolean(el.closest(".hud__nav"));
+    const radius = isNav ? 128 : personality === "knight" ? 80 : 64;
     if (distance > radius) return;
-    if (now - ctrl.lastDodge < 420) return;
+    if (now - ctrl.lastDodge < (isNav ? 220 : 420)) return;
 
     ctrl.lastDodge = now;
     ctrl.attempts += 1;
