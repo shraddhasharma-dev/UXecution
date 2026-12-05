@@ -16,6 +16,8 @@ import { toast } from "../hud.js";
 
 let active = null;
 let appearances = 0;
+let rickrollSpent = false;
+let pendingGotcha = false;
 let initialized = false;
 let typedBuffer = "";
 let typedAt = 0;
@@ -45,13 +47,32 @@ export function openRick(options = {}) {
   const trigger = options.trigger || "giveup";
 
   if (active) return active.promise;
-  if (appearances >= MAX) {
+
+  const isRookTrigger = trigger === "rook";
+  const forceNext = Boolean(options.forceNext || options._forceNext);
+
+  if (rickrollSpent && !isRookTrigger && !forceNext) {
+    pendingGotcha = true;
+    toast("...wait for it.", "magenta", 2200);
+    return Promise.resolve({ skipped: true, appearances });
+  }
+
+  if (rickrollSpent && !isRookTrigger && forceNext) {
+    pendingGotcha = false;
+  }
+
+  if (appearances >= MAX && !forceNext) {
     toast(copy.rickroll.maxed, "warn", 4200);
     DeepChrome.say(copy.rickroll.maxed, { duration: 4200, mood: "smug" });
+    if (!rickrollSpent) {
+      rickrollSpent = true;
+      pendingGotcha = true;
+    }
     return Promise.resolve({ skipped: true, appearances });
   }
 
   appearances += 1;
+  rickrollSpent = true;
   const root = document.getElementById("rick-root") || document.body;
   const el = document.createElement("div");
   el.className = "cw-rick";
@@ -64,7 +85,7 @@ export function openRick(options = {}) {
     <div class="cw-rick__panel">
       <div class="cw-rick__bar">
         <span class="cw-rick__kicker">${copy.rickroll.kicker}</span>
-        <span class="cw-rick__count">APPEARANCE ${appearances}/${MAX}</span>
+        <span class="cw-rick__count">APPEARANCE ${Math.min(appearances, MAX)}/${MAX}</span>
       </div>
       <h2 class="cw-rick__title" id="cw-rick-title">${copy.rickroll.title}</h2>
       <p class="cw-rick__trigger">${copy.rickroll.triggers[trigger] || copy.rickroll.triggers.giveup}</p>
@@ -258,6 +279,16 @@ export function isRickOpen() {
   return Boolean(active);
 }
 
+function rickrollGotchaTarget(event) {
+  const target = event.target;
+  if (!target?.closest) return true;
+  if (target.closest(".cw-rick")) return false;
+  if (target.closest("[data-rick-tos]")) return false;
+  if (target.closest("[data-nav='rook'], [data-rickroll-nav]")) return false;
+  if (event.detail === 0) return false; // keyboard activation stays legal
+  return true;
+}
+
 export function initRickroll() {
   if (initialized) return;
   initialized = true;
@@ -265,6 +296,23 @@ export function initRickroll() {
   window.addEventListener("cw:rickroll-open", (event) => {
     openRick(event.detail || {});
   });
+
+  window.addEventListener(
+    "click",
+    (event) => {
+      if (active || !rickrollSpent || !pendingGotcha) return;
+      if (!rickrollGotchaTarget(event)) return;
+
+      event.preventDefault();
+      event.stopPropagation();
+      event.stopImmediatePropagation();
+
+      pendingGotcha = false;
+      const trigger = "gotcha";
+      openRick({ trigger: "giveup", sourceTrigger: trigger, forceNext: true });
+    },
+    true,
+  );
 
   window.addEventListener("keydown", (event) => {
     if (event.metaKey || event.ctrlKey || event.altKey) return;
@@ -289,6 +337,8 @@ export function initRickroll() {
   on("reset", () => {
     closeActive("reset");
     appearances = 0;
+    rickrollSpent = false;
+    pendingGotcha = false;
     typedBuffer = "";
     typedAt = 0;
   });
@@ -297,6 +347,8 @@ export function initRickroll() {
 export function resetRickroll() {
   closeActive("reset");
   appearances = 0;
+  rickrollSpent = false;
+  pendingGotcha = false;
   typedBuffer = "";
   typedAt = 0;
 }
