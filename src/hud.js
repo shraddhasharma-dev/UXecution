@@ -438,35 +438,6 @@ function createHud(root, api = {}) {
     netWindow = null;
   }
 
-  function mountCookie() {
-    const cookieRoot = document.getElementById("cookie-root");
-    if (!cookieRoot || state.flags.cookiesDismissed) return;
-
-    cookieRoot.innerHTML = `
-      <div class="cookie" role="region" aria-label="Cookie consent">
-        <div class="cookie__inner">
-          <div class="cookie__text">
-            <div class="cookie__title">${copy.chrome.cookie.text}</div>
-            <div class="cookie__sub">${copy.chrome.cookie.sub}</div>
-          </div>
-          <div class="cookie__actions">
-            <button type="button" class="btn btn--sm btn--ghost" data-cookie-reject>${copy.chrome.cookie.reject}</button>
-            <button type="button" class="btn btn--sm btn--primary" data-cookie-accept>${copy.chrome.cookie.accept}</button>
-          </div>
-        </div>
-      </div>`;
-
-    const dismiss = (kind) => {
-      state.flags.cookiesDismissed = true;
-      state.flags.cookies = kind;
-      if (kind === "rejected") toast(copy.chrome.cookie.rejected, "magenta");
-      cookieRoot.innerHTML = "";
-    };
-
-    cookieRoot.querySelector("[data-cookie-accept]")?.addEventListener("click", () => dismiss("accepted"));
-    cookieRoot.querySelector("[data-cookie-reject]")?.addEventListener("click", () => dismiss("rejected"));
-  }
-
   // Wire nav / global controls
   els.nav?.addEventListener("click", (event) => {
     const button = event.target.closest("[data-nav]");
@@ -477,6 +448,7 @@ function createHud(root, api = {}) {
     if (id === "upgrades") return api.go?.(4);
     if (id === "orders") return api.go?.(6);
     if (id === "help") return toast(copy.chrome.help, "yellow");
+    if (id === "rook") return api.rickroll?.("rook");
     return undefined;
   });
 
@@ -537,7 +509,6 @@ function createHud(root, api = {}) {
   renderLog();
   setScreen(state.screen);
   setGiveUpVisible(state.clickFails >= GIVE_UP_THRESHOLD);
-  mountCookie();
 
   return {
     element: root,
@@ -554,8 +525,6 @@ function createHud(root, api = {}) {
       if (warningTimer) window.clearTimeout(warningTimer);
       closeNet();
       if (notationRoot) notationRoot.innerHTML = "";
-      const cookieRoot = document.getElementById("cookie-root");
-      if (cookieRoot) cookieRoot.innerHTML = "";
       root.innerHTML = "";
     },
   };

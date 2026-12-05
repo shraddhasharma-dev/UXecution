@@ -163,8 +163,14 @@ function clickableSelector() {
 
 function isIgnored(el) {
   if (!el || el.nodeType !== 1 || !el.closest) return true;
-  if (el.closest(".cw-hostile-ui, .cw-ghost-real, .is-physics, .cw-falling")) return true;
-  if (el.closest("[data-cw-hostile-ui]")) return true;
+  if (
+    el.closest(
+      ".cw-hostile-ui, .cw-ghost-real, .is-physics, .cw-falling, .cw-cookie, .cw-rick, .cw-catapult, .cw-gesture",
+    )
+  ) {
+    return true;
+  }
+  if (el.closest("[data-cw-hostile-ui], [data-cw-ui]")) return true;
   // Rage overlays own their own interactions (dialogs, boot log, breakout).
   // The hostile engine must never register or dodge them.
   if (el.closest(".cw-rage-ui, .cw-breakout, [data-cw-rage-ui]")) return true;
@@ -208,6 +214,9 @@ function containerFor(el) {
     el.closest(".screen__panel") ||
     el.closest(".modal") ||
     el.closest(".net-window") ||
+    el.closest(".cw-cookie") ||
+    el.closest(".cw-rick") ||
+    el.closest(".cw-catapult") ||
     el.closest(".cookie") ||
     el.closest(".site-footer") ||
     document.body
@@ -907,8 +916,14 @@ export function initHostileObserver() {
     for (const mutation of mutations) {
       for (const node of mutation.addedNodes) {
         if (!(node instanceof Element)) continue;
-        if (node.closest?.(".cw-hostile-ui, .cw-ghost-real, .is-physics, .cw-falling")) continue;
-        if (node.closest?.("[data-cw-hostile-ui]")) continue;
+        if (
+          node.closest?.(
+            ".cw-hostile-ui, .cw-ghost-real, .is-physics, .cw-falling, .cw-cookie, .cw-rick, .cw-catapult, .cw-gesture",
+          )
+        ) {
+          continue;
+        }
+        if (node.closest?.("[data-cw-hostile-ui], [data-cw-ui]")) continue;
         if (node.closest?.(".cw-rage-ui, .cw-breakout, [data-cw-rage-ui]")) continue;
 
         registerClickables(node);

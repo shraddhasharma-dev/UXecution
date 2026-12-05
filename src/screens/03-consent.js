@@ -78,6 +78,10 @@ function createScreen03() {
   let reviseTimer = 0;
   let finalizeTimer = 0;
   let nextClauseNo = BASE_CLAUSES.length + 1;
+  let paused = false;
+  let pendingRevision = false;
+  let pendingFinalize = false;
+  let cookieTriggered = false;
 
   const pad = (n) => String(n).padStart(2, "0");
 
@@ -169,62 +173,70 @@ function createScreen03() {
   }
 
   // ---------- mid-session revisions ----------
+  function commitRevision() {
+    if (!rootEl || !docEl) return;
+    fakeDone = false;
+    modalOpen = true; // set first so the scroll reset below is ignored by onScroll
+
+    const next = REVISIONS[revisions];
+    const first = revisions === 0;
+
+    let html = `<div class="s3-revnote">${next.note}</div>`;
+    next.clauses.forEach(([title, body]) => {
+      html += clauseHtml(nextClauseNo++, title, body, MIN_FONT, true);
+    });
+    docEl.insertAdjacentHTML("beforeend", html);
+
+    const revEl = rootEl.querySelector("[data-rev]");
+    if (revEl) revEl.textContent = `REV ${next.rev}`;
+
+    // The first revision voids the initials
+    const voided = first && checked;
+    if (voided) {
+      checked = false;
+      rootEl.querySelector("[data-init]")?.setAttribute("aria-checked", "false");
+      rootEl.querySelector("[data-tick]")?.classList.remove("on");
+    }
+
+    // Lock scrolling and throw the player back
+    docEl.style.overflowY = "hidden";
+    if (first) {
+      docEl.scrollTop = 0;
+    } else {
+      const firstNote = docEl.querySelector(".s3-revnote");
+      docEl.scrollTop = Math.max(0, (firstNote ? firstNote.offsetTop : 0) - 200);
+    }
+
+    const text = first
+      ? `The terms changed while you were reading. Your reading progress has been reset to protect you.${voided ? ` Initials on Clause ${pad(INITIAL_CLAUSE)} are voided.` : ""}`
+      : "The terms changed again. Please re-read everything from the first revised section.";
+
+    rootEl.querySelector(".s3-doc").insertAdjacentHTML("beforeend", `
+      <div class="s3-modal" data-modal>
+        <div class="s3-modal-box">
+          <div class="s3-modal-title">DOCUMENT REVISED // REV ${next.rev}</div>
+          <div class="s3-modal-text">${text}</div>
+          <button type="button" class="s3-modal-btn" data-ack>I ACKNOWLEDGE THE CHANGES</button>
+        </div>
+      </div>`);
+
+    revisions++;
+    revising = false;
+    api?.failClick?.();
+    updateUi();
+  }
+
   function startRevision() {
     revising = true;
     fakeDone = true; // the tease: looks finished, Accept lights up
     updateUi();
 
     reviseTimer = setTimeout(() => {
-      if (!rootEl || !docEl) return;
-      fakeDone = false;
-      modalOpen = true; // set first so the scroll reset below is ignored by onScroll
-
-      const next = REVISIONS[revisions];
-      const first = revisions === 0;
-
-      let html = `<div class="s3-revnote">${next.note}</div>`;
-      next.clauses.forEach(([title, body]) => {
-        html += clauseHtml(nextClauseNo++, title, body, MIN_FONT, true);
-      });
-      docEl.insertAdjacentHTML("beforeend", html);
-
-      const revEl = rootEl.querySelector("[data-rev]");
-      if (revEl) revEl.textContent = `REV ${next.rev}`;
-
-      // The first revision voids the initials
-      const voided = first && checked;
-      if (voided) {
-        checked = false;
-        rootEl.querySelector("[data-init]")?.setAttribute("aria-checked", "false");
-        rootEl.querySelector("[data-tick]")?.classList.remove("on");
+      if (paused) {
+        pendingRevision = true;
+        return;
       }
-
-      // Lock scrolling and throw the player back
-      docEl.style.overflowY = "hidden";
-      if (first) {
-        docEl.scrollTop = 0;
-      } else {
-        const firstNote = docEl.querySelector(".s3-revnote");
-        docEl.scrollTop = Math.max(0, (firstNote ? firstNote.offsetTop : 0) - 200);
-      }
-
-      const text = first
-        ? `The terms changed while you were reading. Your reading progress has been reset to protect you.${voided ? ` Initials on Clause ${pad(INITIAL_CLAUSE)} are voided.` : ""}`
-        : "The terms changed again. Please re-read everything from the first revised section.";
-
-      rootEl.querySelector(".s3-doc").insertAdjacentHTML("beforeend", `
-        <div class="s3-modal" data-modal>
-          <div class="s3-modal-box">
-            <div class="s3-modal-title">DOCUMENT REVISED // REV ${next.rev}</div>
-            <div class="s3-modal-text">${text}</div>
-            <button type="button" class="s3-modal-btn" data-ack>I ACKNOWLEDGE THE CHANGES</button>
-          </div>
-        </div>`);
-
-      revisions++;
-      revising = false;
-      api?.failClick?.();
-      updateUi();
+      commitRevision();
     }, FAKE_DONE_MS);
   }
 
@@ -239,20 +251,50 @@ function createScreen03() {
     updateUi();
   }
 
+  function commitFinalize() {
+    if (!rootEl) return;
+    finalizing = false;
+    finalised = true;
+    updateUi();
+  }
+
   function startFinalizing() {
     finalizing = true;
     updateUi();
     finalizeTimer = setTimeout(() => {
-      if (!rootEl) return;
-      finalizing = false;
-      finalised = true;
-      updateUi();
+      if (paused) {
+        pendingFinalize = true;
+        return;
+      }
+      commitFinalize();
     }, STALL_MS);
+  }
+
+  function onGamePause(event) {
+    const nextPaused = Boolean(event.detail?.paused);
+    if (nextPaused === paused) return;
+    paused = nextPaused;
+    if (paused) return;
+    if (pendingRevision) {
+      pendingRevision = false;
+      commitRevision();
+    } else if (pendingFinalize) {
+      pendingFinalize = false;
+      commitFinalize();
+    }
+  }
+
+  function maybeShowCookie() {
+    if (cookieTriggered || !docEl) return;
+    if (rawProgress() < 32) return;
+    cookieTriggered = true;
+    api?.cookie?.show?.(3);
   }
 
   // ---------- events ----------
   function onScroll() {
     if (!docEl) return;
+    if (!modalOpen && !fakeDone) maybeShowCookie();
     if (modalOpen || fakeDone) return; // ignore scroll while the tease / modal is active
     if (isAtBottom() && !revising && !finalizing && !finalised) {
       if (revisions < 2) startRevision();
@@ -381,6 +423,10 @@ function createScreen03() {
       checked = false;
       fakeDone = false;
       modalOpen = false;
+      paused = false;
+      pendingRevision = false;
+      pendingFinalize = false;
+      cookieTriggered = false;
       nextClauseNo = BASE_CLAUSES.length + 1;
 
       rootEl.innerHTML = markup();
@@ -388,6 +434,7 @@ function createScreen03() {
 
       docEl.addEventListener("scroll", onScroll);
       rootEl.addEventListener("click", onClick);
+      window.addEventListener("cw:game-pause", onGamePause);
       updateUi();
     },
 
@@ -396,6 +443,10 @@ function createScreen03() {
       clearTimeout(finalizeTimer);
       docEl?.removeEventListener("scroll", onScroll);
       rootEl?.removeEventListener("click", onClick);
+      window.removeEventListener("cw:game-pause", onGamePause);
+      paused = false;
+      pendingRevision = false;
+      pendingFinalize = false;
       rootEl = null;
       api = null;
       docEl = null;

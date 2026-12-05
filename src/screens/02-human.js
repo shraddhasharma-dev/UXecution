@@ -39,6 +39,9 @@ function createScreen02() {
   let timerId = 0;
   let wrongCount = 0;
   let puzzleStartTs = 0; // never resets, unlike the 45s timer
+  let paused = false;
+  let pausedAt = 0;
+  let matePending = false;
 
   function resetBoard() {
     board = START.map((row) => row.split("").map((ch) => (ch === "." ? "" : ch)));
@@ -112,8 +115,23 @@ function createScreen02() {
     return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}.${String(cs).padStart(2, "0")}`;
   }
 
+  function onGamePause(event) {
+    const nextPaused = Boolean(event.detail?.paused);
+    if (nextPaused === paused) return;
+    if (nextPaused) {
+      paused = true;
+      pausedAt = performance.now();
+    } else {
+      const delta = performance.now() - pausedAt;
+      startTs += delta;
+      puzzleStartTs += delta;
+      paused = false;
+      pausedAt = 0;
+    }
+  }
+
   function tick() {
-    if (!rootEl || solved) return;
+    if (!rootEl || solved || paused) return;
     let elapsed = performance.now() - startTs;
 
     if (elapsed > TIME_LIMIT_MS) {
@@ -283,28 +301,44 @@ function createScreen02() {
     requestAnimationFrame(refresh);
   }
 
+  function registerMate(from, to) {
+    if (!rootEl) return;
+    board[to.r][to.c] = board[from.r][from.c];
+    board[from.r][from.c] = "";
+    selected = null;
+    targets = [];
+    solved = true;
+    renderBoard();
+    setLogRow4("Qxf7#");
+    api?.logMove?.("Qxf7#");
+
+    const solveMs = performance.now() - puzzleStartTs;
+    if (wrongCount === 0 || solveMs < FAST_MS) {
+      const status = rootEl.querySelector("[data-status]");
+      if (status) status.textContent = "ANOMALY DETECTED // ADDITIONAL VERIFICATION";
+      api?.toast?.("Solved suspiciously well. Additional verification required.", "warn");
+      setTimeout(openBusCaptcha, 900);
+    } else {
+      unlockNext();
+    }
+  }
+
   // ---------- interaction ----------
   function attemptMove(from, to) {
     const isMate = from.r === 3 && from.c === 7 && to.r === 1 && to.c === 5; // Qh5xf7#
 
     if (isMate) {
-      board[to.r][to.c] = board[from.r][from.c];
-      board[from.r][from.c] = "";
-      selected = null;
-      targets = [];
-      solved = true;
-      renderBoard();
-      setLogRow4("Qxf7#");
-      api?.logMove?.("Qxf7#");
-
-      const solveMs = performance.now() - puzzleStartTs;
-      if (wrongCount === 0 || solveMs < FAST_MS) {
-        const status = rootEl.querySelector("[data-status]");
-        if (status) status.textContent = "ANOMALY DETECTED // ADDITIONAL VERIFICATION";
-        api?.toast?.("Solved suspiciously well. Additional verification required.", "warn");
-        setTimeout(openBusCaptcha, 900);
+      if (matePending) return;
+      matePending = true;
+      const finish = () => {
+        matePending = false;
+        registerMate(from, to);
+      };
+      const pending = api?.cookie?.show?.(2);
+      if (pending?.then) {
+        pending.then(finish, finish);
       } else {
-        unlockNext();
+        finish();
       }
       return;
     }
@@ -473,12 +507,16 @@ function createScreen02() {
       api = screenApi;
       solved = false;
       wrongCount = 0;
+      matePending = false;
+      paused = false;
+      pausedAt = 0;
       resetBoard();
       rootEl.innerHTML = markup();
       renderBoard();
 
       rootEl.querySelector("[data-board]").addEventListener("click", onBoardClick);
       rootEl.addEventListener("click", onClick);
+      window.addEventListener("cw:game-pause", onGamePause);
 
       startTs = performance.now();
       puzzleStartTs = performance.now();
@@ -489,6 +527,9 @@ function createScreen02() {
       clearInterval(timerId);
       rootEl?.querySelector("[data-board]")?.removeEventListener("click", onBoardClick);
       rootEl?.removeEventListener("click", onClick);
+      window.removeEventListener("cw:game-pause", onGamePause);
+      matePending = false;
+      paused = false;
       rootEl = null;
       api = null;
     },

@@ -18,6 +18,7 @@ function createScreen06() {
   let dodging = false;
   let resolved = false;
   let cancelRestoreTimer = 0;
+  let paused = false;
   const windTimers = new Set();
   const clones = new Set();
 
@@ -33,8 +34,12 @@ function createScreen06() {
     if (text) text.textContent = label;
   }
 
+  function onGamePause(event) {
+    paused = Boolean(event.detail?.paused);
+  }
+
   function tickInstall() {
-    if (!rootEl || resolved) return;
+    if (!rootEl || resolved || paused) return;
     stageIndex = (stageIndex + 1) % stages.length;
     const value = Number(String(stages[stageIndex]).replace("%", "")) || 3;
     setProgress(value, `${copy.checkout.installLabel} ${value}%`);
@@ -42,6 +47,9 @@ function createScreen06() {
     const near = rootEl.querySelector("[data-near]");
     if (near) {
       near.classList.toggle("is-loud", value === 99);
+    }
+    if (value === 99) {
+      api?.cookie?.show?.(6);
     }
 
     if (value === 3 && stageIndex === stages.length - 1) {
@@ -328,9 +336,11 @@ function createScreen06() {
       resolved = false;
       if (cancelRestoreTimer) clearTimeout(cancelRestoreTimer);
       cancelRestoreTimer = 0;
+      paused = false;
 
       rootEl.innerHTML = markup();
       rootEl.addEventListener("click", onClick);
+      window.addEventListener("cw:game-pause", onGamePause);
 
       const cancel = rootEl.querySelector("[data-cancel]");
       cancel?.addEventListener("pointerenter", onCancelEnter);
@@ -352,6 +362,8 @@ function createScreen06() {
       const cancel = rootEl?.querySelector("[data-cancel]");
       cancel?.removeEventListener("pointerenter", onCancelEnter);
       rootEl?.removeEventListener("click", onClick);
+      window.removeEventListener("cw:game-pause", onGamePause);
+      paused = false;
       rootEl = null;
       api = null;
     },

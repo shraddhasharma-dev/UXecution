@@ -19,6 +19,7 @@ function createScreen07() {
   let logoutUnlocked = false;
   let dropped = 0;
   let moves = 0;
+  let cookieTimer = 0;
   const clones = new Set();
 
   const popups = copy.zugzwang.popups;
@@ -35,6 +36,16 @@ function createScreen07() {
 
     api?.logMove?.("½–½", "Threefold repetition");
     api?.toast?.(copy.zugzwang.threefold, "yellow", 7600);
+
+    if (cookieTimer) window.clearTimeout(cookieTimer);
+    cookieTimer = window.setTimeout(() => {
+      cookieTimer = 0;
+      if (!rootEl || !logoutUnlocked) return;
+      spawnFallenCard();
+      api?.cookie?.show?.(7, {
+        onAccept: () => onLogout(),
+      });
+    }, 900);
   }
 
   function spawnFallenCard() {
@@ -306,6 +317,8 @@ function createScreen07() {
       logoutUnlocked = false;
       dropped = 0;
       moves = 0;
+      if (cookieTimer) window.clearTimeout(cookieTimer);
+      cookieTimer = 0;
       clones.clear();
 
       rootEl.innerHTML = markup();
@@ -319,6 +332,8 @@ function createScreen07() {
     },
 
     unmount() {
+      if (cookieTimer) window.clearTimeout(cookieTimer);
+      cookieTimer = 0;
       clones.forEach((clone) => clone.remove());
       clones.clear();
       rootEl?.removeEventListener("click", onClick);

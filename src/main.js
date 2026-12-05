@@ -2,11 +2,17 @@ import "./styles/base.css";
 import "./styles/corruption.css";
 import "./styles/screens.css";
 import "./styles/rage.css";
+import "./styles/fx.css";
 
 import { gsap } from "gsap";
 import { copy, pick } from "./copy.js";
 import { DeepChrome } from "./mascot.js";
 import { hit, mountHud, toast } from "./hud.js";
+import {
+  closeActive as closeCookie,
+  isOpen as isCookieOpen,
+  show as showCookie,
+} from "./fx/cookie.js";
 import { initCorruption } from "./fx/corruption.js";
 import { activateHostiles, destroyHostiles, initHostileObserver } from "./fx/hostile.js";
 import { stop as stopPhysics } from "./fx/physics.js";
@@ -108,6 +114,7 @@ function screenApi(screen) {
     failClick,
     giveUp,
     reboot,
+    cookie: { show: showCookie, isOpen: isCookieOpen },
   };
 }
 
@@ -117,6 +124,7 @@ function go(target, options = {}) {
 
   if (screen === currentScreen && currentModule && !force) return;
 
+  closeCookie("navigation");
   const previous = currentModule;
   previous?.unmount?.();
   destroyHostiles(screenRoot);
@@ -368,6 +376,7 @@ function boot() {
     toast,
     state,
     copy,
+    cookie: { show: showCookie, isOpen: isCookieOpen },
     snapshot: debugSnapshot,
     rage: getRageSnapshot,
     setRage,

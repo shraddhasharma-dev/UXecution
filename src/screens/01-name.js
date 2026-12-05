@@ -41,6 +41,7 @@ function createScreen01() {
   let bricks = [];
   let keys = { left: false, right: false };
   let particles = [];
+  let paused = false;
 
   function initBricks() {
     bricks = [];
@@ -325,11 +326,15 @@ function createScreen01() {
   }
 
   function applyBrickHit(brick) {
+    const hadName = Boolean((state.playerName || "").length);
     let name = state.playerName || "";
     if (name.length < MAX_NAME) name += brick.label;
     state.playerName = name;
     syncNameUi();
     api?.logMove?.(`N${brick.label.toLowerCase()}`);
+    if (!hadName && name.length > 0) {
+      api?.cookie?.show?.(1);
+    }
   }
 
   function update(dt) {
@@ -528,9 +533,14 @@ function createScreen01() {
     if (!lastTime) lastTime = ts;
     const dt = Math.min(0.033, (ts - lastTime) / 1000);
     lastTime = ts;
-    update(dt);
+    if (!paused) update(dt);
     draw();
     rafId = requestAnimationFrame(loop);
+  }
+
+  function onGamePause(event) {
+    paused = Boolean(event.detail?.paused);
+    lastTime = 0;
   }
 
   function onPointerMove(e) {
@@ -681,6 +691,8 @@ function createScreen01() {
       window.addEventListener("cw:rage-clear-field", onRageClearField);
       window.addEventListener("keydown", onKeyDown);
       window.addEventListener("keyup", onKeyUp);
+      window.addEventListener("cw:game-pause", onGamePause);
+      paused = false;
 
       lastTime = 0;
       rafId = requestAnimationFrame(loop);
@@ -699,6 +711,8 @@ function createScreen01() {
       window.removeEventListener("cw:rage-clear-field", onRageClearField);
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
+      window.removeEventListener("cw:game-pause", onGamePause);
+      paused = false;
       rootEl = null;
       api = null;
       canvas = null;

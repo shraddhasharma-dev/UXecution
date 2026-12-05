@@ -22,7 +22,7 @@ const HINT_SELECTOR =
 const CLICKABLE_SELECTOR =
   "button, [role='button'], a[href], canvas, input, [data-track]";
 const IGNORE_SELECTOR =
-  ".cw-rage-ui, .cw-breakout, [data-cw-rage-ui], .cw-hostile-ui, [data-mute]";
+  ".cw-rage-ui, .cw-breakout, [data-cw-rage-ui], .cw-hostile-ui, .cw-cookie, .cw-rick, .cw-catapult, .cw-gesture, [data-cw-ui], [data-mute]";
 
 function now() {
   return performance.now();
