@@ -62,6 +62,10 @@ let appEls = [];
 let popupPool = [];
 let livePopups = new Set();
 let chatEls = [];
+let jogendarEl = null;
+let jogendarMouth = null;
+let jogendarEaten = 0;
+let jogendarSayTimer = 0;
 let debris = [];
 let debrisOriginals = new Set();
 let lockKeyHandler = null;
@@ -81,6 +85,27 @@ export function tierFor(decayValue = getDecay()) {
   if (d < 0.3) return "clean";
   if (d < 0.65) return "glitched";
   return "rotted";
+}
+
+/** Fraction of the smaller rect covered by the intersection. */
+export function mouthOverlap(adRect, mouthRect) {
+  if (!adRect || !mouthRect) return 0;
+  const width = Math.max(
+    0,
+    Math.min(adRect.right, mouthRect.right) - Math.max(adRect.left, mouthRect.left),
+  );
+  const height = Math.max(
+    0,
+    Math.min(adRect.bottom, mouthRect.bottom) - Math.max(adRect.top, mouthRect.top),
+  );
+  const intersection = width * height;
+  const adArea =
+    Math.max(0, adRect.right - adRect.left) * Math.max(0, adRect.bottom - adRect.top);
+  const mouthArea =
+    Math.max(0, mouthRect.right - mouthRect.left) *
+    Math.max(0, mouthRect.bottom - mouthRect.top);
+  const smaller = Math.min(adArea, mouthArea);
+  return smaller > 0 ? intersection / smaller : 0;
 }
 
 export function phaseFor(value, { maxed = false } = {}) {
@@ -429,8 +454,180 @@ function clearDebris() {
 }
 
 /* --------------------------------------------------------------------------
-   Popup pool
+   Popup pool + Jogendar
    -------------------------------------------------------------------------- */
+
+function ensureJogendar() {
+  if (jogendarEl?.isConnected) return jogendarEl;
+
+  jogendarEl = document.createElement("div");
+  jogendarEl.className = "cw-jogendar";
+  jogendarEl.dataset.cwUi = "overload";
+  jogendarEl.dataset.overload = "ignore";
+  jogendarEl.setAttribute("aria-hidden", "true");
+  jogendarEl.innerHTML = `
+    <div class="cw-jogendar__aura"></div>
+    <div class="cw-jogendar__body">
+      <span class="cw-jogendar__horn cw-jogendar__horn--l"></span>
+      <span class="cw-jogendar__horn cw-jogendar__horn--r"></span>
+      <span class="cw-jogendar__eye cw-jogendar__eye--l"></span>
+      <span class="cw-jogendar__eye cw-jogendar__eye--r"></span>
+      <div class="cw-jogendar__mouth" data-jogendar-mouth>
+        <span class="cw-jogendar__teeth"></span>
+        <span class="cw-jogendar__throat"></span>
+      </div>
+    </div>
+    <div class="cw-jogendar__say" data-jogendar-say></div>
+    <div class="cw-jogendar__label">
+      <span>${copy.overload.jogendar.name}</span>
+      <b>${copy.overload.jogendar.title}</b>
+    </div>`;
+  document.body.appendChild(jogendarEl);
+  jogendarMouth = jogendarEl.querySelector("[data-jogendar-mouth]");
+  jogendarSay(pick(copy.overload.jogendar.idle));
+  return jogendarEl;
+}
+
+function removeJogendar() {
+  if (jogendarSayTimer) window.clearTimeout(jogendarSayTimer);
+  jogendarSayTimer = 0;
+  jogendarEl?.remove();
+  jogendarEl = null;
+  jogendarMouth = null;
+  jogendarEaten = 0;
+}
+
+function jogendarSay(text) {
+  const bubble = jogendarEl?.querySelector("[data-jogendar-say]");
+  if (!bubble || !text) return;
+  bubble.textContent = text;
+  bubble.classList.add("is-visible");
+  if (jogendarSayTimer) window.clearTimeout(jogendarSayTimer);
+  jogendarSayTimer = window.setTimeout(() => {
+    bubble.classList.remove("is-visible");
+    jogendarSayTimer = 0;
+  }, 2600);
+}
+
+function feedJogendar(el) {
+  ensureJogendar();
+  if (!jogendarEl || !jogendarMouth) {
+    closePopup(el, { eaten: true });
+    return;
+  }
+
+  const rect = el.getBoundingClientRect();
+  const mouth = jogendarMouth.getBoundingClientRect();
+  const dx = mouth.left + mouth.width / 2 - (rect.left + rect.width / 2);
+  const dy = mouth.top + mouth.height / 2 - (rect.top + rect.height / 2);
+
+  jogendarEl.classList.add("is-eating");
+  jogendarEaten += 1;
+  jogendarEl.style.setProperty(
+    "--jog-scale",
+    String(1 + Math.min(0.32, jogendarEaten * 0.03)),
+  );
+  jogendarSay(pick(copy.overload.jogendar.eat));
+  window.setTimeout(() => jogendarEl?.classList.remove("is-eating"), 620);
+
+  if (reduced()) {
+    closePopup(el, { eaten: true });
+    return;
+  }
+
+  gsap.to(el, {
+    x: dx,
+    y: dy,
+    scale: 0.08,
+    opacity: 0,
+    duration: 0.34,
+    ease: "power2.in",
+    onComplete: () => {
+      closePopup(el, { eaten: true });
+    },
+  });
+}
+
+function bindDrag(el) {
+  let drag = null;
+
+  const endDrag = (event) => {
+    if (!drag || drag.id !== event.pointerId) return;
+    const data = drag;
+    drag = null;
+    el.classList.remove("is-dragging");
+    jogendarEl?.classList.remove("is-hungry");
+    try {
+      el.releasePointerCapture?.(event.pointerId);
+    } catch {
+      // Older browsers may not have captured the pointer.
+    }
+
+    const overlap = mouthOverlap(
+      el.getBoundingClientRect(),
+      jogendarMouth?.getBoundingClientRect(),
+    );
+    if (overlap >= 0.18) {
+      feedJogendar(el);
+      return;
+    }
+
+    if (data.moved) {
+      jogendarSay(pick(copy.overload.jogendar.refuse));
+    }
+    gsap.to(el, {
+      left: data.left,
+      top: data.top,
+      duration: reduced() ? 0 : 0.24,
+      ease: "power2.out",
+      overwrite: "auto",
+    });
+  };
+
+  el.addEventListener("pointerdown", (event) => {
+    if (event.button !== undefined && event.button !== 0) return;
+    const rect = el.getBoundingClientRect();
+    drag = {
+      id: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      left: rect.left,
+      top: rect.top,
+      moved: false,
+    };
+    ensureJogendar();
+    el.classList.add("is-dragging");
+    try {
+      el.setPointerCapture?.(event.pointerId);
+    } catch {
+      // Pointer capture is an enhancement, not a requirement.
+    }
+    event.preventDefault();
+  });
+
+  el.addEventListener("pointermove", (event) => {
+    if (!drag || drag.id !== event.pointerId) return;
+    const dx = event.clientX - drag.startX;
+    const dy = event.clientY - drag.startY;
+    if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true;
+
+    const w = el.offsetWidth || 240;
+    const h = el.offsetHeight || 110;
+    const x = clamp(drag.left + dx, 4, Math.max(4, window.innerWidth - w - 4));
+    const y = clamp(drag.top + dy, 4, Math.max(4, window.innerHeight - h - 4));
+    el.style.left = `${x}px`;
+    el.style.top = `${y}px`;
+
+    const near = mouthOverlap(
+      el.getBoundingClientRect(),
+      jogendarMouth?.getBoundingClientRect(),
+    );
+    jogendarEl?.classList.toggle("is-hungry", near > 0.04);
+  });
+
+  el.addEventListener("pointerup", endDrag);
+  el.addEventListener("pointercancel", endDrag);
+}
 
 function createPopup() {
   const host = ensureLayer();
@@ -442,12 +639,13 @@ function createPopup() {
   el.setAttribute("aria-label", "System popup");
   el.innerHTML = `
     <div class="cw-overload-popup__bar">
-      <span>CHROMEWELL // SYSTEM</span>
-      <button type="button" data-overload-popup-close aria-label="Close popup">×</button>
+      <span>CHROMEWELL // AD</span>
+      <span>NOT CLOSABLE</span>
     </div>
     <p class="cw-overload-popup__title" data-overload-popup-title></p>
-    <button type="button" class="cw-overload-popup__ok" data-overload-popup-close>OK</button>`;
+    <div class="cw-overload-popup__drag">⇱ DRAG TO JOGENDAR</div>`;
   host.appendChild(el);
+  bindDrag(el);
   return el;
 }
 
@@ -467,23 +665,20 @@ function spawnPopupThrottled(force = false) {
 
 function spawnPopup() {
   if (livePopups.size >= POPUP_LIMIT) return;
+  ensureJogendar();
   const el = acquirePopup();
   const title = el.querySelector("[data-overload-popup-title]");
   if (title) title.textContent = pick(tierLines("popups"));
 
   const toastLike = Math.random() < 0.3;
   el.classList.toggle("cw-overload-popup--toast", toastLike);
-  el.classList.remove("is-shaking");
+  el.classList.remove("is-shaking", "is-dragging");
   el.style.setProperty("--ad-a", pick(["#fff200", "#ff2d95", "#00e5ff", "#e2f934"]));
   el.style.setProperty("--ad-b", pick(["#ff2d95", "#00e5ff", "#e1007f", "#111111"]));
   el.style.left = `${rand(8, Math.max(9, window.innerWidth - 270))}px`;
   el.style.top = `${rand(76, Math.max(77, window.innerHeight - 150))}px`;
+  gsap.set(el, { clearProps: "transform,opacity" });
   livePopups.add(el);
-
-  if (el.__cwTimer) window.clearTimeout(el.__cwTimer);
-  if (toastLike) {
-    el.__cwTimer = window.setTimeout(() => closePopup(el, { auto: true }), 3200);
-  }
 
   if (!reduced()) {
     gsap.fromTo(
@@ -494,30 +689,29 @@ function spawnPopup() {
   }
 }
 
-function closePopup(el, { auto = false } = {}) {
+function closePopup(el, { eaten = false } = {}) {
   if (!livePopups.has(el)) return;
   livePopups.delete(el);
-  if (el.__cwTimer) window.clearTimeout(el.__cwTimer);
-  el.__cwTimer = 0;
+  gsap.set(el, { clearProps: "transform,opacity" });
   el.style.display = "none";
   popupPool.push(el);
   while (popupPool.length > POPUP_LIMIT) popupPool.shift()?.remove();
 
-  if (!auto && (phase === PHASE.STRESS || phase === PHASE.OVERLOAD) && Math.random() < 0.25) {
+  if (eaten && livePopups.size === 0) {
     window.setTimeout(() => {
-      if (phase === PHASE.STRESS || phase === PHASE.OVERLOAD) spawnPopupThrottled(true);
-    }, 160);
+      if (livePopups.size === 0) removeJogendar();
+    }, 1800);
   }
 }
 
 function clearPopups() {
   for (const el of [...livePopups]) {
-    if (el.__cwTimer) window.clearTimeout(el.__cwTimer);
-    el.__cwTimer = 0;
+    gsap.set(el, { clearProps: "transform,opacity" });
     el.style.display = "none";
     popupPool.push(el);
   }
   livePopups.clear();
+  removeJogendar();
 }
 
 function shakePopups() {
@@ -565,13 +759,6 @@ function scheduleAdware() {
     }
     scheduleAdware();
   }, rand(16000, 30000));
-}
-
-function onLayerClick(event) {
-  const close = event.target.closest?.("[data-overload-popup-close]");
-  if (!close) return;
-  const popup = close.closest(".cw-overload-popup");
-  if (popup) closePopup(popup);
 }
 
 /* --------------------------------------------------------------------------
@@ -964,7 +1151,7 @@ export function initOverload() {
   document.addEventListener("pointerdown", onPointerDown, true);
   document.addEventListener("click", onClickSlow, true);
   on("reset", resetOverload);
-  ensureLayer().addEventListener("click", onLayerClick);
+  ensureLayer();
   renderGauge(true);
   raf = window.requestAnimationFrame(tick);
   scheduleAdware();

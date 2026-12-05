@@ -823,6 +823,28 @@ export const overload = {
     "he is clicking like rent is due",
     "the cursor has a family",
   ],
+  jogendar: {
+    name: "JOGENDAR",
+    title: "THE DESTROYER",
+    hint: "DRAG THE AD INTO THE MOUTH. IT IS THE ONLY EXIT.",
+    hungry: "YES. BRING IT.",
+    eat: [
+      "DELICIOUS. ANOTHER.",
+      "THE AD WAS LOUD. NOW IT IS INSIDE ME.",
+      "I HAVE CONSUMED YOUR RETENTION STRATEGY.",
+      "MORE. I CAN STILL HEAR A BANNER.",
+    ],
+    refuse: [
+      "NOT INTO THE MOUTH. THE MOUTH IS THE DOOR.",
+      "YOU DROPPED IT WRONG. I AM JUDGING YOU.",
+      "AGAIN. AIM FOR THE TEETH.",
+    ],
+    idle: [
+      "I AM JOGENDAR. I DESTROY. I ALSO WAIT.",
+      "THE ADS ARE MINE. YOU ARE JUST THE DELIVERY.",
+      "DO NOT LOOK AT ME FOR LONG.",
+    ],
+  },
   warning: {
     clean: [
       "Easy. I am rate limited.",

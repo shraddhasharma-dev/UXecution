@@ -1966,3 +1966,270 @@
     animation: none !important;
   }
 }
+
+/* Jogendar the Destroyer: an older, hungrier aesthetic. */
+.cw-jogendar {
+  --jog-scale: 1;
+  position: fixed;
+  right: 22px;
+  bottom: 104px;
+  z-index: 10096;
+  width: 154px;
+  height: 188px;
+  pointer-events: none;
+  font-family: Georgia, "Times New Roman", serif;
+  filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.72));
+}
+
+.cw-jogendar__aura {
+  position: absolute;
+  inset: -34px -22px -18px;
+  background:
+    radial-gradient(circle at 50% 54%, rgba(255, 59, 0, 0.28), rgba(80, 0, 20, 0.12) 48%, transparent 72%),
+    conic-gradient(from 90deg, transparent, rgba(141, 255, 0, 0.08), transparent, rgba(255, 59, 0, 0.1), transparent);
+  filter: blur(7px);
+  animation: cw-jog-breathe 3.4s ease-in-out infinite;
+}
+
+.cw-jogendar__body {
+  position: absolute;
+  left: 50%;
+  bottom: 31px;
+  width: 118px;
+  height: 130px;
+  transform: translateX(-50%) scale(var(--jog-scale));
+  transform-origin: 50% 82%;
+  background:
+    radial-gradient(circle at 34% 26%, #5c1420, #26000b 58%, #060003 100%);
+  border: 2px solid #ff3b00;
+  border-radius: 46% 54% 42% 58% / 52% 44% 56% 48%;
+  box-shadow:
+    inset 0 0 34px #000,
+    inset 0 8px 18px rgba(255, 59, 0, 0.16),
+    0 0 34px rgba(255, 59, 0, 0.24);
+  transition: transform 0.2s ease;
+}
+
+.cw-jogendar__horn {
+  position: absolute;
+  top: -22px;
+  width: 25px;
+  height: 40px;
+  background: linear-gradient(#f4e8d0, #9d7b52 56%, #3b2414);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  filter: drop-shadow(0 0 4px rgba(244, 232, 208, 0.3));
+}
+
+.cw-jogendar__horn--l {
+  left: 11px;
+  transform: rotate(-24deg);
+}
+
+.cw-jogendar__horn--r {
+  right: 11px;
+  transform: rotate(24deg) scaleX(-1);
+}
+
+.cw-jogendar__eye {
+  position: absolute;
+  top: 36px;
+  width: 18px;
+  height: 11px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #efffb0 0 18%, #8dff00 42%, #315500 78%);
+  box-shadow: 0 0 14px rgba(141, 255, 0, 0.72);
+  transform: rotate(-8deg);
+}
+
+.cw-jogendar__eye--l {
+  left: 25px;
+}
+
+.cw-jogendar__eye--r {
+  right: 25px;
+  transform: rotate(8deg);
+}
+
+.cw-jogendar__mouth {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  width: 76px;
+  height: 34px;
+  margin-left: -38px;
+  border: 2px solid #8dff00;
+  border-radius: 48% 48% 46% 46% / 62% 62% 38% 38%;
+  background: #000;
+  overflow: hidden;
+  box-shadow:
+    0 0 16px rgba(141, 255, 0, 0.4),
+    inset 0 0 18px #000;
+  transition: width 0.18s ease, height 0.18s ease, margin-left 0.18s ease;
+}
+
+.cw-jogendar__teeth {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 2px;
+  height: 11px;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      #f4e8d0 0 6px,
+      transparent 6px 10px
+    );
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 97% 42%, 94% 100%, 91% 42%, 88% 100%, 85% 42%, 82% 100%, 79% 42%, 76% 100%, 73% 42%, 70% 100%, 67% 42%, 64% 100%, 61% 42%, 58% 100%, 55% 42%, 52% 100%, 49% 42%, 46% 100%, 43% 42%, 40% 100%, 37% 42%, 34% 100%, 31% 42%, 28% 100%, 25% 42%, 22% 100%, 19% 42%, 16% 100%, 13% 42%, 10% 100%, 7% 42%, 4% 100%, 0 42%);
+}
+
+.cw-jogendar__throat {
+  position: absolute;
+  inset: 20% 18% -30%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 38%, #ff3b00, #5c0010 52%, #000 80%);
+  opacity: 0.8;
+}
+
+.cw-jogendar.is-hungry .cw-jogendar__mouth {
+  width: 94px;
+  height: 56px;
+  margin-left: -47px;
+  border-color: #e2f934;
+  box-shadow:
+    0 0 26px rgba(226, 249, 52, 0.55),
+    inset 0 0 22px #000;
+}
+
+.cw-jogendar.is-hungry .cw-jogendar__teeth {
+  height: 15px;
+}
+
+.cw-jogendar.is-eating .cw-jogendar__mouth {
+  animation: cw-jog-chomp 0.48s ease-in-out 2;
+}
+
+.cw-jogendar.is-eating .cw-jogendar__body {
+  animation: cw-jog-gulp 0.6s ease both;
+}
+
+.cw-jogendar__label {
+  position: absolute;
+  left: 50%;
+  bottom: -1px;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  color: #f4e8d0;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  white-space: nowrap;
+  text-shadow: 0 1px 3px #000;
+}
+
+.cw-jogendar__label b {
+  color: #ff3b00;
+  font-size: 8px;
+  letter-spacing: 0.18em;
+}
+
+.cw-jogendar__say {
+  position: absolute;
+  right: 102%;
+  bottom: 88px;
+  width: max-content;
+  max-width: 220px;
+  padding: 7px 9px;
+  border: 1px solid #8dff00;
+  background: #100006;
+  color: #d8ffb0;
+  font-size: 11px;
+  line-height: 1.35;
+  font-style: italic;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.16s ease, transform 0.16s ease;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6), 0 0 18px rgba(141, 255, 0, 0.12);
+}
+
+.cw-jogendar__say.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.cw-overload-popup {
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+
+.cw-overload-popup.is-dragging {
+  cursor: grabbing;
+  z-index: 5;
+  box-shadow:
+    11px 11px 0 var(--ad-b),
+    0 0 0 3px #000,
+    0 24px 56px rgba(0, 0, 0, 0.7);
+}
+
+.cw-overload-popup__drag {
+  margin: 0 8px 8px;
+  padding: 5px;
+  border: 1px dashed #080c14;
+  color: #080c14;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-align: center;
+}
+
+@keyframes cw-jog-breathe {
+  0%, 100% { transform: scale(0.96) rotate(-1deg); opacity: 0.72; }
+  50% { transform: scale(1.05) rotate(1deg); opacity: 1; }
+}
+
+@keyframes cw-jog-chomp {
+  0%, 100% { transform: scaleY(1); }
+  35% { transform: scaleY(0.42) scaleX(1.08); }
+  62% { transform: scaleY(1.12) scaleX(0.96); }
+}
+
+@keyframes cw-jog-gulp {
+  0%, 100% { transform: translateX(-50%) scale(var(--jog-scale)); }
+  40% { transform: translateX(-50%) scale(calc(var(--jog-scale) * 1.08)) scaleY(0.92); }
+  70% { transform: translateX(-50%) scale(calc(var(--jog-scale) * 0.98)) scaleY(1.05); }
+}
+
+@media (max-width: 720px) {
+  .cw-jogendar {
+    right: 8px;
+    bottom: 88px;
+    width: 124px;
+    height: 158px;
+  }
+
+  .cw-jogendar__body {
+    width: 96px;
+    height: 110px;
+  }
+
+  .cw-jogendar__say {
+    max-width: 160px;
+    font-size: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cw-jogendar__aura,
+  .cw-jogendar.is-eating .cw-jogendar__mouth,
+  .cw-jogendar.is-eating .cw-jogendar__body {
+    animation: none !important;
+  }
+
+  .cw-jogendar__say,
+  .cw-jogendar__mouth,
+  .cw-overload-popup {
+    transition: none !important;
+  }
+}
