@@ -666,6 +666,8 @@ export const rickroll = {
   muteClose: "MUTE & CLOSE",
   closeNow: "FINE. CLOSE.",
   dodged: "The close control has commitment issues.",
+  play: "PLAY THE ACTUAL RICKROLL",
+  playHint: "Sound on. Browser permitting. The close button is still dodging.",
   fallbackTitle: "THE EMBED HAS BEEN COOKIE-BLOCKED.",
   fallback:
     "Imagine a man in a trench coat, a synthesizer, and a legally binding promise. The song is still here. The embed is not.",
