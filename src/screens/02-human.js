@@ -310,7 +310,6 @@ function createScreen02() {
     solved = true;
     renderBoard();
     setLogRow4("Qxf7#");
-    api?.logMove?.("Qxf7#");
 
     const solveMs = performance.now() - puzzleStartTs;
     if (wrongCount === 0 || solveMs < FAST_MS) {

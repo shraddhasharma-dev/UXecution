@@ -305,7 +305,7 @@ export function collapseAll(rootEl, options = {}) {
   let made = 0;
   for (const el of candidates) {
     if (made >= MAX_BODIES) break;
-    if (el.closest(".notation, .mascot, .toast-stack")) continue;
+    if (el.closest(".mascot, .toast-stack")) continue;
     if (el.__cwPhysId) continue;
     const body = bodyFromElement(el, {
       vx: gsap.utils.random(-3.4, 3.4),
@@ -327,7 +327,7 @@ export function fakeCollapseAll(rootEl, options = {}) {
   if (!els.length) els = [...rootEl.querySelectorAll("h1, h2, h3, p, button, .panel")];
 
   els.slice(0, MAX_BODIES).forEach((el, index) => {
-    if (el.closest(".notation, .mascot, .toast-stack")) return;
+    if (el.closest(".mascot, .toast-stack")) return;
     fakeCollapsed.add(el);
     const reduced = prefersReducedMotion();
     gsap.to(el, {

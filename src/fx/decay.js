@@ -45,7 +45,7 @@ const MARKERS = [
 ];
 
 const AUTO_TEXT =
-  "p, li, h1, h2, h3, h4, .kicker, .screen__pct, .screen__blurb, .screen__title, .mono, .tell, .status-pill, .s2-label, .s3-clause-body, .hud__wordmark, .hud__badge, .site-footer__legal > span, .notation__line";
+  "p, li, h1, h2, h3, h4, .kicker, .screen__pct, .screen__blurb, .screen__title, .mono, .tell, .status-pill, .s2-label, .s3-clause-body, .hud__wordmark, .hud__badge, .site-footer__legal > span";
 const AUTO_CONTAINER =
   ".screen__panel, .panel, .hud__brand, .site-footer__inner, .progress-rail, .humanity__bar, .s2-card, .s3-doc";
 const AUTO_FALL =

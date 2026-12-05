@@ -47,7 +47,6 @@ import {
 import {
   debugSnapshot,
   failClick,
-  logMove,
   on,
   resetGame,
   setFlag,
@@ -129,7 +128,6 @@ function screenApi(screen) {
     toast,
     copy,
     state,
-    logMove,
     failClick,
     giveUp,
     reboot,
@@ -236,7 +234,6 @@ function giveUp() {
     return;
   }
   hit(15, "i give up");
-  logMove("0–1", "Resignation accepted");
   toast("The board accepts your resignation. It does not accept your exit.", "yellow", 5200);
   openRick({ trigger: "giveup" });
   go(currentScreen + 1);
@@ -255,7 +252,6 @@ function triggerStalemate() {
     return;
   }
   setFlag("stalemate", true);
-  logMove("½–½", "Stalemate declared");
   toast(copy.narrator.idle, "yellow", 7000);
   DeepChrome.say(copy.narrator.idle, { duration: 7000, mood: "smug" });
   go(8);

@@ -59,9 +59,6 @@ export const hud = {
   humanity: "HUMANITY",
   capacity: "CAPACITY",
   units: "UNITS",
-  moveLog: "MOVE LOG",
-  algebraic: "ALGEBRAIC",
-  moves: "MOVES",
   giveUp: "i give up",
   giveUpTitle: "Costs humanity. Skips the screen. Do not tell the board.",
   warning: "HUMANITY LOSS DETECTED",
@@ -79,7 +76,6 @@ export const hud = {
     { n: "08", label: "ENDING" },
   ],
   pieces: ["♟", "♞", "♝", "♜", "♛", "♚", "♝", "♞", "♟", "♛", "♜", "♚", "♛"],
-  tells: "Move log is decorative. Deep Chrome is not a chess engine. It is a business model.",
 };
 
 export const mascot = {
@@ -254,33 +250,6 @@ export const screens = {
     debugLabel: "Collapse reality",
   },
 };
-
-/**
- * The 19-step notation log. One entry per major onboarding beat.
- * Homage: Deep Blue–Kasparov, 1997 rematch, Game 6 — Deep Blue won in 19
- * moves; Kasparov resigned after 19.c4. The chess here is deliberately fake.
- */
-export const moveScript = [
-  { notation: "1. Launch? e4", label: "Breakout launched" },
-  { notation: "1... e5", label: "Designation accepted" },
-  { notation: "2. Prove human. Bc4", label: "Humanity check opened" },
-  { notation: "2... Nf6", label: "Illegal move detected" },
-  { notation: "3. Consent. Qh5", label: "Terms scrolled" },
-  { notation: "3... Nc6", label: "Scroll reset" },
-  { notation: "4. Accept? Bxf7+", label: "Clause accepted" },
-  { notation: "4... Kxf7", label: "Free gambit claimed" },
-  { notation: "5. Kidney? Qf3+", label: "Left kidney pending" },
-  { notation: "5... Ke6", label: "Neural dial tuned" },
-  { notation: "6. Verify. Qd5+", label: "Link verified" },
-  { notation: "6... Kf6", label: "Emotions installing" },
-  { notation: "7. Checkout. Qg5+", label: "Progress reached 99%" },
-  { notation: "7... Kh8", label: "Zugzwang popup" },
-  { notation: "8. Stay? Qh6", label: "Castled" },
-  { notation: "8... Qxh7+", label: "Leave clicked" },
-  { notation: "9. Fool's mate. Qxh7#", label: "Credits roll" },
-  { notation: "9... Kxh7", label: "Firmware debugged" },
-  { notation: "0–1", label: "Deep Chrome wins" },
-];
 
 export const consent = {
   docId: "DOC_ID: CW-994-INDEMNITY REV 4.2.0",
@@ -848,7 +817,6 @@ export const decay = {
 
 export const tells = [
   "Every trick has a tell. The footer tooltip is one.",
-  "The move log is fake. The chess is fake. The humanity meter is real.",
   "The Cancel button only dodges when the fan is on. The fan is always on.",
   "Deep Chrome's knight moves like a queen because the board is a UI, not a game.",
   "The Accept button unlocks only when the scroll reaches the bottom. The scroll resets only if you leave the box.",
@@ -906,7 +874,6 @@ export const hostile = {
       { selector: ".hud__nav [data-nav='orders']", personality: "knight" },
       { selector: ".hud__nav [data-nav='help']", personality: "knight" },
       { selector: ".hud__nav [data-nav='rook']", personality: "rook" },
-      { selector: "[data-notation-toggle]", personality: "lag" },
     ],
     // Screen 1's Launch uses a bespoke swap routine in 01-name.js: it trades
     // places with Erase ALL on each click attempt, then yields. It is still
@@ -965,7 +932,6 @@ export const hostile = {
     { selector: ".hud__nav [data-nav='rook']", personality: "rook" },
     { selector: ".hud__nav [data-nav='net']", personality: "ghost" },
     { selector: "[data-giveup]", personality: "king" },
-    { selector: "[data-notation-toggle]", personality: "lag" },
     { selector: "[data-cookie-accept]", personality: "shrink" },
     { selector: "[data-cookie-reject]", personality: "ghost" },
     { selector: "[data-net-close]", personality: "ghost" },
@@ -1358,7 +1324,6 @@ export const copy = {
   mascot,
   narrator,
   screens,
-  moveScript,
   consent,
   pawnShop,
   neuralId,

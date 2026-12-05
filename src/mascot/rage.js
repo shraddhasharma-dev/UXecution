@@ -693,7 +693,7 @@ function collectBrickLabels() {
       "button, h1, h2, h3, p, [data-card], .s4-card, .s3-clause, .s7-card",
     );
     for (const el of nodes) {
-      if (el.closest?.(".cw-rage-ui, .mascot, .notation, .toast-stack")) continue;
+      if (el.closest?.(".cw-rage-ui, .mascot, .toast-stack")) continue;
       const text = (el.textContent || "").replace(/\s+/g, " ").trim().toUpperCase();
       if (text.length < 2) continue;
       const label = text.slice(0, 16);

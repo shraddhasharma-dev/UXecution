@@ -34,7 +34,6 @@ function createScreen07() {
     const stage = rootEl.querySelector("[data-stage]");
     stage?.classList.add("is-unlocked");
 
-    api?.logMove?.("½–½", "Threefold repetition");
     api?.toast?.(copy.zugzwang.threefold, "yellow", 7600);
 
     if (cookieTimer) window.clearTimeout(cookieTimer);
@@ -193,8 +192,6 @@ function createScreen07() {
 
   function onLogout() {
     if (!rootEl || !logoutUnlocked) return;
-    api?.logMove?.(copy.moveScript[17].notation, copy.moveScript[17].label);
-    api?.logMove?.(copy.moveScript[18].notation, copy.moveScript[18].label);
     api?.toast?.("Real logout accepted. For the first time today.", "ok", 4200);
     api?.next?.();
   }
@@ -324,7 +321,6 @@ function createScreen07() {
       rootEl.innerHTML = markup();
       rootEl.addEventListener("click", onClick);
 
-      api?.logMove?.("7... Kh8", "Zugzwang popup");
       showNext();
 
       const countEl = rootEl.querySelector("[data-count]");

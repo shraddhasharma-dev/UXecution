@@ -81,8 +81,8 @@ __CHROMEWELL__.reboot()       // reset the run
 - Mouse, trackpad, touch, and keyboard all work.
 - `Tab` + `Enter` / `Space` always activate the focused control. Hostile
   elements may dodge pointer clicks, but keyboard activation is a legal bypass.
-- Everything has a tell. The footer tooltip, the notation log, screen copy, and
-  the tells on screens 6 and 7 are not decoration.
+- Everything has a tell. The footer tooltip, screen copy, and the tells on
+  screens 6 and 7 are not decoration.
 - 50 failed hostile clicks surface an "i give up" option. It costs humanity and
   advances the screen.
 - 60 seconds of inactivity declares a stalemate and jumps to the ending, unless

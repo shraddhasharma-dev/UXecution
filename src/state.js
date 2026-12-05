@@ -17,8 +17,6 @@ export const state = {
   screen: 1,
   /** 100 → 0. Drains on bad clicks, failed CAPTCHAs, tiny mistakes. */
   humanity: HUMANITY_MAX,
-  /** Corner notation log. Aim for 19 entries (Deep Blue–Kasparov, 1997, G6). */
-  moveLog: [],
   /** Global count of clicks the portal has judged. */
   clickFails: 0,
   /** Threefold-repetition tracking: popup kind → times seen. */
@@ -99,19 +97,6 @@ export function restoreHumanity(amount, label = "corporate goodwill") {
   return state.humanity;
 }
 
-/** Append one line to the corner notation log. */
-export function logMove(notation, label = "") {
-  const entry = {
-    n: state.moveLog.length + 1,
-    notation,
-    label,
-    at: Date.now(),
-  };
-  state.moveLog.push(entry);
-  emit("move", entry);
-  return entry;
-}
-
 /** Count a failed click. The "i give up" escape hatch unlocks at 50. */
 export function failClick(label = "bad click") {
   state.clickFails += 1;
@@ -148,7 +133,6 @@ export function setFlag(key, value = true) {
 
 export function resetGame({ countRun = true } = {}) {
   state.humanity = HUMANITY_MAX;
-  state.moveLog = [];
   state.clickFails = 0;
   state.popupCounts = {};
   state.playerName = "";

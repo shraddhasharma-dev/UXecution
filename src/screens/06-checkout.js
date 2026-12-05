@@ -163,10 +163,8 @@ function createScreen06() {
     installTimer = 0;
 
     if (reason === "cancel") {
-      api?.logMove?.("7... Kh8", "Cancel clicked");
       api?.toast?.("Cancel accepted. The exit is this way. It has always been this way.", "yellow", 3600);
     } else {
-      api?.logMove?.(copy.moveScript[12].notation, copy.moveScript[12].label);
       api?.toast?.(copy.checkout.queued, "yellow", 3600);
     }
 

@@ -46,9 +46,6 @@ function createScreen08() {
     collapsed = true;
     clearAuto();
 
-    api?.logMove?.(copy.moveScript[16].notation, copy.moveScript[16].label);
-    api?.logMove?.(copy.moveScript[17].notation, copy.moveScript[17].label);
-    api?.logMove?.(copy.moveScript[18].notation, copy.moveScript[18].label);
     api?.toast?.("GRAVITY.EXE HAS STOPPED RESPONDING.", "red", 5200);
 
     const count = collapseAll(document.body);

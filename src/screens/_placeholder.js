@@ -1,5 +1,5 @@
 import { copy, pick } from "../copy.js";
-import { failClick, logMove, on, state } from "../state.js";
+import { failClick, on, state } from "../state.js";
 import { hit, toast } from "../hud.js";
 import { glitchPulse } from "../fx/text.js";
 
@@ -72,7 +72,7 @@ export function createPlaceholder(screen) {
               <div class="diag__title">SYSTEM DIAGNOSTIC</div>
               <p class="diag__text">
                 Setup build. The real screen lands next. Use these controls to verify the
-                humanity meter, notation log, mascot and corruption states.
+                humanity meter, mascot and corruption states.
               </p>
               <div class="diag__row">
                 <button class="btn btn--sm btn--ghost" type="button" data-drain>−8 humanity</button>
@@ -87,7 +87,6 @@ export function createPlaceholder(screen) {
               </div>
               <div class="kv"><span class="kv__k">HUMANITY</span><span class="kv__v kv__v--cyan" data-kv-humanity>100%</span></div>
               <div class="kv"><span class="kv__k">CLICK FAILS</span><span class="kv__v" data-kv-fails>0</span></div>
-              <div class="kv"><span class="kv__k">MOVES</span><span class="kv__v" data-kv-moves>00 / 19</span></div>
               <div class="kv"><span class="kv__k">SCREEN</span><span class="kv__v kv__v--yellow" data-kv-screen>${pad(screen)} / 08</span></div>
             </div>
 
@@ -124,20 +123,13 @@ export function createPlaceholder(screen) {
     if (!rootEl) return;
     setText("[data-kv-humanity]", `${Math.round(state.humanity)}%`);
     setText("[data-kv-fails]", String(state.clickFails));
-    setText("[data-kv-moves]", `${pad(state.moveLog.length)} / 19`);
     setText("[data-kv-screen]", `${pad(screen)} / 08`);
   }
 
   function drain() {
     hit(8, meta.debugLabel);
-    const script = copy.moveScript[state.moveLog.length];
-    if (script) logMove(script.notation, script.label);
     failClick(meta.debugLabel);
-    toast(
-      script ? `MOVE LOGGED // ${script.notation}` : "MOVE LOG FULL // The board is out of moves.",
-      "magenta",
-      3200,
-    );
+    toast("Humanity drained. The board has notes.", "magenta", 3200);
 
     shame = pick(copy.narrator.shame);
     setText("[data-shame]", shame);

@@ -9,7 +9,6 @@ function createScreen04() {
   let api = null;
   let selected = new Set(["loyalty"]);
   let promoApplied = false;
-  let logged = false;
   let autoTimer = 0;
   const reselectTimers = new Map();
 
@@ -160,11 +159,6 @@ function createScreen04() {
         "warn",
         3800,
       );
-    }
-
-    if (!logged) {
-      logged = true;
-      api?.logMove?.(copy.moveScript[7].notation, copy.moveScript[7].label);
     }
 
     api?.toast?.("Upgrades confirmed. Please report to Neural Link ID.", "ok", 3200);
@@ -340,7 +334,6 @@ function createScreen04() {
       api = screenApi;
       selected = new Set(["loyalty"]);
       promoApplied = false;
-      logged = false;
       reselectTimers.forEach((timer) => clearTimeout(timer));
       reselectTimers.clear();
 

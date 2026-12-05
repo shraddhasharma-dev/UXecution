@@ -18,7 +18,7 @@
 import { on, state } from "../state.js";
 
 const HINT_SELECTOR =
-  "[data-hint], .tell, [class*='-tell'], [class*='tell'], [class*='hint'], .notation__tell, [title*='Tell'], [data-tell]";
+  "[data-hint], .tell, [class*='-tell'], [class*='tell'], [class*='hint'], [title*='Tell'], [data-tell]";
 const CLICKABLE_SELECTOR =
   "button, [role='button'], a[href], canvas, input, [data-track]";
 const IGNORE_SELECTOR =

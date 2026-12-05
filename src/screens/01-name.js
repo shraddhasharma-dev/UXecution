@@ -278,7 +278,6 @@ function createScreen01() {
       button.dataset.hostileYielded = "true";
       button.classList.add("cw-hostile-yielded");
       api?.toast?.(`LAUNCH YIELDED // ${copy.screens[1].launchYield}`, "ok", 4600);
-      api?.logMove?.("1. Launch", "Launch survived the swap");
       return;
     }
 
@@ -315,7 +314,6 @@ function createScreen01() {
         "magenta",
         4000,
       );
-      api?.logMove?.("O-O-O", "Launch glitch-swapped with Erase ALL");
     }, 260);
 
     later(() => {
@@ -331,7 +329,6 @@ function createScreen01() {
     if (name.length < MAX_NAME) name += brick.label;
     state.playerName = name;
     syncNameUi();
-    api?.logMove?.(`N${brick.label.toLowerCase()}`);
     if (!hadName && name.length > 0) {
       api?.cookie?.show?.(1);
     }

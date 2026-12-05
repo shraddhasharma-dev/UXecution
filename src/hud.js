@@ -21,10 +21,6 @@ const LOGO = `
 
 let instance = null;
 
-function pad(n) {
-  return String(n).padStart(2, "0");
-}
-
 function statusFor(humanity) {
   if (humanity < 33) return { key: "deprecated", label: copy.chrome.status.deprecated };
   if (humanity < 66) return { key: "compromised", label: copy.chrome.status.compromised };
@@ -104,30 +100,8 @@ function hudMarkup() {
   <div class="hud__steps" data-steps aria-label="Onboarding progress">${steps}</div>`;
 }
 
-function notationMarkup() {
-  return `
-  <aside class="notation is-collapsed" data-notation aria-label="Chess notation move log">
-    <button type="button" class="notation__toggle" data-notation-toggle aria-expanded="false">
-      <span class="notation__title">${copy.hud.moveLog}</span>
-      <span class="notation__count" data-notation-count>00 / 19</span>
-      <span class="notation__chev" aria-hidden="true">▾</span>
-    </button>
-    <div class="notation__body">
-      <div class="notation__meta">
-        <span>KASPAROV–DEEP BLUE '97</span>
-        <span>19 MOVES</span>
-      </div>
-      <ol class="notation__list" data-notation-list></ol>
-      <div class="notation__empty" data-notation-empty>No moves. The board is waiting.</div>
-      <p class="notation__tell"><strong>TELL:</strong> ${copy.hud.tells}</p>
-    </div>
-  </aside>`;
-}
-
 function createHud(root, api = {}) {
-  const notationRoot = document.getElementById("notation-root");
   root.innerHTML = hudMarkup();
-  if (notationRoot) notationRoot.innerHTML = notationMarkup();
 
   const els = {
     root,
@@ -142,11 +116,6 @@ function createHud(root, api = {}) {
     steps: root.querySelector("[data-steps]"),
     giveUp: root.querySelector("[data-giveup]"),
     mute: root.querySelector("[data-mute]"),
-    notation: notationRoot?.querySelector("[data-notation]"),
-    notationToggle: notationRoot?.querySelector("[data-notation-toggle]"),
-    notationList: notationRoot?.querySelector("[data-notation-list]"),
-    notationEmpty: notationRoot?.querySelector("[data-notation-empty]"),
-    notationCount: notationRoot?.querySelector("[data-notation-count]"),
   };
 
   let lastLost = 0;
@@ -157,14 +126,6 @@ function createHud(root, api = {}) {
   let netKeyHandler = null;
   let netDodged = false;
   const unsubs = [];
-
-  const isMobile = () => window.matchMedia("(max-width: 680px)").matches;
-
-  function setNotationCollapsed(collapsed) {
-    if (!els.notation) return;
-    els.notation.classList.toggle("is-collapsed", collapsed);
-    els.notationToggle?.setAttribute("aria-expanded", String(!collapsed));
-  }
 
   function renderHumanity(initial = false) {
     const humanity = state.humanity;
@@ -330,39 +291,6 @@ function createHud(root, api = {}) {
     });
   }
 
-  function renderLog() {
-    if (!els.notationList) return;
-    const entries = state.moveLog;
-    els.notationCount.textContent = `${pad(entries.length)} / 19`;
-    els.notationEmpty.style.display = entries.length ? "none" : "block";
-    els.notationList.innerHTML = "";
-
-    entries.forEach((entry, index) => {
-      const row = document.createElement("li");
-      row.className = "notation__row";
-      if (index === entries.length - 1) row.classList.add("is-new");
-
-      const notation = document.createElement("span");
-      notation.className = "notation__notation";
-      notation.textContent = entry.notation;
-
-      const label = document.createElement("span");
-      label.className = "notation__label";
-      label.textContent = entry.label;
-
-      row.append(notation, label);
-      els.notationList.appendChild(row);
-    });
-
-    els.notationToggle?.setAttribute(
-      "aria-label",
-      `Move log, ${entries.length} of 19 moves`,
-    );
-
-    const body = els.notation?.querySelector(".notation__body");
-    if (body) body.scrollTop = body.scrollHeight;
-  }
-
   function openNet() {
     const netRoot = document.getElementById("net-root");
     if (!netRoot) return;
@@ -479,14 +407,9 @@ function createHud(root, api = {}) {
   unsubs.push(() => window.removeEventListener("cw:sfx-mute", onMuteChange));
   syncMute();
 
-  els.notationToggle?.addEventListener("click", () => {
-    setNotationCollapsed(!els.notation.classList.contains("is-collapsed"));
-  });
-
   // Subscriptions
   unsubs.push(
     on("humanity", () => renderHumanity(false)),
-    on("move", () => renderLog()),
     on("fail", ({ count }) => {
       if (count >= GIVE_UP_THRESHOLD) {
         setGiveUpVisible(true);
@@ -502,7 +425,6 @@ function createHud(root, api = {}) {
       giveUpAnnounced = false;
       setGiveUpVisible(false);
       renderHumanity(true);
-      renderLog();
       els.warning?.classList.remove("is-visible");
     }),
     on("screen", (screen) => setScreen(screen)),
@@ -510,9 +432,7 @@ function createHud(root, api = {}) {
   );
 
   // Initial paint
-  setNotationCollapsed(isMobile());
   renderHumanity(true);
-  renderLog();
   setScreen(state.screen);
   setGiveUpVisible(state.clickFails >= GIVE_UP_THRESHOLD);
 
@@ -524,13 +444,11 @@ function createHud(root, api = {}) {
     closeNet,
     hit,
     renderHumanity,
-    renderLog,
     destroy() {
       unsubs.forEach((unsubscribe) => unsubscribe());
       unsubs.length = 0;
       if (warningTimer) window.clearTimeout(warningTimer);
       closeNet();
-      if (notationRoot) notationRoot.innerHTML = "";
       root.innerHTML = "";
     },
   };
