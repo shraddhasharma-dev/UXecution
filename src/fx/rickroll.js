@@ -74,8 +74,12 @@ export function openRick(options = {}) {
           data-rick-video
           src="${copy.rickroll.video}"
           playsinline
+          autoplay
           preload="auto"
         ></video>
+        <div class="cw-rick__sound" data-rick-sound hidden>
+          BROWSER MUTED IT // CLICK ANYWHERE FOR FULL VOLUME
+        </div>
         <div class="cw-rick__fallback" data-rick-fallback hidden>
           <strong>${copy.rickroll.fallbackTitle}</strong>
           <span>${copy.rickroll.fallback}</span>
@@ -97,6 +101,7 @@ export function openRick(options = {}) {
 
   const video = el.querySelector("[data-rick-video]");
   const fallback = el.querySelector("[data-rick-fallback]");
+  const soundNote = el.querySelector("[data-rick-sound]");
   const closeButton = el.querySelector("[data-rick-close]");
   let dodges = 0;
   let closing = false;
@@ -111,14 +116,62 @@ export function openRick(options = {}) {
     video.volume = 1;
     video.muted = false;
     video.addEventListener("error", showFallback, { once: true });
-    const attempt = video.play();
-    if (attempt?.catch) {
-      attempt.catch(() => {
-        // Browsers can still refuse full-volume autoplay without a gesture.
-        // Keep the media visible and give the user the native controls.
+
+    const revealSoundNote = () => {
+      if (!soundNote) return;
+      soundNote.hidden = false;
+    };
+
+    const playWithSound = async () => {
+      video.muted = false;
+      video.volume = 1;
+      try {
+        await video.play();
+        if (soundNote) soundNote.hidden = true;
+        return true;
+      } catch {
+        return false;
+      }
+    };
+
+    const playMuted = async () => {
+      video.muted = true;
+      try {
+        await video.play();
+        revealSoundNote();
+        return true;
+      } catch {
         video.controls = true;
-      });
-    }
+        revealSoundNote();
+        return false;
+      }
+    };
+
+    const start = async () => {
+      const sounded = await playWithSound();
+      if (!sounded) await playMuted();
+    };
+
+    start();
+    video.addEventListener("canplay", () => {
+      if (video.paused) start();
+    });
+
+    const unlockSound = () => {
+      if (closing || !video.muted) return;
+      video.muted = false;
+      video.volume = 1;
+      video.play().then(
+        () => {
+          if (soundNote) soundNote.hidden = true;
+        },
+        () => {
+          video.controls = true;
+        },
+      );
+    };
+    el.addEventListener("pointerdown", unlockSound, { capture: true });
+    el.addEventListener("keydown", unlockSound, { capture: true });
   }
 
   const dodge = (event) => {

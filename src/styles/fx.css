@@ -699,6 +699,10 @@
   object-fit: contain;
 }
 
+.cw-rick__fallback[hidden] {
+  display: none;
+}
+
 .cw-rick__fallback {
   position: absolute;
   inset: 0;
@@ -2232,4 +2236,25 @@
   .cw-overload-popup {
     transition: none !important;
   }
+}
+
+.cw-rick__sound {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  z-index: 4;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 18px);
+  padding: 5px 8px;
+  border: 1px solid rgba(226, 249, 52, 0.55);
+  background: rgba(5, 10, 18, 0.94);
+  color: var(--yellow, #e2f934);
+  font-family: var(--font-mono, monospace);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-align: center;
+  pointer-events: none;
+  animation: cw-overload-gauge 0.9s steps(2, end) infinite;
 }
