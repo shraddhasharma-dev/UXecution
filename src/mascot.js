@@ -2,6 +2,7 @@ import { gsap } from "gsap";
 import { copy, pick } from "./copy.js";
 import { on, state } from "./state.js";
 import { prefersReducedMotion, scrambleText } from "./fx/text.js";
+import { gazeOffset, targetCenter } from "./mascot/gaze.js";
 
 const MARKUP = `
 <div class="mascot" data-mood="calm">
@@ -38,8 +39,14 @@ let bubbleHovered = false;
 let clickCount = 0;
 let onPointerMove = null;
 let onPointerLeave = null;
+let onPointerDown = null;
 let onRageChange = null;
 let onRageSay = null;
+let onHostileYield = null;
+let onGamePause = null;
+let onMascotGaze = null;
+let gazeHoldUntil = 0;
+let gazeTimer = 0;
 
 function moodForHumanity(humanity = state.humanity) {
   if (humanity < 33) return "cracked";
@@ -70,8 +77,28 @@ function showBubble() {
   els.bubble.classList.add("is-visible");
 }
 
+function lookAt(target, { hold = 1400 } = {}) {
+  if (!els || !quickX || !quickY || prefersReducedMotion()) return false;
+  const point = target?.getBoundingClientRect ? targetCenter(target) : target;
+  if (!point || !Number.isFinite(point.x) || !Number.isFinite(point.y)) return false;
+
+  const eyeRect = els.eye.getBoundingClientRect();
+  const irisRect = els.iris.getBoundingClientRect();
+  const offset = gazeOffset({ eyeRect, irisRect, target: point });
+  quickX(offset.x);
+  quickY(offset.y);
+  gazeHoldUntil = performance.now() + hold;
+  if (gazeTimer) window.clearTimeout(gazeTimer);
+  gazeTimer = window.setTimeout(() => {
+    gazeTimer = 0;
+    gazeHoldUntil = 0;
+  }, hold);
+  return true;
+}
+
 function followPointer(event) {
   if (!els || !quickX || !quickY) return;
+  if (performance.now() < gazeHoldUntil) return;
   const rect = els.eye.getBoundingClientRect();
   const cx = rect.left + rect.width / 2;
   const cy = rect.top + rect.height / 2;
@@ -186,6 +213,9 @@ export const DeepChrome = {
       els.mascot.dataset.rage = stage;
       if (stage === "furious" || stage === "meltdown") mood("cracked");
       else mood("smug");
+      if (stage === "furious" || stage === "meltdown") {
+        lookAt(document.querySelector("[data-rage-pill]"), { hold: 1700 });
+      }
     };
     onRageSay = (event) => {
       if (!els) return;
@@ -198,9 +228,44 @@ export const DeepChrome = {
           event.detail?.mood ||
           (stage === "furious" || stage === "meltdown" ? "cracked" : "smug"),
       });
+      lookAt(els.bubble, { hold: 1100 });
     };
+    onPointerDown = (event) => {
+      if (!els) return;
+      const target = event.target?.closest?.(
+        "button, a[href], input, select, textarea, [role='button'], .cw-cookie__panel, .cw-catapult__panel, .cw-rick__panel, .toast, .modal, .net-window",
+      );
+      if (!target) return;
+      lookAt(target, { hold: 1500 });
+      if (target.matches("[data-nav='net']")) {
+        window.setTimeout(() => lookAt(document.querySelector(".net-window"), { hold: 1900 }), 40);
+      } else if (target.matches("[data-legal]")) {
+        window.setTimeout(() => lookAt(document.querySelector(".modal"), { hold: 1900 }), 40);
+      }
+    };
+    onHostileYield = (event) => {
+      if (!els) return;
+      lookAt(event.detail?.el, { hold: 1800 });
+    };
+    onGamePause = (event) => {
+      if (!els || !event.detail?.paused) return;
+      const overlay =
+        document.querySelector(".cw-rick__panel") ||
+        document.querySelector(".cw-catapult__target") ||
+        document.querySelector(".cw-cookie__panel");
+      lookAt(overlay, { hold: 2200 });
+    };
+    onMascotGaze = (event) => {
+      if (!els) return;
+      lookAt(event.detail?.target, { hold: event.detail?.hold ?? 1500 });
+    };
+
     window.addEventListener("cw:rage-change", onRageChange);
     window.addEventListener("cw:rage-say", onRageSay);
+    window.addEventListener("pointerdown", onPointerDown, true);
+    window.addEventListener("cw:hostile-yield", onHostileYield);
+    window.addEventListener("cw:game-pause", onGamePause);
+    window.addEventListener("cw:mascot-gaze", onMascotGaze);
 
     if (!prefersReducedMotion()) {
       quickX = gsap.quickTo(els.iris, "x", { duration: 0.28, ease: "power2.out" });
@@ -220,14 +285,27 @@ export const DeepChrome = {
       on("humanity", ({ humanity }) => {
         if (state.screen === 7 || state.screen === 8) return;
         mood(moodForHumanity(humanity));
+        lookAt(
+          document.querySelector("[data-pieces]") || document.querySelector("[data-pct]"),
+          { hold: 900 },
+        );
       }),
       on("reset", () => {
         mood("calm");
         hideBubble();
+        gazeHoldUntil = 0;
       }),
       on("screen", (screen) => {
         if (screen === 7 || screen === 8) mood("cracked");
         else mood(moodForHumanity());
+        window.setTimeout(() => {
+          lookAt(
+            document.querySelector(".step.is-active") ||
+              document.querySelector(".screen__title") ||
+              document.querySelector(".screen__panel"),
+            { hold: 1200 },
+          );
+        }, 50);
       }),
     ];
   },
@@ -241,12 +319,23 @@ export const DeepChrome = {
     currentScramble = null;
     if (onPointerMove) window.removeEventListener("pointermove", onPointerMove);
     if (onPointerLeave) document.removeEventListener("pointerleave", onPointerLeave);
+    if (onPointerDown) window.removeEventListener("pointerdown", onPointerDown, true);
     if (onRageChange) window.removeEventListener("cw:rage-change", onRageChange);
     if (onRageSay) window.removeEventListener("cw:rage-say", onRageSay);
+    if (onHostileYield) window.removeEventListener("cw:hostile-yield", onHostileYield);
+    if (onGamePause) window.removeEventListener("cw:game-pause", onGamePause);
+    if (onMascotGaze) window.removeEventListener("cw:mascot-gaze", onMascotGaze);
+    if (gazeTimer) window.clearTimeout(gazeTimer);
     onPointerMove = null;
     onPointerLeave = null;
+    onPointerDown = null;
     onRageChange = null;
     onRageSay = null;
+    onHostileYield = null;
+    onGamePause = null;
+    onMascotGaze = null;
+    gazeTimer = 0;
+    gazeHoldUntil = 0;
     quickX = null;
     quickY = null;
     if (els) {
@@ -261,6 +350,7 @@ export const DeepChrome = {
   say,
   mood,
   intro,
+  lookAt,
 
   get isMounted() {
     return Boolean(els);
