@@ -594,6 +594,9 @@ function bindDrag(el) {
       duration: reduced() ? 0 : 0.24,
       ease: "power2.out",
       overwrite: "auto",
+      onComplete: () => {
+        if (layer?.isConnected) layer.appendChild(el);
+      },
     });
   };
 
@@ -610,6 +613,7 @@ function bindDrag(el) {
     };
     ensureJogendar();
     el.classList.add("is-dragging");
+    document.body.appendChild(el);
     try {
       el.setPointerCapture?.(event.pointerId);
     } catch {
