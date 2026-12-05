@@ -20,6 +20,17 @@
   <body data-c="0">
     <a class="skip-link" href="#screen">Skip to the onboarding you cannot skip</a>
 
+    <div id="cw-preload" aria-hidden="true" style="position:fixed;left:-99999px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none;">
+      <video
+        data-preload-video
+        src="./rickroll.mp4"
+        muted
+        playsinline
+        preload="auto"
+        tabindex="-1"
+      ></video>
+    </div>
+
     <div class="app-bg" aria-hidden="true"></div>
 
     <header id="hud" class="hud" role="banner"></header>

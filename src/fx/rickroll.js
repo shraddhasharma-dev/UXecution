@@ -16,6 +16,9 @@ import { toast } from "../hud.js";
 
 let active = null;
 let appearances = 0;
+let warmedVideo = null;
+let warmedVideoUrl = null;
+let warmedVideoSource = null;
 let rickrollSpent = false;
 let pendingGotcha = false;
 let initialized = false;
@@ -41,6 +44,37 @@ function closeActive(reason = "closed") {
   el?.remove();
   resume("rickroll");
   resolve?.({ result: reason, appearances });
+}
+
+export function warmRickroll() {
+  if (typeof document === "undefined") return;
+  const url = copy.rickroll.video;
+  if (!url || warmedVideoUrl === url) return;
+  warmedVideoUrl = url;
+
+  if (!warmedVideo) {
+    warmedVideo = document.querySelector("[data-preload-video]") || document.createElement("video");
+    warmedVideo.preload = "auto";
+    warmedVideo.playsInline = true;
+    warmedVideo.muted = true;
+    if (!warmedVideo.isConnected) {
+      warmedVideo.style.cssText =
+        "position:fixed;left:-99999px;top:0;width:1px;height:1px;opacity:0;pointer-events:none;";
+      warmedVideo.tabIndex = -1;
+      warmedVideo.setAttribute("aria-hidden", "true");
+      document.body.appendChild(warmedVideo);
+    }
+  }
+
+    warmedVideo.querySelectorAll("source").forEach((node) => node.remove());
+  warmedVideoSource = document.createElement("source");
+  warmedVideoSource.src = url;
+  warmedVideo.appendChild(warmedVideoSource);
+  try {
+    warmedVideo.load();
+  } catch {
+    // Cache warming is best-effort; normal playback still works.
+  }
 }
 
 export function openRick(options = {}) {
@@ -263,8 +297,6 @@ export function openRick(options = {}) {
       closing = true;
       if (video) {
         video.pause();
-        video.removeAttribute("src");
-        video.load();
       }
     },
   };

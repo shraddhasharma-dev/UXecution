@@ -197,7 +197,9 @@
 }
 
 .cw-cookie__brick.is-breaking {
-  animation: cw-cookie-brick-break 0.46s ease-out both;
+  border-color: rgba(225, 0, 127, 0.9);
+  box-shadow: inset 0 0 18px rgba(225, 0, 127, 0.35);
+  opacity: 0.72;
 }
 
 .cw-cookie--2 .cw-cookie__btn--reject {

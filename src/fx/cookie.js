@@ -290,11 +290,10 @@ function setupBrick(el, activeCookie) {
     if (activeCookie.brickBroken || activeCookie.closing) return;
     activeCookie.brickBroken = true;
     reject.classList.add("is-breaking");
-    spawnCrumbs(reject.getBoundingClientRect(), 10);
     DeepChrome.say(copy.cookie.variants[1].rejectLine, { duration: 4200 });
     activeCookie.close("reject", {
       declined: true,
-      delay: prefersReducedMotion() ? 80 : 480,
+      delay: prefersReducedMotion() ? 60 : 120,
     });
   });
 }
@@ -610,6 +609,10 @@ function showNow(screenId, options = {}) {
         spawnCrumbs(el.getBoundingClientRect(), 18);
         toast(copy.cookie.crumbLine, "ok", 3200);
         finish("accept", { declined: false, delay: reduce ? 60 : 620 });
+        return;
+      }
+      if (screenId === 1) {
+        finish("accept", { declined: false, delay: reduce ? 60 : 180 });
         return;
       }
       finish("accept", { declined: false });

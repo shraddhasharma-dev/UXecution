@@ -17,6 +17,7 @@ import {
   initRickroll,
   isRickOpen,
   openRick,
+  warmRickroll,
 } from "./fx/rickroll.js";
 import {
   closeCatapult,
@@ -407,6 +408,7 @@ function closeLegal() {
 }
 
 function boot() {
+  warmRickroll();
   initDecay();
   initFlowGlitch();
   mountHud(hudRoot, {
