@@ -172,8 +172,8 @@ function go(target, options = {}) {
     module.mount(screenRoot, screenApi(screen));
     currentModule = module;
     scanDecay(screenRoot);
-    if (Math.random() < 0.55) {
-      window.setTimeout(() => triggerFlowGlitch(), 320);
+    if (Math.random() < 0.82) {
+      window.setTimeout(() => triggerFlowGlitch(), 260);
     }
     if (isGamePaused()) {
       window.dispatchEvent(

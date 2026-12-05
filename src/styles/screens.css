@@ -456,6 +456,42 @@
   animation: cw-glitch-band 0.36s steps(2, end) both;
 }
 
+/* Ambient flow glitch: louder purple tear than the one-shot swap veil. */
+.cw-glitch-veil--flow {
+  z-index: 99;
+  background:
+    repeating-linear-gradient(0deg, rgba(180, 80, 255, 0.16) 0 1px, transparent 1px 5px),
+    repeating-linear-gradient(90deg, rgba(255, 45, 149, 0.15) 0 2px, transparent 2px 11px),
+    radial-gradient(circle at 50% 40%, rgba(120, 40, 180, 0.16), transparent 68%);
+  box-shadow: inset 0 0 140px rgba(160, 60, 220, 0.28);
+  filter: saturate(1.45) contrast(1.12);
+  animation-duration: 0.86s;
+}
+
+.cw-glitch-veil--flow::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, transparent 18%, rgba(180, 80, 255, 0.18) 50%, transparent 82%),
+    repeating-linear-gradient(90deg, transparent 0 26px, rgba(255, 45, 149, 0.1) 26px 28px);
+  animation: cw-glitch-purple-wash 0.86s steps(3, end) both;
+  pointer-events: none;
+}
+
+.cw-glitch-veil--flow i {
+  filter: blur(0.2px) saturate(1.7);
+  animation-duration: 0.72s;
+}
+
+@keyframes cw-glitch-purple-wash {
+  0% { opacity: 0; transform: translateX(-2%); }
+  16% { opacity: 1; transform: translateX(3%); }
+  40% { opacity: 0.35; transform: translateX(-4%); }
+  66% { opacity: 0.9; transform: translateX(2%); }
+  100% { opacity: 0; transform: translateX(0); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .cw-glitch-veil {
     animation: none;
