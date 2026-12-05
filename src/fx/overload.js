@@ -484,10 +484,7 @@ function ensureJogendar() {
   jogendarEl.innerHTML = `
     <div class="cw-jogendar__aura"></div>
     <div class="cw-jogendar__body">
-      <span class="cw-jogendar__horn cw-jogendar__horn--l"></span>
-      <span class="cw-jogendar__horn cw-jogendar__horn--r"></span>
-      <span class="cw-jogendar__eye cw-jogendar__eye--l"></span>
-      <span class="cw-jogendar__eye cw-jogendar__eye--r"></span>
+      <img class="cw-jogendar__portrait" src="./devga.jpeg" alt="" aria-hidden="true" />
       <div class="cw-jogendar__mouth" data-jogendar-mouth>
         <span class="cw-jogendar__teeth"></span>
         <span class="cw-jogendar__throat"></span>
