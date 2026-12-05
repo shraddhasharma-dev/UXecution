@@ -1998,9 +1998,9 @@
 .cw-jogendar__body {
   position: absolute;
   left: 50%;
-  bottom: 31px;
+  bottom: -31px;
   width: 118px;
-  height: 130px;
+  height: 190px;
   transform: translateX(-50%) scale(var(--jog-scale));
   transform-origin: 50% 82%;
   background:
@@ -2058,6 +2058,7 @@
   position: absolute;
   left: 50%;
   bottom: 18px;
+  z-index: 3;
   width: 76px;
   height: 34px;
   margin-left: -38px;
@@ -2119,7 +2120,8 @@
 .cw-jogendar__label {
   position: absolute;
   left: 50%;
-  bottom: -1px;
+  bottom: 10px;
+  z-index: 1;
   transform: translateX(-50%);
   display: flex;
   flex-direction: column;
@@ -2133,7 +2135,8 @@
 }
 
 .cw-jogendar__label b {
-  color: #ff3b00;
+  color: #fff;
+  background: rgba(0,0,0,0.55);
   font-size: 8px;
   letter-spacing: 0.18em;
 }
@@ -2215,7 +2218,7 @@
 
   .cw-jogendar__body {
     width: 96px;
-    height: 110px;
+    height: 152px;
   }
 
   .cw-jogendar__say {
@@ -2379,7 +2382,8 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center;
+  object-position: top center;
   border-radius: inherit;
   filter: saturate(1.12) contrast(1.06);
+  z-index: 1;
 }
