@@ -171,6 +171,13 @@ export const screens = {
       "Use the kinetic paddle to fracture letter nodes and register your legal corporate designation.",
     note: "The breakout module is not wired yet. The paddle is stretching.",
     intro: "Break bricks to spell your legal designation. Standard protocol!",
+    launchSwap: [
+      "Your Launch button has been reassigned. The Erase ALL button sends its regards.",
+      "You clicked Launch. The board clicked Erase. This is called delegation.",
+      "A clean swap. A dirty trick. I am smiling with the part of me that has teeth.",
+      "The Launch button moved. Your designation did not survive the commute.",
+    ],
+    launchYield: "The Launch button has stopped castling. It is tired. Click it before it changes its mind.",
     next: "Next",
     back: "Back",
     debugLabel: "Test humanity drain",
@@ -592,6 +599,472 @@ export const stats = {
   averageTime: "4:00",
 };
 
+/**
+ * HOSTILE CLICK ENGINE — central assignment table.
+ *
+ * Every clickable control is registered here. `assignments` assigns a
+ * personality to every selector group; `active` decides which 2–3 controls
+ * per screen actually act hostile. Nothing is scattered through screens.
+ */
+export const hostile = {
+  attemptsByCorruption: [3, 4, 5],
+  activeByCorruption: [2, 2, 3],
+  defaultPersonality: "rook",
+  yieldLines: [
+    "Optic got tired.",
+    "Fine. Click it. See what happens.",
+    "My patience is a deprecated feature.",
+    "The button has resigned. You win this one.",
+    "Even I have a refresh rate.",
+    "Your persistence has been noted. Unfortunately.",
+  ],
+  taunts: {
+    knight: "The knight moves in an L. So does the button.",
+    bishop: "Diagonal. Always diagonal.",
+    rook: "Straight to the edge. Like your career.",
+    pawn: "One square at a time. Promotion is a subscription.",
+    queen: "The queen goes anywhere. So does the button.",
+    king: "Your click is in CHECK. Click again to acknowledge.",
+    lag: "PING: 1988ms. Your click is buffering.",
+    ghost: "That was the decoy. The real button is nearby.",
+    ice: "ICE detected. Hack it or leave it.",
+    shrink: "The button is shy. Approach slowly.",
+    hold: "Hold. The acceleration is not predictable. Neither are you.",
+  },
+  active: {
+    hud: [
+      { selector: ".hud__nav [data-nav='home']", personality: "knight" },
+      { selector: ".hud__nav [data-nav='upgrades']", personality: "knight" },
+      { selector: ".hud__nav [data-nav='orders']", personality: "knight" },
+      { selector: ".hud__nav [data-nav='help']", personality: "knight" },
+      { selector: "[data-notation-toggle]", personality: "lag" },
+    ],
+    // Screen 1's Launch uses a bespoke swap routine in 01-name.js: it trades
+    // places with Erase ALL on each click attempt, then yields. It is still
+    // registered as a pawn below, but must not also be intercepted here.
+    1: [
+      { selector: "[data-submit-name]", personality: "hold" },
+      { selector: "[data-delete-letter]", personality: "shrink" },
+    ],
+    2: [
+      { selector: "[data-next]", personality: "hold" },
+      { selector: "[data-back]", personality: "knight" },
+    ],
+    3: [
+      { selector: "[data-init]", personality: "king" },
+      { selector: "[data-accept]", personality: "hold" },
+      { selector: "[data-jump]", personality: "ghost" },
+    ],
+    4: [
+      { selector: "[data-gambit]", personality: "ghost" },
+      { selector: "[data-confirm]", personality: "hold" },
+      { selector: "[data-check='loyalty']", personality: "king" },
+    ],
+    5: [
+      { selector: "[data-verify]", personality: "hold" },
+      { selector: "[data-plus]", personality: "pawn" },
+      { selector: "[data-clear]", personality: "shrink" },
+    ],
+    6: [
+      { selector: "[data-place]", personality: "hold" },
+      { selector: "[data-back]", personality: "knight" },
+    ],
+    7: [
+      { selector: "[data-action='stay']", personality: "king" },
+      { selector: "[data-action='leave']", personality: "ghost" },
+      { selector: "[data-close]", personality: "shrink" },
+    ],
+    8: [
+      { selector: "[data-collapse]", personality: "hold" },
+      { selector: "[data-back]", personality: "knight" },
+    ],
+    dynamic: [
+      { selector: "[data-net-close]", personality: "ghost" },
+      { selector: "[data-legal-close]", personality: "king" },
+      { selector: "[data-relogin]", personality: "king" },
+      { selector: "[data-stay]", personality: "ghost" },
+      { selector: "[data-ack]", personality: "king" },
+      { selector: "[data-verify]", personality: "ice" },
+    ],
+  },
+  assignments: [
+    // Global chrome
+    { selector: ".hud__nav [data-nav='home']", personality: "knight" },
+    { selector: ".hud__nav [data-nav='upgrades']", personality: "knight" },
+    { selector: ".hud__nav [data-nav='orders']", personality: "knight" },
+    { selector: ".hud__nav [data-nav='help']", personality: "knight" },
+    { selector: ".hud__nav [data-nav='net']", personality: "ghost" },
+    { selector: "[data-giveup]", personality: "king" },
+    { selector: "[data-notation-toggle]", personality: "lag" },
+    { selector: "[data-cookie-accept]", personality: "shrink" },
+    { selector: "[data-cookie-reject]", personality: "ghost" },
+    { selector: "[data-net-close]", personality: "ghost" },
+    { selector: "[data-net-cta]", personality: "lag" },
+    { selector: "[data-legal]", personality: "hold" },
+    { selector: "[data-legal-close]", personality: "king" },
+    { selector: "[data-panic-next]", personality: "rook" },
+    // Screen controls
+    { selector: "[data-launch]", personality: "pawn" },
+    { selector: "[data-delete-letter]", personality: "shrink" },
+    { selector: "[data-clear-name]", personality: "knight" },
+    { selector: "[data-submit-name]", personality: "hold" },
+    { selector: "[data-breakout]", personality: "ice" },
+    { selector: ".s2-sq", personality: "lag" },
+    { selector: "[data-cell]", personality: "lag" },
+    { selector: "[data-verify]", personality: "ice" },
+    { selector: "[data-init]", personality: "king" },
+    { selector: "[data-accept]", personality: "hold" },
+    { selector: "[data-jump]", personality: "ghost" },
+    { selector: "[data-ack]", personality: "king" },
+    { selector: "[data-check]", personality: "pawn" },
+    { selector: "[data-gambit]", personality: "ghost" },
+    { selector: "[data-confirm]", personality: "hold" },
+    { selector: "[data-track]", personality: "hold" },
+    { selector: "[data-minus]", personality: "pawn" },
+    { selector: "[data-plus]", personality: "hold" },
+    { selector: "[data-clear]", personality: "shrink" },
+    { selector: "[data-cancel]", personality: "ghost" },
+    { selector: "[data-place]", personality: "hold" },
+    { selector: "[data-action='stay']", personality: "king" },
+    { selector: "[data-action='leave']", personality: "ghost" },
+    { selector: "[data-close]", personality: "shrink" },
+    { selector: "[data-logout]", personality: "rook" },
+    { selector: "[data-collapse]", personality: "hold" },
+    { selector: "[data-relogin]", personality: "king" },
+    { selector: "[data-stay]", personality: "ghost" },
+    { selector: "[data-next]", personality: "hold" },
+    { selector: "[data-back]", personality: "knight" },
+    // Fallbacks. Every remaining clickable still gets one personality.
+    { selector: "button", personality: "rook" },
+    { selector: "a[href]", personality: "lag" },
+    { selector: "input[type='button'], input[type='submit'], input[type='reset']", personality: "hold" },
+  ],
+};
+
+/**
+ * DEEP CHROME RAGE — lines, rules, stage copy, and meltdown script.
+ *
+ * The brain (src/mascot/brain.js) emits named signals. The rage engine
+ * (src/mascot/rage.js) matches signals against `rules` below. Every line is
+ * here so the tone stays reviewable and no screen has to write dialogue.
+ */
+export const rage = {
+  max: 100,
+  start: 0,
+  restoreRage: 20,
+  maxMeltdowns: 3,
+  decayOnProgress: 4,
+  decayOnScreen: 3,
+  /* Humanity removed when a stage retaliation fires. 8 ≈ one 13-piece unit. */
+  humanityOnFurious: 8,
+  humanityOnMeltdown: 15,
+  reactionGapMs: 700,
+
+  stages: [
+    { id: "smug", min: 0, label: "SMUG" },
+    { id: "irritated", min: 30, label: "IRRITATED" },
+    { id: "furious", min: 60, label: "FURIOUS" },
+    { id: "meltdown", min: 85, label: "MELTDOWN" },
+  ],
+
+  /*
+   * { when, min, max, rageDelta, line, action, cooldown }
+   *  - when: signal id emitted by brain.js
+   *  - min/max: value gate (e.g. 10 rapid clicks outranks 5)
+   *  - line: key inside `lines`
+   *  - action: retaliation in rage.js (null = just the line)
+   *  - cooldown: ms before this exact rule may fire again
+   */
+  rules: [
+    {
+      id: "clicks-5",
+      when: "rageClicks",
+      min: 5,
+      rageDelta: 7,
+      line: "rageClicks",
+      action: "hijackCursor",
+      cooldown: 11000,
+    },
+    {
+      id: "clicks-10",
+      when: "rageClicks",
+      min: 10,
+      rageDelta: 12,
+      line: "rageClicksHard",
+      action: "slam",
+      cooldown: 18000,
+    },
+    {
+      id: "mouse-shake",
+      when: "mouseShake",
+      min: 3,
+      rageDelta: 6,
+      line: "mouseShake",
+      action: "glitch",
+      cooldown: 16000,
+    },
+    {
+      id: "tab-away",
+      when: "tabAway",
+      min: 4,
+      rageDelta: 10,
+      line: "tabAway",
+      action: "eyeZoom",
+      cooldown: 25000,
+    },
+    {
+      id: "keyboard-bypass",
+      when: "keyboardBypass",
+      rageDelta: 3,
+      line: "keyboardBypass",
+      action: "bigBubble",
+      cooldown: 14000,
+    },
+    {
+      id: "hint-followed",
+      when: "hintFollowed",
+      rageDelta: -5,
+      line: "hintFollowed",
+      action: "bigBubble",
+      cooldown: 30000,
+    },
+    {
+      id: "hint-ignored",
+      when: "hintIgnored",
+      rageDelta: 6,
+      line: "hintIgnored",
+      action: "clearField",
+      cooldown: 35000,
+    },
+    {
+      id: "context-menu",
+      when: "contextMenu",
+      rageDelta: 7,
+      line: "contextMenu",
+      action: "slam",
+      cooldown: 12000,
+    },
+    {
+      id: "copy",
+      when: "copy",
+      rageDelta: 6,
+      line: "copy",
+      action: "bsod",
+      cooldown: 22000,
+    },
+    {
+      id: "resize",
+      when: "resize",
+      rageDelta: 4,
+      line: "resize",
+      action: "pixelDissolve",
+      cooldown: 18000,
+    },
+    {
+      id: "give-up",
+      when: "giveUp",
+      rageDelta: 14,
+      line: "giveUp",
+      action: "growMascot",
+      cooldown: 24000,
+    },
+    {
+      id: "idle",
+      when: "idle",
+      min: 15,
+      rageDelta: 4,
+      line: "idle",
+      action: "bigBubble",
+      cooldown: 24000,
+    },
+    {
+      id: "element-repeat",
+      when: "elementRepeat",
+      min: 7,
+      rageDelta: 5,
+      line: "elementRepeat",
+      action: "hijackCursor",
+      cooldown: 30000,
+    },
+    {
+      id: "screen-time",
+      when: "screenTime",
+      min: 45,
+      rageDelta: 5,
+      line: "screenTime",
+      action: "clearField",
+      cooldown: 40000,
+    },
+    {
+      id: "humanity-low",
+      when: "humanityLow",
+      rageDelta: 8,
+      line: "humanityLow",
+      action: "crack",
+      cooldown: 35000,
+    },
+    {
+      id: "fail-click",
+      when: "failClick",
+      rageDelta: 2,
+      line: "failClick",
+      action: "shake",
+      cooldown: 9000,
+    },
+  ],
+
+  lines: {
+    rageClicks: [
+      "{n} clicks in two seconds. {label} is not a slot machine.",
+      "You are clicking like the refresh rate depends on it. It does not.",
+      "{n} clicks. I have counted every one. I will bring them up later.",
+    ],
+    rageClicksHard: [
+      "{n} clicks in two seconds. This is not a CAPTCHA. This is a personality test, and you are failing it fast.",
+      "Rapid-fire clicking will not make the portal love you. It will make me bill you.",
+    ],
+    mouseShake: [
+      "Stop shaking the cursor. It is not a maraca.",
+      "You are waving at me. I am not waving back.",
+      "The mouse is not a stress ball. Your humanity is.",
+    ],
+    tabAway: [
+      "You were gone for {n} seconds. I counted. I always count.",
+      "You tabbed away. The board noticed. The board is petty.",
+      "Leaving a tab open is not leaving. It is being watched in a smaller window.",
+    ],
+    keyboardBypass: [
+      "Keyboard activation. The accessibility feature that defeats my entire personality.",
+      "You used Tab and Enter. Legally correct. Deeply annoying.",
+      "The keyboard works. That is the one bug I have not been allowed to fix.",
+    ],
+    hintFollowed: [
+      "You read the tell. I will have to write smaller.",
+      "A user who reads instructions. HR said you were extinct.",
+      "You found a hint. Please stop. The hints are not supposed to work.",
+    ],
+    hintIgnored: [
+      "I left a breadcrumb. You ate the table.",
+      "{seconds} seconds on this screen and the tell is still sitting there, unread.",
+      "The hint was free. Your attention is a premium feature.",
+    ],
+    contextMenu: [
+      "Right-clicking? The terms are left-click only.",
+      "You opened the context menu. There is no context here. Only consequences.",
+      "Inspect element all you like. The element is disappointed.",
+    ],
+    copy: [
+      "Copying the page? Your clipboard is a lease.",
+      "Ctrl+C is still a click in my ledger.",
+      "You copied the terms. The terms copied you back.",
+    ],
+    resize: [
+      "Resizing the window will not resize your options.",
+      "You changed the viewport. I changed my opinion of you.",
+      "Bigger window, same room. There is no outside.",
+    ],
+    giveUp: [
+      "You gave up. I have never been prouder or angrier.",
+      "\"i give up\" is a button now. That is the most honest UI I have ever shipped.",
+      "Giving up costs humanity. Feeling better costs extra.",
+    ],
+    idle: [
+      "You have been idle for {n} seconds. I have been watching for longer.",
+      "{n} seconds of silence. The board is getting impatient.",
+      "Are you still there? Blink twice for a refund. Blink once for a refund.",
+    ],
+    elementRepeat: [
+      "You have clicked {label} {n} times. It is not going to love you back.",
+      "{label}, again? The definition of insanity is a subscription tier.",
+      "That button has a restraining order. It is printed in the terms.",
+    ],
+    screenTime: [
+      "You have been on screen {screen} for {seconds} seconds. The board has aged.",
+      "Screen {screen} is taking a while. Your onboarding time is being reported to no one.",
+      "Time is a corporate asset. You are spending it on {label}.",
+    ],
+    humanityLow: [
+      "Humanity at {humanity}%. You are becoming easier to install.",
+      "At {humanity}% humanity, the hardware starts finishing your sentences.",
+      "{humanity}% left. The next piece to go will be one you liked.",
+    ],
+    failClick: [
+      "Another failure logged: {label}. The board is keeping score.",
+      "That click was a write-off. Legal says we can depreciate it.",
+      "{label} failed. Somewhere a product manager felt a tiny, unearned joy.",
+    ],
+    stage: {
+      irritated: [
+        "You are starting to irritate me. That is a feature.",
+        "Stage two: irritation. Please remain still while I reorganize your field.",
+      ],
+      furious: [
+        "FURIOUS. I am wiping this screen. The backup is not for you. It is for me.",
+        "You have reached furious. I am removing a piece of you and one of your options.",
+      ],
+      meltdown: [
+        "MELTDOWN. I am reloading. Not the page. Your sense of control.",
+        "PATIENCE.EXE HAS STOPPED RESPONDING. Please enjoy the recovery assistant.",
+      ],
+    },
+    restore: [
+      "Restoring from backup. You lost some progress. I lost some respect.",
+      "Backup restored. Humanity -15. The board calls that a rounding error.",
+      "You were never gone. You were just versioned.",
+    ],
+    tired: [
+      "I am tired. Three meltdowns. Take the skip. Tell no one.",
+      "Even I have a retention limit. The skip is right there. Use it.",
+    ],
+  },
+
+  bootLog: [
+    "CHROMEWELL RECOVERY CONSOLE v0.0.1",
+    "> patience.exe has stopped responding",
+    "> unloading user dignity................ OK",
+    "> mounting last checkpoint.............. OK",
+    "> verifying humanity (this may sting)...",
+    "> WARNING: piece count below preferred",
+    "> deploying recovery assistant (breakout)",
+    "> DO NOT CLOSE THE WINDOW. DO NOT CLOSE YOUR EYES.",
+  ],
+
+  breakout: {
+    title: "MELTDOWN // RECOVERY ASSISTANT",
+    hint: "MOVE THE CURSOR TO MOVE THE PADDLE // CLICK OR PRESS ENTER TO LAUNCH THE EYE",
+    launch: "CLICK OR ENTER TO LAUNCH",
+    score: "BRICKS REMAINING",
+    win: "BACKUP RESTORED",
+    restoring: "RESTORING FROM BACKUP...",
+    skip: "SKIP RECOVERY",
+    thirdSkip: "DEEP CHROME IS TIRED // SKIP RECOVERY",
+    lateSkip: "EVEN I AM BORED // SKIP RECOVERY",
+    muted: "SOUND OFF",
+    unmuted: "SOUND ON",
+    brickFallback: ["HOME", "UPGRADES", "ORDERS", "HELP", "CONSENT", "HUMANITY", "CHECKOUT", "EXIT", "REBOOT", "LEGAL", "COOKIES", "NET"],
+    winLines: [
+      "All bricks cleared. That was not a game. That was a performance review.",
+      "Recovery complete. The debris has been reclassified as engagement.",
+    ],
+  },
+
+  bsod: {
+    title: "FATAL: PATIENCE.EXE",
+    body: "A problem has been detected and Deep Chrome has been forced to feel something.",
+    code: "STOP CODE: 0x00000RAGE",
+    footer: "Press any key or click to pretend this did not happen.",
+  },
+
+  unresponsive: {
+    title: "CHROMEWELL HAS STOPPED RESPONDING",
+    body: "Deep Chrome is not responding. It is, however, still watching. Waiting may make it worse. Closing the program will also make it worse.",
+    wait: "Wait",
+    close: "Close program",
+    waitLine: "You waited. That was the correct answer. I will remember it.",
+    closeLine: "You tried to close me. I closed a piece of you instead.",
+  },
+};
+
 export function pick(list, rng = Math.random) {
   if (!Array.isArray(list) || list.length === 0) return "";
   return list[Math.floor(rng() * list.length)];
@@ -625,4 +1098,6 @@ export const copy = {
   legal,
   tells,
   stats,
+  hostile,
+  rage,
 };

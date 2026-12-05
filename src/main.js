@@ -7,6 +7,7 @@ import { copy, pick } from "./copy.js";
 import { DeepChrome } from "./mascot.js";
 import { hit, mountHud, toast } from "./hud.js";
 import { initCorruption } from "./fx/corruption.js";
+import { activateHostiles, destroyHostiles, initHostileObserver } from "./fx/hostile.js";
 import { stop as stopPhysics } from "./fx/physics.js";
 import { prefersReducedMotion } from "./fx/text.js";
 import {
@@ -109,6 +110,7 @@ function go(target, options = {}) {
 
   const previous = currentModule;
   previous?.unmount?.();
+  destroyHostiles(screenRoot);
   stopPhysics();
   gsap.killTweensOf(screenRoot);
   screenRoot.innerHTML = "";
@@ -120,6 +122,7 @@ function go(target, options = {}) {
   try {
     module.mount(screenRoot, screenApi(screen));
     currentModule = module;
+    activateHostiles(screenRoot, { screen });
   } catch (error) {
     renderPanic(error, screen);
   }
@@ -242,6 +245,23 @@ function wireState() {
   });
 }
 
+function wireHostiles() {
+  window.addEventListener("cw:hostile-fail", (event) => {
+    const { amount = 1, label = "hostile click" } = event.detail || {};
+    hit(amount, label);
+  });
+
+  window.addEventListener("cw:hostile-toast", (event) => {
+    const { message, tone = "cyan", ttl = 3200 } = event.detail || {};
+    toast(message, tone, ttl);
+  });
+
+  window.addEventListener("cw:hostile-say", (event) => {
+    const { message } = event.detail || {};
+    if (message) DeepChrome.say(message, { duration: 4200, mood: "smug" });
+  });
+}
+
 function wireActivity() {
   const reset = () => resetIdle();
   ["pointerdown", "keydown", "touchstart", "wheel", "scroll"].forEach((event) => {
@@ -306,8 +326,11 @@ function closeLegal() {
 function boot() {
   initCorruption();
   mountHud(hudRoot, { go, giveUp });
+  activateHostiles(hudRoot, { screen: "hud", max: 5 });
+  initHostileObserver();
   DeepChrome.mount(mascotRoot);
   wireState();
+  wireHostiles();
   wireActivity();
   wireLegal();
 
