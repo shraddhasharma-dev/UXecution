@@ -33,6 +33,7 @@ let arm = null;
 let hand = null;
 let censor = null;
 let whirr = null;
+let emoji = null;
 let soundButton = null;
 let eyeEl = null;
 let irisEl = null;
@@ -175,6 +176,7 @@ export function setGestureMode(mode) {
   if (!["censored", "raw", "off"].includes(mode)) return GESTURE_MODE;
   GESTURE_MODE = mode;
   if (censor) censor.style.display = mode === "raw" ? "none" : "";
+  if (emoji) emoji.style.display = mode === "censored" ? "none" : "";
   return GESTURE_MODE;
 }
 
@@ -201,6 +203,7 @@ export function flipOff(target = null) {
   panel.classList.add("is-open");
   panel.setAttribute("aria-hidden", "false");
   if (censor) censor.style.display = GESTURE_MODE === "raw" ? "none" : "";
+  if (emoji) emoji.style.display = GESTURE_MODE === "censored" ? "none" : "";
   showWhirr();
   playWhirr();
 
@@ -236,7 +239,7 @@ function onPointerMove(event) {
 function isIgnoredTarget(el) {
   return Boolean(
     el?.closest?.(
-      ".mascot, .cw-cookie, .cw-catapult, .cw-rick, .cw-rage-ui, .toast-stack, [data-cw-ui]",
+      ".mascot, .cw-cookie, .cw-catapult, .cw-rick, .cw-rage-ui, .toast-stack, .cw-overload-layer, .cw-overload-popup, .cw-overload-debug, .cw-jogendar, [data-overload='ignore'], [data-cw-ui]",
     ),
   );
 }
@@ -250,6 +253,7 @@ function onClick(event) {
   // control inside an ignored overlay; only fresh interactions count.
   if (event.target?.closest?.(".cw-rick")) return;
   if (isIgnoredTarget(el)) return;
+  if (event.target?.closest?.(".cw-overload-popup, .cw-jogendar, .cw-overload-layer")) return;
   lastClickTarget = el;
 
   const now = performance.now();
@@ -271,7 +275,13 @@ function onKeyDown(event) {
   const active = document.activeElement;
   if (!active?.matches?.("[data-hostile]")) return;
   // A keyboard close inside an overlay is dismissal, not a hostile bypass.
-  if (active.closest?.(".cw-rick, .cw-cookie, .cw-catapult, .cw-rage-ui")) return;
+  if (
+    active.closest?.(
+      ".cw-rick, .cw-cookie, .cw-catapult, .cw-rage-ui, .cw-overload-layer, .cw-overload-popup, .cw-overload-debug, .cw-overload-chat, .cw-overload-lock, .cw-overload-crt, .cw-overload-slow, .cw-jogendar, [data-overload='ignore'], [data-cw-ui]",
+    )
+  ) {
+    return;
+  }
   flipOff(active);
 }
 
@@ -328,6 +338,9 @@ export function initGestures() {
           <g data-gesture-hand>
             <rect x="140" y="82" width="26" height="22" rx="6" fill="#123240" stroke="#00e5ff" stroke-width="1.5"/>
             <rect x="158" y="66" width="10" height="50" rx="5" fill="#123240" stroke="#00e5ff" stroke-width="1.5"/>
+            <g data-gesture-emoji>
+              <text x="158" y="67" font-size="34">🖕🏻</text>
+            </g>
             <g data-gesture-censor>
               <rect x="144" y="58" width="38" height="28" fill="#050a12" stroke="#e2f934" stroke-dasharray="2 2"/>
               <rect x="147" y="61" width="5" height="5" fill="#e2f934" opacity="0.75"/>
@@ -349,6 +362,7 @@ export function initGestures() {
   arm = body.querySelector("[data-gesture-arm-inner]");
   hand = body.querySelector("[data-gesture-hand]");
   censor = body.querySelector("[data-gesture-censor]");
+  emoji = body.querySelector("[data-gesture-emoji]");
   whirr = body.querySelector("[data-gesture-whirr]");
   soundButton = body.querySelector("[data-gesture-sound]");
   eyeEl = mascot.querySelector("[data-eye]");
@@ -391,6 +405,7 @@ export function destroyGestures() {
   arm = null;
   hand = null;
   censor = null;
+  emoji = null;
   whirr = null;
   soundButton = null;
   eyeEl = null;

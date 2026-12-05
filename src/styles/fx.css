@@ -2416,3 +2416,8 @@
   filter: saturate(1.12) contrast(1.06);
   z-index: 1;
 }
+
+.mascot__gesture-emoji {
+  pointer-events: none;
+  dominant-baseline: auto;
+}
