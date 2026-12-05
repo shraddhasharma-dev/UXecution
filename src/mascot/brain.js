@@ -173,6 +173,7 @@ export function createBrain({ onSignal } = {}) {
     if (event.key !== "Enter" && event.key !== " " && event.key !== "Spacebar") return;
     const el = document.activeElement;
     if (!el || !el.matches?.("[data-hostile]") || el.disabled) return;
+    if (el.closest?.("[data-mute]")) return;
     emit("keyboardBypass", 1, { label: labelOf(el) });
   }
 

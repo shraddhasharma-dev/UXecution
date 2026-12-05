@@ -168,6 +168,8 @@ function isIgnored(el) {
   // Rage overlays own their own interactions (dialogs, boot log, breakout).
   // The hostile engine must never register or dodge them.
   if (el.closest(".cw-rage-ui, .cw-breakout, [data-cw-rage-ui]")) return true;
+  // The mute control is a safety valve. It must always work.
+  if (el.closest("[data-mute]")) return true;
   if (el.getAttribute("aria-hidden") === "true") return true;
   return false;
 }

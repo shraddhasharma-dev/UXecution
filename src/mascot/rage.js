@@ -273,6 +273,18 @@ export function clearTransientEffects() {
   effectTimers.forEach((id) => window.clearTimeout(id));
   effectTimers.clear();
   document.body.classList.remove("cw-hide-cursor");
+  document
+    .querySelectorAll(".cw-rage-shake, .cw-rage-slam")
+    .forEach((el) => el.classList.remove("cw-rage-shake", "cw-rage-slam"));
+  document
+    .querySelectorAll(".cw-rage-cleared")
+    .forEach((el) => el.classList.remove("cw-rage-cleared"));
+  document.querySelector(".mascot__bubble")?.classList.remove("is-rage");
+  const mascot = document.querySelector(".mascot");
+  if (mascot) {
+    gsap.killTweensOf(mascot);
+    gsap.set(mascot, { clearProps: "transform" });
+  }
   gsap.set("#screen", { clearProps: "clipPath,filter" });
 }
 
@@ -602,9 +614,13 @@ function bsod() {
       <p class="cw-rage-bsod__foot">${data.footer}</p>
     </div>`;
   const entry = track(el);
-  const close = () => release(entry);
+  const onKey = () => close();
+  const close = () => {
+    window.removeEventListener("keydown", onKey);
+    release(entry);
+  };
   el.addEventListener("click", close);
-  window.addEventListener("keydown", close, { once: true });
+  window.addEventListener("keydown", onKey, { once: true });
   schedule(close, 3600);
   tone(70, 0.4, "square", 0.025);
 }
@@ -1192,6 +1208,12 @@ async function startMeltdown() {
   } catch (error) {
     console.warn("[chromewell] meltdown sequence failed", error);
     clearTransientEffects();
+    try {
+      hooks.restore?.(checkpoint);
+    } catch {
+      // The screen may already be gone; recovery is best-effort.
+    }
+    setRage(copy.rage.restoreRage, { silent: true });
     busy = false;
   }
 }
