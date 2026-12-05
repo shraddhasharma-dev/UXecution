@@ -454,6 +454,11 @@ function boot() {
       setMode: setGestureMode,
     },
     glitch: triggerFlowGlitch,
+    mascot: {
+      lookAt: DeepChrome.lookAt,
+      roamTo: DeepChrome.roamTo,
+      roamHome: DeepChrome.roamHome,
+    },
     snapshot: debugSnapshot,
     rage: getRageSnapshot,
     setRage,

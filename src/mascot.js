@@ -2,7 +2,7 @@ import { gsap } from "gsap";
 import { copy, pick } from "./copy.js";
 import { on, state } from "./state.js";
 import { prefersReducedMotion, scrambleText } from "./fx/text.js";
-import { gazeOffset, targetCenter } from "./mascot/gaze.js";
+import { gazeOffset, roamPosition, targetCenter } from "./mascot/gaze.js";
 
 const MARKUP = `
 <div class="mascot" data-mood="calm">
@@ -47,6 +47,12 @@ let onGamePause = null;
 let onMascotGaze = null;
 let gazeHoldUntil = 0;
 let gazeTimer = 0;
+let roamOn = false;
+let roamIdleTimer = 0;
+let lastRoamAt = 0;
+let onResize = null;
+
+const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
 
 function moodForHumanity(humanity = state.humanity) {
   if (humanity < 33) return "cracked";
@@ -75,6 +81,96 @@ function hideBubble() {
 function showBubble() {
   if (!els) return;
   els.bubble.classList.add("is-visible");
+}
+
+function mascotSize() {
+  if (!els) return { width: 70, height: 110 };
+  return { width: els.mascot.offsetWidth || 70, height: els.mascot.offsetHeight || 110 };
+}
+
+function homePoint() {
+  const size = mascotSize();
+  const mobile = window.matchMedia?.("(max-width: 680px)").matches;
+  return {
+    x: mobile ? 10 : 18,
+    y: Math.max(12, window.innerHeight - size.height - (mobile ? 58 : 62)),
+  };
+}
+
+function enableRoaming() {
+  if (roamOn || !els || prefersReducedMotion()) return false;
+  roamOn = true;
+  els.mascot.classList.add("is-roaming");
+  const rect = els.mascot.getBoundingClientRect();
+  gsap.set(els.mascot, {
+    left: rect.left,
+    top: rect.top,
+    bottom: "auto",
+    right: "auto",
+    x: 0,
+    y: 0,
+  });
+  return true;
+}
+
+function scheduleWander() {
+  if (roamIdleTimer) window.clearTimeout(roamIdleTimer);
+  roamIdleTimer = 0;
+  if (!roamOn || prefersReducedMotion()) return;
+  roamIdleTimer = window.setTimeout(() => {
+    roamIdleTimer = 0;
+    if (!els) return;
+    if (document.querySelector(".cw-cookie, .cw-catapult, .cw-rick")) {
+      scheduleWander();
+      return;
+    }
+    const size = mascotSize();
+    const zones = [
+      { x: 18, y: 140 },
+      { x: window.innerWidth - size.width - 18, y: 150 },
+      { x: 18, y: window.innerHeight - size.height - 120 },
+      { x: window.innerWidth - size.width - 18, y: window.innerHeight - size.height - 120 },
+      { x: window.innerWidth * 0.5 - size.width / 2, y: window.innerHeight * 0.45 },
+    ];
+    roamToPoint(pick(zones), { force: true, duration: 0.7 });
+  }, 4200 + Math.random() * 2600);
+}
+
+function roamToPoint(point, { force = false, duration = 0.55 } = {}) {
+  if (!els || prefersReducedMotion()) return false;
+  if (!enableRoaming()) return false;
+  const now = performance.now();
+  if (!force && now - lastRoamAt < 400) return false;
+  lastRoamAt = now;
+
+  const size = mascotSize();
+  const x = clamp(point.x, 12, Math.max(12, window.innerWidth - size.width - 12));
+  const y = clamp(point.y, 12, Math.max(12, window.innerHeight - size.height - 12));
+  els.mascot.classList.toggle("is-right", x + size.width / 2 > window.innerWidth / 2);
+
+  gsap.to(els.mascot, {
+    left: x,
+    top: y,
+    duration,
+    ease: "power3.out",
+    overwrite: "auto",
+  });
+  scheduleWander();
+  return true;
+}
+
+function roamTo(target, options = {}) {
+  if (!target || target.closest?.(".mascot")) return false;
+  const rect = target.getBoundingClientRect?.();
+  if (!rect || rect.width < 2 || rect.height < 2) return false;
+  const pos = roamPosition({
+    targetRect: rect,
+    viewport: { width: window.innerWidth, height: window.innerHeight },
+    size: mascotSize(),
+    padding: 12,
+    gap: 20,
+  });
+  return roamToPoint(pos, options);
 }
 
 function lookAt(target, { hold = 1400 } = {}) {
@@ -214,7 +310,9 @@ export const DeepChrome = {
       if (stage === "furious" || stage === "meltdown") mood("cracked");
       else mood("smug");
       if (stage === "furious" || stage === "meltdown") {
-        lookAt(document.querySelector("[data-rage-pill]"), { hold: 1700 });
+        const ragePill = document.querySelector("[data-rage-pill]");
+        lookAt(ragePill, { hold: 1700 });
+        roamTo(ragePill);
       }
     };
     onRageSay = (event) => {
@@ -237,6 +335,7 @@ export const DeepChrome = {
       );
       if (!target) return;
       lookAt(target, { hold: 1500 });
+      roamTo(target);
       if (target.matches("[data-nav='net']")) {
         window.setTimeout(() => lookAt(document.querySelector(".net-window"), { hold: 1900 }), 40);
       } else if (target.matches("[data-legal]")) {
@@ -246,6 +345,7 @@ export const DeepChrome = {
     onHostileYield = (event) => {
       if (!els) return;
       lookAt(event.detail?.el, { hold: 1800 });
+      roamTo(event.detail?.el);
     };
     onGamePause = (event) => {
       if (!els || !event.detail?.paused) return;
@@ -254,10 +354,12 @@ export const DeepChrome = {
         document.querySelector(".cw-catapult__target") ||
         document.querySelector(".cw-cookie__panel");
       lookAt(overlay, { hold: 2200 });
+      roamTo(overlay, { force: true });
     };
     onMascotGaze = (event) => {
       if (!els) return;
       lookAt(event.detail?.target, { hold: event.detail?.hold ?? 1500 });
+      roamTo(event.detail?.target);
     };
 
     window.addEventListener("cw:rage-change", onRageChange);
@@ -274,6 +376,14 @@ export const DeepChrome = {
       onPointerLeave = () => resetGaze();
       window.addEventListener("pointermove", onPointerMove, { passive: true });
       document.addEventListener("pointerleave", onPointerLeave);
+      onResize = () => {
+        if (!roamOn || !els) return;
+        const rect = els.mascot.getBoundingClientRect();
+        roamToPoint({ x: rect.left, y: rect.top }, { force: true, duration: 0.2 });
+      };
+      window.addEventListener("resize", onResize, { passive: true });
+      enableRoaming();
+      scheduleWander();
     }
 
     els.eye.addEventListener("click", onEyeClick);
@@ -282,29 +392,31 @@ export const DeepChrome = {
     els.bubble.addEventListener("pointerleave", onBubbleLeave);
 
     unsubs = [
-      on("humanity", ({ humanity }) => {
+      on("humanity", ({ humanity, delta }) => {
         if (state.screen === 7 || state.screen === 8) return;
         mood(moodForHumanity(humanity));
-        lookAt(
-          document.querySelector("[data-pieces]") || document.querySelector("[data-pct]"),
-          { hold: 900 },
-        );
+        const meter =
+          document.querySelector("[data-pieces]") || document.querySelector("[data-pct]");
+        lookAt(meter, { hold: 900 });
+        if (delta < 0) roamTo(meter);
       }),
       on("reset", () => {
         mood("calm");
         hideBubble();
         gazeHoldUntil = 0;
+        if (roamOn) roamToPoint(homePoint(), { force: true, duration: 0.4 });
+        scheduleWander();
       }),
       on("screen", (screen) => {
         if (screen === 7 || screen === 8) mood("cracked");
         else mood(moodForHumanity());
         window.setTimeout(() => {
-          lookAt(
+          const target =
             document.querySelector(".step.is-active") ||
-              document.querySelector(".screen__title") ||
-              document.querySelector(".screen__panel"),
-            { hold: 1200 },
-          );
+            document.querySelector(".screen__title") ||
+            document.querySelector(".screen__panel");
+          lookAt(target, { hold: 1200 });
+          roamTo(target, { force: true });
         }, 50);
       }),
     ];
@@ -325,7 +437,13 @@ export const DeepChrome = {
     if (onHostileYield) window.removeEventListener("cw:hostile-yield", onHostileYield);
     if (onGamePause) window.removeEventListener("cw:game-pause", onGamePause);
     if (onMascotGaze) window.removeEventListener("cw:mascot-gaze", onMascotGaze);
+    if (onResize) window.removeEventListener("resize", onResize);
     if (gazeTimer) window.clearTimeout(gazeTimer);
+    if (roamIdleTimer) window.clearTimeout(roamIdleTimer);
+    roamIdleTimer = 0;
+    roamOn = false;
+    lastRoamAt = 0;
+    onResize = null;
     onPointerMove = null;
     onPointerLeave = null;
     onPointerDown = null;
@@ -341,6 +459,11 @@ export const DeepChrome = {
     if (els) {
       gsap.killTweensOf(els.iris);
       gsap.killTweensOf(els.eye);
+      gsap.killTweensOf(els.mascot);
+      els.mascot.classList.remove("is-roaming", "is-right");
+      gsap.set(els.mascot, {
+        clearProps: "left,top,bottom,right,x,y,position",
+      });
     }
     els = null;
     if (rootEl) rootEl.innerHTML = "";
@@ -351,6 +474,8 @@ export const DeepChrome = {
   mood,
   intro,
   lookAt,
+  roamTo,
+  roamHome: () => roamToPoint(homePoint(), { force: true }),
 
   get isMounted() {
     return Boolean(els);

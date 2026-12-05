@@ -1467,3 +1467,41 @@
   }
 }
 
+
+/* --------------------------------------------------------------------------
+   Roaming proctor eye
+   -------------------------------------------------------------------------- */
+
+.mascot.is-roaming {
+  z-index: 86;
+  pointer-events: none;
+}
+
+.mascot.is-roaming .mascot__body {
+  pointer-events: auto;
+}
+
+.mascot.is-roaming .mascot__bubble {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 10px);
+  margin: 0;
+  max-width: min(300px, calc(100vw - 24px));
+}
+
+.mascot.is-roaming.is-right .mascot__bubble {
+  left: auto;
+  right: 0;
+}
+
+.mascot.is-roaming.is-right .mascot__bubble::after {
+  left: auto;
+  right: -6px;
+  transform: rotate(135deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mascot.is-roaming {
+    transform: none !important;
+  }
+}
