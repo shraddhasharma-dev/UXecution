@@ -325,6 +325,7 @@ function createScreen04() {
 
     state.upgrades = [...selected];
     state.kidneyPending = promoApplied;
+    state.extraWarranties = metaWarranties;
 
     if (promoApplied) api?.hit?.(3, "left kidney pending");
 
