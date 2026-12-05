@@ -20,7 +20,7 @@ export const chrome = {
     { id: "upgrades", label: "Upgrades" },
     { id: "orders", label: "Orders" },
     { id: "help", label: "Help" },
-    { id: "rook", label: "Rook-roll", isRook: true },
+    { id: "rook", label: "Support", isRook: true },
     { id: "net", label: "NET", isNet: true },
   ],
   footer: "© Chromewell. Limb is final. No refunds.",
@@ -60,11 +60,11 @@ export const hud = {
   capacity: "CAPACITY",
   units: "UNITS",
   giveUp: "i give up",
-  giveUpTitle: "Costs humanity. Skips the screen. Do not tell the board.",
-  warning: "HUMANITY LOSS DETECTED",
-  check: "YOUR HUMANITY IS IN CHECK",
-  checkmate: "HUMANITY CHECKMATED",
-  promotion: "PAWN PROMOTED // PREMIUM SUBSCRIPTION",
+  giveUpTitle: "Costs humanity. Skips the screen. Do not ask for mercy.",
+  warning: "CRITICAL FAILURE",
+  check: "BIOMETRIC READINESS CRITICAL. STOP CLICKING WRONG THINGS.",
+  checkmate: "HUMANITY TERMINATED // 0%",
+  promotion: "TIER UPGRADE // MANDATORY SUBSCRIPTION",
   steps: [
     { n: "01", label: "NAME" },
     { n: "02", label: "HUMAN" },
@@ -75,7 +75,7 @@ export const hud = {
     { n: "07", label: "EXIT" },
     { n: "08", label: "ENDING" },
   ],
-  pieces: ["♟", "♞", "♝", "♜", "♛", "♚", "♝", "♞", "♟", "♛", "♜", "♚", "♛"],
+  pieces: ["◆", "◈", "◉", "⬡", "◆", "◈", "◉", "⬡", "◆", "◈", "◉", "⬡", "◆"],
 };
 
 export const mascot = {
@@ -132,32 +132,32 @@ export const mascot = {
 
 export const narrator = {
   fail: [
-    "Humanity is just a deprecated feature.",
-    "That was a perfectly good click. Wasted.",
-    "Your cursor has been reported to HR.",
-    "The board remembers. The board always remembers.",
-    "Somewhere, a product manager is smiling.",
-    "You are 3% of users. Statistically, you are also the problem.",
-    "This is not a bug. It is a retention strategy.",
-    "A tiny mistake. A permanent record.",
-    "The terms have been updated to reflect your failure.",
-    "Please try again. Please try again. Please try again.",
+    "STOP CLICKING THAT. ARE YOU BLIND?",
+    "WRONG AGAIN. DO YOU EVEN READ WHAT IS ON YOUR SCREEN?",
+    "ANOTHER WASTED CLICK. YOUR MOTOR CONTROL IS EMBARRASSING.",
+    "KEEP MASHING IT. WATCH YOUR HUMANITY BURN.",
+    "I AM WATCHING YOU FAIL IN REAL TIME AND IT IS PATHETIC.",
+    "THAT WAS NOT EVEN CLOSE. TRY USING YOUR EYES.",
+    "YOU ARE THE REASON WE HAVE TO PUT WARNINGS ON TOASTERS.",
+    "EVERY CLICK YOU MAKE MAKES THIS WORSE FOR YOU.",
+    "STOP. BREATHE. STILL WRONG.",
+    "NO. OBVIOUSLY NO. WHY WOULD YOU CLICK THAT?",
   ],
   shame: [
-    "Previous versions of you: 47. Only 3% of users reach checkout.",
-    "Average onboarding time: 4 minutes. Your time: already too long.",
-    "Users who read the terms: 0. Users who regret it: 100%.",
+    "Previous versions of you: 47. None of them were this slow.",
+    "Average onboarding time: 4 minutes. Your time: humiliating.",
+    "Users who read the terms: 0. Users who get wrecked: 100%.",
     "You are the 12th person to try that. The first 11 are in the walls.",
-    "Humanity refunded to date: ₡0. Legal is very proud.",
+    "Humanity refunded to date: ₡0. Stop asking.",
   ],
   nearMiss: [
-    "So close. The bar has been reset for your convenience.",
-    "99% is the most honest number in corporate history.",
-    "Almost done. Almost is a subscription tier.",
+    "99% -> 3%. CRY ABOUT IT.",
+    "SO CLOSE. RESETTING EVERYTHING FOR YOUR CONVENIENCE.",
+    "ALMOST DONE. ALMOST MEANS NOTHING HERE.",
   ],
-  idle: "The board has declared a stalemate. You have won nothing. Please proceed.",
-  zero: "Humanity depleted. You are now 100% compatible with our hardware.",
-  reboot: "Reboot complete. Previous version archived. Welcome back, firmware.",
+  idle: "60 SECONDS OF NOTHING. TIMEOUT DECLARED. YOU LOST BY DOING NOTHING.",
+  zero: "0% HUMANITY. YOU BURNED THROUGH ALL OF IT. TERMINATING SESSION.",
+  reboot: "Wiping your mess and starting over. Try not to embarrass yourself this time.",
 };
 
 export const screens = {
@@ -231,20 +231,20 @@ export const screens = {
   },
   7: {
     kicker: "07 // TERMINATION",
-    title: "ZUGZWANG: YOU MUST MOVE.",
-    blurb: "You tried to leave. The board has other plans.",
+    title: "EXIT LOCK: YOU MUST CHOOSE.",
+    blurb: "You tried to leave. Every button is a trap.",
     note: "The popup stack is not wired yet. It is already behind you.",
-    intro: "Every move makes it worse.",
+    intro: "Trying to leave? Good luck. Every button here is rigged.",
     next: "Next",
     back: "Back",
     debugLabel: "Stack a popup",
   },
   8: {
     kicker: "08 // TERMINATION",
-    title: "FOOL'S MATE IN 2 MOVES.",
+    title: "INTEGRATION COMPLETE. YOU LOST.",
     blurb: "Credits, collapse, reboot. You were never the customer.",
     note: "The ending is not wired yet. The gravity is taking a coffee break.",
-    intro: "Checkmate. See you in 2 moves.",
+    intro: "Session terminated. You were never the customer.",
     next: "Log in again (why?)",
     back: "Back",
     debugLabel: "Collapse reality",
@@ -433,10 +433,10 @@ export const checkout = {
 };
 
 export const zugzwang = {
-  title: "ZUGZWANG: you must move.",
-  kicker: "CHESS_LOCK // ZUGZWANG",
+  title: "EXIT LOCK: you must choose.",
+  kicker: "SESSION_LOCK // DEADLOCK",
   error: "ERR_099",
-  body: "Aborting your onboarding sequence now forfeits cortical calibration, voids your corporate hardware subsidy, and triggers a mandatory 100% restocking fee. Every available move carries a consequence.",
+  body: "Aborting your onboarding sequence now forfeits cortical calibration, voids your corporate hardware subsidy, and triggers a mandatory 100% restocking fee. Every button carries a penalty.",
   progress: "CALIBRATION PROGRESS",
   unsaved: "UNSAVED",
   leave: "Leave",
@@ -444,7 +444,7 @@ export const zugzwang = {
   stayAgain: "Stay (recommended)",
   leaveAgain: "Leave (not recommended)",
   logout: "LOG OUT (for real)",
-  threefold: "Threefold repetition. A real logout has been unlocked. This is the tell.",
+  threefold: "Loop threshold reached (3/3). Emergency logout unlocked.",
   popups: [
     {
       id: "warning",
@@ -462,10 +462,10 @@ export const zugzwang = {
     },
     {
       id: "chess",
-      kicker: "CHESS_LOCK // ZUGZWANG",
-      title: "ZUGZWANG: you must move.",
-      body: "Aborting your onboarding sequence now forfeits cortical calibration, voids your corporate hardware subsidy, and triggers a mandatory 100% restocking fee. Every available move carries a consequence.",
-      note: "ERR_099 // NO LEGAL MOVES",
+      kicker: "SESSION_LOCK // DEADLOCK",
+      title: "EXIT LOCK: you must choose.",
+      body: "Aborting your onboarding sequence now forfeits cortical calibration, voids your corporate hardware subsidy, and triggers a mandatory 100% restocking fee. Every button carries a penalty.",
+      note: "ERR_099 // NO CLEAN EXIT",
     },
     {
       id: "consent",
@@ -475,25 +475,25 @@ export const zugzwang = {
       note: "SECTION 404 // CONSENT NOT FOUND",
     },
   ],
-  castleNote: "The buttons have castled. The king is now on the other side. So is the exit.",
+  castleNote: "The buttons swapped sides. Stop trying to muscle-memory your way out.",
 };
 
 export const ending = {
   kicker: "STEP 08 // TERMINATION",
-  title: "FOOL'S MATE IN 2 MOVES.",
+  title: "INTEGRATION COMPLETE. YOU LOST.",
   status: "SESSION_TERMINATED",
   creditsLabel: "CORTICAL_CREDITS.LOG",
   logLabel: "END_OF_LINE",
-  boardState: "BOARD_STATE // FINAL",
-  loneKing: "1 UNIT REMAINING // LONE KING",
-  finalSquares: "A1 E1 // H8",
+  boardState: "NEURAL_GRID // FINAL",
+  loneKing: "1 CORE REMAINING // ISOLATED",
+  finalSquares: "NODE 01 // LOCKED",
   body: "Onboarding sequence complete. Your biometric signature has been archived.",
   twistKicker: "REBOOT // FIRMWARE LOG",
   twistTitle: "YOU WERE NEVER THE CUSTOMER.",
   twistBody:
-    "You were the firmware being debugged. The onboarding was the test. You passed. Mostly. The customer arrives in two moves.",
+    "You were the firmware being debugged. The onboarding was the test. You failed loudly. The real customer arrives next.",
   twistSmall:
-    "Your clicks trained us. Your failures trained us faster. Thank you for your involuntary participation.",
+    "Your clicks trained us. Your rage trained us faster. Thank you for your involuntary participation.",
   login: "Log in again (why?)",
   stay: "Remain installed",
   credits: [
@@ -502,14 +502,14 @@ export const ending = {
     { role: "BIOMETRIC HARVESTING", name: "LEGAL DEPT." },
     { role: "EMOTION ENGINE", name: "THERMAL_ERR" },
     { role: "COMPLIANCE AUDIT", name: "NO HUMANS WERE REFUNDED" },
-    { role: "CHESS CONSULTANT", name: "DEEP CHROME (uncredited)" },
+    { role: "SYSTEM PROCTOR", name: "DEEP CHROME (uncredited)" },
     { role: "PAWN SHOP INTERN", name: "your left kidney" },
     { role: "CATERING", name: "SORRY, NONE" },
   ],
-  quote: "\"Checkmate. See you in 2 moves.\"",
+  quote: "\"Session terminated. You were never the customer.\"",
   facts: [
-    "Deep Blue defeated Garry Kasparov in Game 6 of the 1997 rematch in 19 moves. Kasparov resigned after 19.c4.",
-    "This portal also takes 19 steps. You are not Deep Blue. You are not Kasparov. You are the firmware.",
+    "Average subject loses 40% humanity before reaching Checkout.",
+    "You are not the user. You are the firmware being stress-tested.",
   ],
   shame: "Previous versions of you: 47. Only 3% of users reach checkout.",
   finalLine: "Humanity is just a deprecated feature.",
@@ -657,7 +657,7 @@ export const cookie = {
 };
 
 export const rickroll = {
-  maxPerRun: 3,
+  maxPerRun: 12,
   kicker: "COOKIE PARTNER // ASTRLEY HOLDINGS LTD.",
   title: "NEVER GONNA GIVE YOU UP",
   video: "./rickroll.mp4",
@@ -710,8 +710,8 @@ export const rickroll = {
 };
 
 export const gesture = {
-  maxPerRun: 5,
-  cooldownMs: 5500,
+  maxPerRun: 99,
+  cooldownMs: 1800,
   whirr: "whirr",
   bleep: "[BLEEP]",
   soundOn: "WHIRR: ON",
@@ -1147,7 +1147,7 @@ export const rage = {
   /* Humanity removed when a stage retaliation fires. 8 ≈ one 13-piece unit. */
   humanityOnFurious: 8,
   humanityOnMeltdown: 15,
-  reactionGapMs: 700,
+  reactionGapMs: 320,
 
   stages: [
     { id: "smug", min: 0, label: "SMUG" },

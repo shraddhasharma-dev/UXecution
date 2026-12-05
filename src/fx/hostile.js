@@ -342,8 +342,26 @@ function makeController(el, personality, opts = {}) {
     emit("yield", { personality, message, label, el });
   }
 
+  function scheduleReturn() {
+    if (ctrl.returnTimer) window.clearTimeout(ctrl.returnTimer);
+    ctrl.returnTimer = window.setTimeout(() => {
+      ctrl.returnTimer = 0;
+      if (ctrl.destroyed || ctrl.yielded || ctrl.reduced) return;
+      ctrl.attempts = 0;
+      gsap.to(el, {
+        x: 0,
+        y: 0,
+        scale: 1,
+        duration: 0.35,
+        ease: "power2.out",
+        overwrite: "auto",
+      });
+    }, 2600);
+  }
+
   function dodge() {
     if (ctrl.destroyed || ctrl.yielded || ctrl.reduced) return;
+    scheduleReturn();
     const container = containerFor(el);
     const b = boundsFor(el, container, 4);
     const navBoost = el.closest(".hud__nav") ? 2.3 : 1;
@@ -830,12 +848,17 @@ function makeController(el, personality, opts = {}) {
     dodge();
 
     if (ctrl.attempts >= ctrl.yieldAt) yieldNow();
-    else announceTaunt();
+    else {
+      if (personality === "shrink") scheduleReturn();
+      announceTaunt();
+    }
   }
 
   function destroy() {
     if (ctrl.destroyed) return;
     ctrl.destroyed = true;
+    if (ctrl.returnTimer) window.clearTimeout(ctrl.returnTimer);
+    ctrl.returnTimer = 0;
     cleanupBehavior();
     el.removeEventListener("click", onClickCapture, true);
     gsap.killTweensOf(el);

@@ -1,5 +1,11 @@
 import { copy } from "../copy.js";
 import { state } from "../state.js";
+import { DeepChrome } from "../mascot.js";
+import { addRage } from "../mascot/rage.js";
+import { flipOff } from "../mascot/gesture.js";
+import { feedElementToJogendar } from "../fx/overload.js";
+import { noise, tone } from "../fx/sfx.js";
+import { gsap } from "gsap";
 
 const TEAL = "#00e5ff";
 const MAGENTA = "#e1007f";
@@ -17,6 +23,18 @@ const START = [
   "RNB.K.NR",
 ];
 
+// Round 2: Smothered Mate in 1 (Ng5-f7#) after Deep Chrome eats the first board.
+const ROUND_2 = [
+  "...q..rk",
+  "ppp...pp",
+  "........",
+  "......N.",
+  "..B.....",
+  "........",
+  "PPP..PPP",
+  "....R.K.",
+];
+
 const GLYPH = { k: "♚", q: "♛", r: "♜", b: "♝", n: "♞", p: "♟" };
 const FILES = "abcdefgh";
 const TIME_LIMIT_MS = 45000;
@@ -32,6 +50,7 @@ function createScreen02() {
   let rootEl = null;
   let api = null;
   let board = [];
+  let round = 1;
   let selected = null; // { r, c }
   let targets = [];    // legal destinations for the selected piece
   let solved = false;
@@ -42,9 +61,12 @@ function createScreen02() {
   let paused = false;
   let pausedAt = 0;
   let matePending = false;
+  let f7DeniedOnce = false;
+  let panicWarned = false;
+  let deselectTimer = 0;
 
-  function resetBoard() {
-    board = START.map((row) => row.split("").map((ch) => (ch === "." ? "" : ch)));
+  function resetBoard(layout = START) {
+    board = layout.map((row) => row.split("").map((ch) => (ch === "." ? "" : ch)));
     selected = null;
     targets = [];
   }
@@ -145,8 +167,14 @@ function createScreen02() {
     const el = rootEl.querySelector("[data-timer]");
     if (el) {
       el.textContent = fmt(elapsed);
-      el.style.color = elapsed > 35000 ? MAGENTA : YELLOW;
-      el.style.textShadow = `0 0 14px ${elapsed > 35000 ? "rgba(225,0,127,0.5)" : "rgba(226,249,52,0.45)"}`;
+      el.style.color = elapsed > 25000 ? MAGENTA : YELLOW;
+      el.style.textShadow = `0 0 14px ${elapsed > 25000 ? "rgba(225,0,127,0.5)" : "rgba(226,249,52,0.45)"}`;
+    }
+    if (elapsed > 25000 && !panicWarned) {
+      panicWarned = true;
+      api?.toast?.("HURRY UP. EVEN A TOASTER WOULD HAVE FOUND MATE BY NOW.", "danger");
+      const boardEl = rootEl.querySelector("[data-board]");
+      if (boardEl) boardEl.style.transform = "rotate(-1.8deg)";
     }
   }
 
@@ -302,15 +330,112 @@ function createScreen02() {
     requestAnimationFrame(refresh);
   }
 
+  function eatBoardAndStartRound2(from, to) {
+    if (!rootEl) return;
+    board[to.r][to.c] = board[from.r][from.c];
+    board[from.r][from.c] = "";
+    selected = null;
+    targets = [];
+    renderBoard();
+    setLogRow4("Qxf7#");
+
+    round = 2;
+    matePending = true;
+    addRage(15);
+    DeepChrome.say("NO!! THAT DOES NOT COUNT. YOU DID NOT JUST CHECKMATE ME.", {
+      duration: 5200,
+      mood: "cracked",
+    });
+
+    const boardEl = rootEl.querySelector("[data-board]");
+    const status = rootEl.querySelector("[data-status]");
+    const mascotEl = document.querySelector(".mascot");
+    if (status) status.textContent = "PROCTOR OVERRIDE // REJECTING CHECKMATE...";
+
+    // 1. Deep Chrome grows huge, shakes, and flips you off
+    if (boardEl && mascotEl) {
+      const rect = boardEl.getBoundingClientRect();
+      const size = { width: mascotEl.offsetWidth || 70, height: mascotEl.offsetHeight || 110 };
+      const centerX = rect.left + rect.width / 2 - size.width / 2;
+      const centerY = rect.top + rect.height / 2 - size.height / 2;
+      DeepChrome.lookAt(boardEl, { hold: 2000 });
+      gsap.to(mascotEl, {
+        left: centerX,
+        top: centerY,
+        scale: 1.85,
+        duration: 0.35,
+        ease: "back.out(1.6)",
+        overwrite: "auto",
+      });
+      gsap.fromTo(
+        mascotEl,
+        { rotation: -6 },
+        { rotation: 6, duration: 0.06, delay: 0.3, repeat: 7, yoyo: true, clearProps: "rotation" },
+      );
+      setTimeout(() => {
+        if (rootEl) flipOff(boardEl);
+      }, 260);
+    }
+
+    // 2. Deep Chrome feeds the chessboard straight to Jogendar!
+    setTimeout(() => {
+      if (!rootEl) return;
+      DeepChrome.say("JOGENDAR! EAT THIS GARBAGE!", { duration: 3600, mood: "cracked" });
+      api?.toast?.("DEEP CHROME FED YOUR CHECKMATE TO JOGENDAR.", "danger", 4800);
+      if (status) status.textContent = "PROCTOR OVERRIDE // FEEDING BOARD TO JOGENDAR...";
+      if (boardEl) {
+        feedElementToJogendar(boardEl);
+        boardEl.style.opacity = "0";
+      }
+      noise(0.12, 0.035);
+    }, 760);
+
+    // 3. Deep Chrome shrinks back, laughs in your face, and slams down Round 2
+    setTimeout(() => {
+      if (!rootEl) return;
+      resetBoard(ROUND_2);
+      renderBoard();
+      setLogRow4("...");
+      startTs = performance.now();
+      panicWarned = false;
+      matePending = false;
+      if (status) status.textContent = "ROUND 2 // WHITE TO MOVE — SMOTHERED MATE IN 1";
+
+      if (mascotEl) {
+        gsap.to(mascotEl, { scale: 1, duration: 0.3, ease: "power2.out" });
+        gsap.fromTo(
+          mascotEl,
+          { y: 0 },
+          { y: -12, duration: 0.1, delay: 0.25, repeat: 5, yoyo: true, clearProps: "y" },
+        );
+      }
+      if (boardEl) {
+        DeepChrome.roamTo(boardEl, { force: true, duration: 0.35 });
+        gsap.fromTo(
+          boardEl,
+          { scale: 0.65, rotation: 5, opacity: 0 },
+          { scale: 1, rotation: 0, opacity: 1, duration: 0.38, ease: "back.out(1.7)", clearProps: "transform,opacity" },
+        );
+      }
+      tone(520, 0.07, "square", 0.02);
+      setTimeout(() => tone(680, 0.09, "square", 0.02), 110);
+      DeepChrome.say("HAHAHA! GOOD LUCK WITH THIS ONE!", { duration: 4800, mood: "smug" });
+    }, 1700);
+  }
+
   function registerMate(from, to) {
     if (!rootEl) return;
+    if (round === 1) {
+      eatBoardAndStartRound2(from, to);
+      return;
+    }
     board[to.r][to.c] = board[from.r][from.c];
     board[from.r][from.c] = "";
     selected = null;
     targets = [];
     solved = true;
     renderBoard();
-    setLogRow4("Qxf7#");
+    setLogRow4("Nf7#");
 
     const solveMs = performance.now() - puzzleStartTs;
     if (wrongCount === 0 || solveMs < FAST_MS) {
@@ -325,10 +450,34 @@ function createScreen02() {
 
   // ---------- interaction ----------
   function attemptMove(from, to) {
-    const isMate = from.r === 3 && from.c === 7 && to.r === 1 && to.c === 5; // Qh5xf7#
+    const isMate =
+      round === 1
+        ? from.r === 3 && from.c === 7 && to.r === 1 && to.c === 5 // Qh5xf7#
+        : from.r === 3 && from.c === 6 && to.r === 1 && to.c === 5; // Ng5-f7#
 
     if (isMate) {
+      if (!f7DeniedOnce) {
+        f7DeniedOnce = true;
+        selected = null;
+        targets = [];
+        renderBoard();
+        setLogRow4("Qxf7?? (rejected)");
+        const boardEl = rootEl?.querySelector("[data-board]");
+        if (boardEl) {
+          boardEl.style.transition = "transform 0.25s ease";
+          boardEl.style.transform = "rotate(180deg)";
+          setTimeout(() => {
+            if (boardEl.isConnected) boardEl.style.transform = "rotate(1.4deg)";
+          }, 950);
+        }
+        api?.hit?.(1, "premature checkmate");
+        api?.failClick?.();
+        api?.toast?.("Square f7 is temporarily out of service. Try again. -1 HUMANITY.", "danger");
+        return;
+      }
       if (matePending) return;
+      const boardEl = rootEl?.querySelector("[data-board]");
+      if (boardEl) boardEl.style.transform = "";
       matePending = true;
       const finish = () => {
         matePending = false;
@@ -348,9 +497,10 @@ function createScreen02() {
     selected = null;
     targets = [];
     renderBoard();
+    setLogRow4(["?? (blunder)", "?? (painful)", "?? (why)"][wrongCount % 3]);
     api?.hit?.(2, "not checkmate");
     api?.failClick?.();
-    api?.toast?.("Not checkmate. Opponent still operational. -2 HUMANITY.", "danger");
+    api?.toast?.("THAT IS NOT CHECKMATE. USE YOUR EYES. -2 HUMANITY.", "danger");
   }
 
   function onBoardClick(e) {
@@ -386,8 +536,24 @@ function createScreen02() {
       selected = { r, c };
       targets = movesFrom(r, c);
       renderBoard();
+      if (deselectTimer) clearTimeout(deselectTimer);
+      const heroPiece = round === 1 ? "Q" : "N";
+      if (p !== heroPiece) {
+        deselectTimer = setTimeout(() => {
+          deselectTimer = 0;
+          if (!rootEl || solved || !selected || selected.r !== r || selected.c !== c) return;
+          selected = null;
+          targets = [];
+          renderBoard();
+          api?.toast?.("That piece refuses to move for you.", "warn");
+        }, 900);
+      }
+    } else if (isBlack(p)) {
+      api?.hit?.(1, "touched opponent piece");
+      api?.failClick?.();
+      api?.toast?.("Hands off Black's pieces. Those belong to Deep Chrome. -1 HUMANITY.", "danger");
     } else {
-      api?.toast?.("Select one of your pieces first.", "info");
+      api?.toast?.("Select one of your pieces first. Obviously.", "info");
     }
   }
 
@@ -506,8 +672,13 @@ function createScreen02() {
       rootEl = el;
       api = screenApi;
       solved = false;
+      round = 1;
       wrongCount = 0;
       matePending = false;
+      f7DeniedOnce = false;
+      panicWarned = false;
+      if (deselectTimer) clearTimeout(deselectTimer);
+      deselectTimer = 0;
       paused = false;
       pausedAt = 0;
       resetBoard();
@@ -525,6 +696,8 @@ function createScreen02() {
 
     unmount() {
       clearInterval(timerId);
+      if (deselectTimer) clearTimeout(deselectTimer);
+      deselectTimer = 0;
       rootEl?.querySelector("[data-board]")?.removeEventListener("click", onBoardClick);
       rootEl?.removeEventListener("click", onClick);
       window.removeEventListener("cw:game-pause", onGamePause);

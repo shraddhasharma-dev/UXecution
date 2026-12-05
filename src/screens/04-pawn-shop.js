@@ -1,5 +1,7 @@
 import { copy } from "../copy.js";
 import { state } from "../state.js";
+import { DeepChrome } from "../mascot.js";
+import { pointAt } from "../mascot/gesture.js";
 
 const TEAL = "#00e5ff";
 const MAGENTA = "#e1007f";
@@ -26,6 +28,8 @@ function createScreen04() {
   let mole = null; // { real, wrong, locked }
   let moleTimers = [];
   let metaWarranties = 0;
+  let activeMinigame = null; // { cleanup }
+  let minigameIndex = 0;
 
   const items = copy.pawnShop.items;
   const byId = new Map(items.map((item) => [item.id, item]));
@@ -117,7 +121,7 @@ function createScreen04() {
     if (!pawn) return;
     pawn.x += (pawn.tx - pawn.x) * CURSOR_LAG;
     pawn.y += (pawn.ty - pawn.y) * CURSOR_LAG;
-    pawn.el.style.transform = `translate(${pawn.x - 8}px, ${pawn.y - 4}px)`;
+    pawn.el.style.transform = `translate(${pawn.x - 14}px, ${pawn.y - 18}px)`;
     pawn.raf = requestAnimationFrame(pawnLoop);
   }
 
@@ -252,6 +256,25 @@ function createScreen04() {
     return [...(rootEl?.querySelectorAll("[data-mole]") || [])];
   }
 
+  function sneakyMascotDeselect() {
+    if (!rootEl || !mole) return;
+    const removable = [...selected].filter((id) => !isLocked(id));
+    if (!removable.length) return;
+    const id = removable[Math.floor(Math.random() * removable.length)];
+    const card = rootEl.querySelector(`[data-card="${id}"]`);
+    if (card) {
+      DeepChrome.lookAt(card, { hold: 900 });
+      DeepChrome.roamTo(card, { force: true, duration: 0.38 });
+      pointAt(card);
+    }
+    later(() => {
+      if (!rootEl || !selected.has(id)) return;
+      selected.delete(id);
+      syncCard(id);
+      refreshSummary();
+    }, 260);
+  }
+
   // Show the real button, then shuffle the five positions like cups.
   function shuffleMoles() {
     if (!mole) return;
@@ -272,6 +295,7 @@ function createScreen04() {
           buttons.forEach((b, i) => {
             b.style.top = `${slots[i] * 42}px`;
           });
+          if (round === 1 || round === 3) sneakyMascotDeselect();
         }, round * 300);
       }
       later(() => {
@@ -318,6 +342,160 @@ function createScreen04() {
     shuffleMoles();
   }
 
+  /* ---------------- Shitty purchase minigames ---------------- */
+
+  function closeMinigame() {
+    if (!activeMinigame) return;
+    activeMinigame.cleanup?.();
+    activeMinigame = null;
+  }
+
+  function openPurchaseMinigame(id, originEvent) {
+    const item = byId.get(id);
+    if (!item || !rootEl) return;
+    closeMinigame();
+
+    const kind = minigameIndex % 3;
+    minigameIndex += 1;
+
+    const ov = document.createElement("div");
+    ov.className = "s4-mini";
+    ov.dataset.overload = "ignore";
+    ov.setAttribute("role", "dialog");
+    ov.setAttribute("aria-modal", "true");
+    ov.style.cssText =
+      "position:fixed;inset:0;z-index:9998;display:grid;place-items:center;padding:18px;background:rgba(4,7,14,0.86);backdrop-filter:blur(3px);";
+
+    let timerId = 0;
+    let rafId = 0;
+    const cleanup = () => {
+      if (timerId) clearInterval(timerId);
+      if (rafId) cancelAnimationFrame(rafId);
+      timerId = 0;
+      rafId = 0;
+      ov.remove();
+    };
+    activeMinigame = { cleanup };
+
+    const win = () => {
+      closeMinigame();
+      if (!rootEl) return;
+      select(id);
+      if ((item.price || 0) > 0) pawnCursor(originEvent);
+    };
+
+    const abandon = () => {
+      closeMinigame();
+      api?.hit?.(1, `${item.name} authorization failed`);
+      api?.toast?.("Purchase authorization aborted. -1 HUMANITY.", "magenta", 2800);
+    };
+
+    if (kind === 0) {
+      // Minigame 1: Tiny skittering checkbox (3 hits)
+      let hits = 0;
+      ov.innerHTML = `
+        <div style="width:min(380px,92vw);background:#121724;border:1px solid ${TEAL};border-radius:8px;padding:18px;font-family:'JetBrains Mono',monospace;">
+          <div style="font-size:9px;letter-spacing:0.16em;color:${MAGENTA};">PURCHASE VERIFICATION // 01</div>
+          <h3 style="margin:6px 0;font-size:15px;color:#eef1ff;">AUTHORIZE ${item.name}</h3>
+          <p style="margin:0 0 12px;font-size:11px;color:#9fb0b3;">Click the moving compliance box 3 times. (<span data-mini-count>0/3</span>)</p>
+          <div data-mini-arena style="position:relative;height:150px;background:#070b13;border:1px dashed #3b494c;overflow:hidden;">
+            <button type="button" data-mini-box style="position:absolute;left:20px;top:20px;padding:5px 8px;background:${YELLOW};color:#080c14;border:0;font:700 10px 'JetBrains Mono',monospace;cursor:pointer;">☑ OK</button>
+          </div>
+          <button type="button" data-mini-abort style="margin-top:12px;width:100%;padding:8px;background:transparent;border:1px solid #3b494c;color:#849396;font:700 10px 'JetBrains Mono',monospace;cursor:pointer;">CANCEL PURCHASE</button>
+        </div>`;
+      const arena = ov.querySelector("[data-mini-arena]");
+      const box = ov.querySelector("[data-mini-box]");
+      const countEl = ov.querySelector("[data-mini-count]");
+      const moveBox = () => {
+        const w = Math.max(80, arena.clientWidth - box.offsetWidth - 8);
+        const h = Math.max(40, arena.clientHeight - box.offsetHeight - 8);
+        box.style.left = `${4 + Math.random() * w}px`;
+        box.style.top = `${4 + Math.random() * h}px`;
+      };
+      timerId = setInterval(moveBox, 460);
+      box.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        hits += 1;
+        if (countEl) countEl.textContent = `${hits}/3`;
+        if (hits >= 3) win();
+        else moveBox();
+      });
+    } else if (kind === 1) {
+      // Minigame 2: Draining credit miner
+      let pct = 15;
+      ov.innerHTML = `
+        <div style="width:min(380px,92vw);background:#121724;border:1px solid ${YELLOW};border-radius:8px;padding:18px;font-family:'JetBrains Mono',monospace;">
+          <div style="font-size:9px;letter-spacing:0.16em;color:${YELLOW};">PURCHASE VERIFICATION // 02</div>
+          <h3 style="margin:6px 0;font-size:15px;color:#eef1ff;">MINE CREDIT FOR ${item.name}</h3>
+          <p style="margin:0 0 12px;font-size:11px;color:#9fb0b3;">Mash the button before corporate inflation drains it to 0%.</p>
+          <div style="height:14px;background:#070b13;border:1px solid #3b494c;overflow:hidden;">
+            <div data-mini-fill style="height:100%;width:${pct}%;background:${MAGENTA};transition:width 0.08s linear;"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;margin:8px 0 12px;font-size:11px;color:${YELLOW};">
+            <span>HASHRATE</span><span data-mini-pct>${pct}%</span>
+          </div>
+          <button type="button" data-mini-mash style="width:100%;padding:12px;background:${TEAL};color:#00181c;border:0;font:700 12px 'JetBrains Mono',monospace;cursor:pointer;">MINE ₡ (+14%)</button>
+          <button type="button" data-mini-abort style="margin-top:8px;width:100%;padding:8px;background:transparent;border:1px solid #3b494c;color:#849396;font:700 10px 'JetBrains Mono',monospace;cursor:pointer;">CANCEL PURCHASE</button>
+        </div>`;
+      const fill = ov.querySelector("[data-mini-fill]");
+      const pctEl = ov.querySelector("[data-mini-pct]");
+      const sync = () => {
+        if (fill) fill.style.width = `${pct}%`;
+        if (pctEl) pctEl.textContent = `${Math.round(pct)}%`;
+      };
+      timerId = setInterval(() => {
+        pct = Math.max(0, pct - 7);
+        sync();
+      }, 170);
+      ov.querySelector("[data-mini-mash]")?.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        pct = Math.min(100, pct + 14);
+        sync();
+        if (pct >= 100) win();
+      });
+    } else {
+      // Minigame 3: Fast-bouncing needle in narrow green zone
+      let pos = 10;
+      let dir = 1;
+      const zoneStart = 42;
+      const zoneEnd = 62;
+      ov.innerHTML = `
+        <div style="width:min(380px,92vw);background:#121724;border:1px solid ${MAGENTA};border-radius:8px;padding:18px;font-family:'JetBrains Mono',monospace;">
+          <div style="font-size:9px;letter-spacing:0.16em;color:${MAGENTA};">PURCHASE VERIFICATION // 03</div>
+          <h3 style="margin:6px 0;font-size:15px;color:#eef1ff;">CALIBRATE ${item.name}</h3>
+          <p style="margin:0 0 12px;font-size:11px;color:#9fb0b3;">Click LOCK IN while the needle is inside the yellow approval zone.</p>
+          <div style="position:relative;height:22px;background:#070b13;border:1px solid #3b494c;margin-bottom:14px;">
+            <div style="position:absolute;top:0;bottom:0;left:${zoneStart}%;width:${zoneEnd - zoneStart}%;background:rgba(226,249,52,0.35);border-left:1px solid ${YELLOW};border-right:1px solid ${YELLOW};"></div>
+            <div data-mini-needle style="position:absolute;top:-2px;bottom:-2px;left:${pos}%;width:4px;background:${TEAL};box-shadow:0 0 8px ${TEAL};"></div>
+          </div>
+          <button type="button" data-mini-lock style="width:100%;padding:12px;background:${YELLOW};color:#080c14;border:0;font:700 12px 'JetBrains Mono',monospace;cursor:pointer;">LOCK IN</button>
+          <button type="button" data-mini-abort style="margin-top:8px;width:100%;padding:8px;background:transparent;border:1px solid #3b494c;color:#849396;font:700 10px 'JetBrains Mono',monospace;cursor:pointer;">CANCEL PURCHASE</button>
+        </div>`;
+      const needle = ov.querySelector("[data-mini-needle]");
+      const step = () => {
+        if (!ov.isConnected) return;
+        pos += dir * 2.3;
+        if (pos >= 98) { pos = 98; dir = -1; }
+        else if (pos <= 0) { pos = 0; dir = 1; }
+        if (needle) needle.style.left = `${pos}%`;
+        rafId = requestAnimationFrame(step);
+      };
+      rafId = requestAnimationFrame(step);
+      ov.querySelector("[data-mini-lock]")?.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        if (pos >= zoneStart && pos <= zoneEnd) {
+          win();
+        } else {
+          api?.hit?.(1, "missed calibration");
+          api?.toast?.("Missed the zone. -1 HUMANITY. Try again.", "danger", 2200);
+        }
+      });
+    }
+
+    ov.querySelector("[data-mini-abort]")?.addEventListener("click", abandon);
+    document.body.appendChild(ov);
+  }
+
   /* ---------------- Confirm ---------------- */
 
   function confirm() {
@@ -352,8 +530,7 @@ function createScreen04() {
       if (selected.has(id)) {
         deselect(id);
       } else {
-        select(id);
-        if ((byId.get(id)?.price || 0) > 0) pawnCursor(event);
+        openPurchaseMinigame(id, event);
       }
       return;
     }
@@ -470,7 +647,7 @@ function createScreen04() {
           .s4-mole { position:absolute; left:0; width:100%; height:36px; background:#10202a; border:1px solid ${TEAL}; color:${TEAL}; font:700 10px 'JetBrains Mono',monospace; cursor:pointer; transition:top 0.25s ease; }
           .s4-mole.is-real { background:${YELLOW}; color:#001318; }
           body.s4-cursor-pawned, body.s4-cursor-pawned * { cursor:none !important; }
-          .s4-pawn { position:fixed; left:0; top:0; z-index:100000; pointer-events:none; font-size:22px; line-height:1; color:${YELLOW}; text-shadow:0 0 8px ${MAGENTA}; }
+          .s4-pawn { position:fixed; left:0; top:0; z-index:100000; pointer-events:none; font-size:36px; line-height:1; color:${YELLOW}; text-shadow:0 0 12px ${MAGENTA}; }
           @media (max-width: 900px) { .s4-layout { grid-template-columns:1fr; } .s4-summary { position:static; } }
         </style>
         <div class="screen__panel">
@@ -570,6 +747,7 @@ function createScreen04() {
     unmount() {
       returnCursor();
       clearMoleTimers();
+      closeMinigame();
       mole = null;
       clearTimeout(autoTimer);
       autoTimer = 0;

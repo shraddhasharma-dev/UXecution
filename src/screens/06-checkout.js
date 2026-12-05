@@ -106,25 +106,30 @@ function createScreen06() {
   }
 
   function tickInstall() {
-    if (!rootEl || resolved || paused) return;
+    if (!rootEl || resolved || paused || progressDragging) return;
 
     const reduced = prefersReducedMotion();
     const stageMs = STAGE_MS;
 
+    const currentStop = PROGRESS_STOPS[stageIndex % PROGRESS_STOPS.length];
+    stageIndex = (stageIndex + 1) % PROGRESS_STOPS.length;
+    const value = PROGRESS_STOPS[stageIndex];
+
     if (!reduced) {
-      const stopIndex = stageIndex % PROGRESS_STOPS.length;
-      const nextStopIndex = (stageIndex + 1) % PROGRESS_STOPS.length;
-      const from = stageIndex === 0 ? PROGRESS_START : PROGRESS_STOPS[stopIndex];
-      const to = PROGRESS_STOPS[nextStopIndex];
+      const from = progressDragging ? currentProgress() : currentStop;
+      const to = value;
       const duration = Math.max(180, Math.round(stageMs * 0.62));
       const startedAt = performance.now();
       const token = {};
       progressTween = token;
 
       const frame = (now) => {
-        if (progressTween !== token) return;
-        if (!rootEl || resolved || paused || progressDragging) {
-          requestAnimationFrame(frame);
+        if (progressTween !== token || !rootEl || resolved) {
+          progressTween = null;
+          return;
+        }
+        if (paused || progressDragging) {
+          progressTween = null;
           return;
         }
         const t = Math.min(1, (now - startedAt) / duration);
@@ -135,11 +140,9 @@ function createScreen06() {
         else progressTween = null;
       };
       requestAnimationFrame(frame);
+    } else {
+      setProgress(value, progressLabel(value));
     }
-
-    stageIndex = (stageIndex + 1) % PROGRESS_STOPS.length;
-    const value = PROGRESS_STOPS[stageIndex];
-    if (reduced) setProgress(value, progressLabel(value));
 
     const near = rootEl.querySelector("[data-near]");
     if (near) {
@@ -481,7 +484,15 @@ function createScreen06() {
               <div class="s6-wind" aria-hidden="true">${windMarkup()}</div>
             </div>
             <div class="s6-bigfan" aria-hidden="true">
-              <div class="s6-bigfan__rotor"><i></i><i></i><i></i><i></i></div>
+              <svg class="s6-bigfan__rotor" viewBox="0 0 70 70" width="70" height="70">
+                <g fill="#b9c6c9">
+                  <path d="M35 35 C35 24, 42 10, 48 12 C52 14, 44 28, 35 35 Z"/>
+                  <path d="M35 35 C46 35, 60 42, 58 48 C56 52, 42 44, 35 35 Z"/>
+                  <path d="M35 35 C35 46, 28 60, 22 58 C18 56, 26 42, 35 35 Z"/>
+                  <path d="M35 35 C24 35, 10 28, 12 22 C14 18, 28 26, 35 35 Z"/>
+                </g>
+                <circle cx="35" cy="35" r="6" fill="${YELLOW}"/>
+              </svg>
             </div>
           </div>
           <p data-sign-msg>Draw your signature. The fan is also helping.</p>
@@ -743,18 +754,14 @@ function createScreen06() {
           .s6-install__head { display:flex; justify-content:space-between; gap:12px; font:700 11px 'JetBrains Mono',monospace; letter-spacing:0.06em; color:#eef1ff; }
           .s6-install__head span:last-child { color:${YELLOW}; }
           .s6-rail { height:12px; margin-top:12px; background:#1d2432; border:1px solid #3b494c; overflow:hidden; }
-          .s6-fill { height:100%; width:3%; background:linear-gradient(90deg,${TEAL},${YELLOW}); transition:width 0.45s cubic-bezier(.2,.8,.2,1); box-shadow:0 0 14px rgba(0,229,255,0.4); }
+          .s6-fill { height:100%; width:3%; background:linear-gradient(90deg,${TEAL},${YELLOW}); transition:none; box-shadow:0 0 14px rgba(0,229,255,0.4); }
           .s6-near { margin-top:8px; font:9px 'JetBrains Mono',monospace; letter-spacing:0.08em; color:#849396; }
           .s6-near.is-loud { color:${YELLOW}; }
           .s6-thermal { margin-top:16px; padding:8px 10px; border:1px solid rgba(225,0,127,0.55); background:rgba(225,0,127,0.1); font:700 9px 'JetBrains Mono',monospace; letter-spacing:0.12em; color:#ff8fcb; }
           .s6-thermal.is-hot { background:rgba(225,0,127,0.24); color:#fff; }
           .s6-fanwrap { display:flex; align-items:center; gap:14px; margin-top:16px; }
-          .s6-fan { position:relative; flex:0 0 54px; width:54px; height:54px; border:2px solid #3b494c; border-radius:50%; background:radial-gradient(circle,#1d2432 0 18%,#0e131e 19% 100%); box-shadow:0 0 20px rgba(226,249,52,0.12); }
-          .s6-fan::after { content:""; position:absolute; inset:23px; border-radius:50%; background:${YELLOW}; box-shadow:0 0 8px rgba(226,249,52,0.7); }
-          .s6-blades { position:absolute; inset:5px; animation:s6-spin 0.55s linear infinite; }
-          .s6-blades i { position:absolute; left:50%; top:50%; width:18px; height:7px; margin:-3.5px 0 0 0; background:#b9c6c9; border-radius:20px 2px 20px 2px; transform-origin:0 50%; }
-          .s6-blades i:nth-child(2) { transform:rotate(120deg); }
-          .s6-blades i:nth-child(3) { transform:rotate(240deg); }
+          .s6-fan { position:relative; flex:0 0 54px; width:54px; height:54px; border:2px solid #3b494c; border-radius:50%; background:radial-gradient(circle,#1d2432 0 18%,#0e131e 19% 100%); box-shadow:0 0 20px rgba(226,249,52,0.12); display:grid; place-items:center; }
+          .s6-blades { width:44px; height:44px; transform-origin:50% 50%; animation:s6-spin 0.55s linear infinite; }
           @keyframes s6-spin { to { transform:rotate(360deg); } }
           .s6-fanhint { font-size:10px; line-height:1.55; color:#849396; margin:0; }
           .s6-cancel--clone { filter:drop-shadow(0 12px 24px rgba(0,0,0,0.65)); }
@@ -767,13 +774,8 @@ function createScreen06() {
           .s6-wind { position:absolute; inset:0; pointer-events:none; }
           .s6-wind i { position:absolute; left:100%; height:2px; border-radius:2px; background:linear-gradient(90deg,rgba(0,229,255,0.85),transparent); animation:s6-gust linear infinite; }
           .s6-wind b { position:absolute; left:100%; width:9px; height:7px; background:${YELLOW}; opacity:0.8; animation:s6-scrap linear infinite; }
-          .s6-bigfan { position:relative; flex:0 0 76px; height:76px; border:3px solid #3b494c; border-radius:50%; background:#0e131e; box-shadow:-8px 0 22px rgba(0,229,255,0.35); }
-          .s6-bigfan__rotor { position:absolute; inset:0; animation:s6-whirl 0.3s linear infinite; }
-          .s6-bigfan__rotor i { position:absolute; left:50%; top:50%; width:30px; height:15px; margin-top:-7px; background:#b9c6c9; border-radius:30px 4px 30px 4px; transform-origin:0 50%; }
-          .s6-bigfan__rotor i:nth-child(2) { transform:rotate(90deg); }
-          .s6-bigfan__rotor i:nth-child(3) { transform:rotate(180deg); }
-          .s6-bigfan__rotor i:nth-child(4) { transform:rotate(270deg); }
-          .s6-bigfan::after { content:""; position:absolute; inset:29px; border-radius:50%; background:${YELLOW}; }
+          .s6-bigfan { position:relative; flex:0 0 76px; width:76px; height:76px; border:3px solid #3b494c; border-radius:50%; background:#0e131e; box-shadow:-8px 0 22px rgba(0,229,255,0.35); display:grid; place-items:center; }
+          .s6-bigfan__rotor { width:70px; height:70px; transform-origin:50% 50%; animation:s6-whirl 0.3s linear infinite; }
           @keyframes s6-whirl { to { transform:rotate(-360deg); } }
           @keyframes s6-gust { from { left:100%; } to { left:-35%; } }
           @keyframes s6-scrap { from { left:100%; transform:translateY(0) rotate(0); } 50% { transform:translateY(-14px) rotate(-260deg); } to { left:-8%; transform:translateY(8px) rotate(-540deg); } }
@@ -822,7 +824,14 @@ function createScreen06() {
                 <div class="s6-thermal" data-thermal>${copy.checkout.thermal}</div>
                 <div class="s6-fanwrap">
                   <div class="s6-fan" data-fan aria-hidden="true">
-                    <div class="s6-blades"><i></i><i></i><i></i></div>
+                    <svg class="s6-blades" viewBox="0 0 44 44" width="44" height="44">
+                      <g fill="#b9c6c9">
+                        <path d="M22 22 C22 14, 27 4, 31 6 C34 8, 28 17, 22 22 Z"/>
+                        <path d="M22 22 C29 26, 35 35, 31 37 C27 39, 24 30, 22 22 Z"/>
+                        <path d="M22 22 C15 26, 5 25, 6 20 C7 16, 15 19, 22 22 Z"/>
+                      </g>
+                      <circle cx="22" cy="22" r="4" fill="${YELLOW}"/>
+                    </svg>
                   </div>
                   <div>
                     <div class="mono" style="font-size:10px;color:${YELLOW};letter-spacing:0.12em;">${copy.checkout.fan}: ON</div>

@@ -79,7 +79,7 @@ export function openCatapult(options = {}) {
       <div class="cw-catapult__stage" data-catapult-stage data-overload="ignore">
         <div class="cw-catapult__rail" data-catapult-rail>
           <div class="cw-catapult__target${options.small ? " is-small" : ""}" data-catapult-target>
-            <span class="cw-catapult__rook">♜</span>
+            <span class="cw-catapult__rook">◎</span>
             <span>${options.targetLabel || copy.catapult.target3}</span>
           </div>
         </div>
@@ -139,7 +139,7 @@ export function openCatapult(options = {}) {
 
   let width = Math.max(320, stage.clientWidth);
   let height = Math.max(280, stage.clientHeight);
-  let anchor = { x: clamp(width * 0.17, 84, width * 0.4), y: height - 78 };
+  let anchor = { x: clamp(width * 0.24, 110, width * 0.42), y: height - 96 };
   let walls = [];
   let cookieBody = null;
   let targetBody = null;
@@ -159,6 +159,7 @@ export function openCatapult(options = {}) {
   let hitDone = false;
   let pendingHit = false;
   let closing = false;
+  let frozen = false;
   let bodyCount = 0;
   let holdRaf = 0;
   let holdStart = 0;
@@ -199,7 +200,7 @@ export function openCatapult(options = {}) {
     walls = [];
     const wallOpts = { isStatic: true, friction: 0.18, restitution: 0.62, label: "wall" };
     walls = [
-      Bodies.rectangle(width / 2, -20, width + 160, 40, wallOpts),
+      Bodies.rectangle(width / 2, -60, width + 160, 40, wallOpts),
       Bodies.rectangle(width / 2, height + 20, width + 160, 40, wallOpts),
       Bodies.rectangle(-20, height / 2, 40, height * 2, wallOpts),
       Bodies.rectangle(width + 20, height / 2, 40, height * 2, wallOpts),
@@ -381,6 +382,8 @@ export function openCatapult(options = {}) {
       if (targetEl && !silenceMode) {
         targetEl.style.pointerEvents = "auto";
         targetEl.style.cursor = "pointer";
+        targetEl.style.position = "relative";
+        targetEl.style.zIndex = "6";
       }
       // Screen 5: the idle clock starts the moment the game freezes
       if (misses === 3) markActive();
@@ -397,18 +400,25 @@ export function openCatapult(options = {}) {
     }
   }
 
-  // NOTE: the parameter `hit` shadows the imported hit() from hud.js. On the 3rd miss,
-  // hit(1, ...) throws, which kills the rAF loop and freezes the game. This is intentional.
-  function endShot(hit) {
+  function endShot(didHit) {
     if (!flight || flight.ended) return;
     flight.ended = true;
     targetTween?.pause();
-    if (!hit) {
+    if (!didHit) {
       misses += 1;
       setMissUi();
       chatBurst(el, copy.catapult.jeers, targetEl);
       DeepChrome.say(pick(copy.catapult.missLines), { duration: 3200, mood: "smug" });
       if (misses % 3 === 0) hit(1, "catapult miss");
+      if (misses >= 3) {
+        frozen = true;
+        running = false;
+        if (rafId) {
+          window.cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+        return;
+      }
     }
     resetTimer = window.setTimeout(resetShot, prefersReducedMotion() ? 260 : 760);
   }
@@ -468,8 +478,8 @@ export function openCatapult(options = {}) {
     if (springConstraint) springConstraint.stiffness = 0;
     Body.setPosition(likeBody, pos);
     Body.setVelocity(likeBody, {
-      x: clamp(dx * 0.085, -18, 18),
-      y: clamp(dy * 0.085, -18, 18),
+      x: clamp(dx * 0.21, -32, 32),
+      y: clamp(dy * 0.21, -32, 32),
     });
     Body.setAngularVelocity(likeBody, rand(-0.12, 0.12));
     shots += 1;
@@ -480,7 +490,7 @@ export function openCatapult(options = {}) {
   }
 
   function onPointerDown(event) {
-    if (flight || hitDone || closing) return;
+    if (flight || hitDone || closing || frozen) return;
     if (event.button !== undefined && event.button !== 0) return;
     event.preventDefault();
     try {
@@ -502,8 +512,8 @@ export function openCatapult(options = {}) {
     const dist = Math.hypot(dx, dy);
     const maxDrag = 190;
     const scale = dist > maxDrag ? maxDrag / dist : 1;
-    const x = clamp(anchor.x + dx * scale, 24, width - 24);
-    const y = clamp(anchor.y + dy * scale, 24, height - 24);
+    const x = clamp(anchor.x + dx * scale, -40, width - 24);
+    const y = clamp(anchor.y + dy * scale, 24, height + 40);
     Body.setPosition(likeBody, { x, y });
     Body.setVelocity(likeBody, { x: 0, y: 0 });
   }
@@ -673,7 +683,7 @@ export function openCatapult(options = {}) {
     if (!running) return;
     width = Math.max(320, stage.clientWidth);
     height = Math.max(280, stage.clientHeight);
-    anchor = { x: clamp(width * 0.17, 84, width * 0.4), y: height - 78 };
+    anchor = { x: clamp(width * 0.24, 110, width * 0.42), y: height - 96 };
     anchorEl.style.left = `${anchor.x}px`;
     anchorEl.style.top = `${anchor.y}px`;
     buildWorld();

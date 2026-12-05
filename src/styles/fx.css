@@ -833,8 +833,8 @@
 }
 
 .nav-link--rook::after {
-  content: " ♜";
-  font-size: 12px;
+  content: " ↗";
+  font-size: 11px;
   opacity: 0.7;
 }
 
@@ -1821,10 +1821,9 @@
 
 /* Loading states are no longer automatic. Hold one to spin it. */
 [aria-busy="true"],
-[role="progressbar"],
+[role="progressbar"]:not([data-install-bar]),
 .eye__ring,
 .s6-blades,
-.s6-fill,
 .progress-fill,
 .humanity__fill,
 .cw-overload-error__rail i,
@@ -1834,10 +1833,9 @@
 }
 
 [aria-busy="true"].is-hand-spinning,
-[role="progressbar"].is-hand-spinning,
+[role="progressbar"]:not([data-install-bar]).is-hand-spinning,
 .eye__ring.is-hand-spinning,
 .s6-blades.is-hand-spinning,
-.s6-fill.is-hand-spinning,
 .progress-fill.is-hand-spinning,
 .humanity__fill.is-hand-spinning,
 .cw-overload-error__rail i.is-hand-spinning,
@@ -2045,42 +2043,46 @@
 
 .cw-jogendar__horn {
   position: absolute;
-  top: -22px;
-  width: 25px;
-  height: 40px;
-  background: linear-gradient(#f4e8d0, #9d7b52 56%, #3b2414);
-  clip-path: polygon(50% 0, 100% 100%, 0 100%);
-  filter: drop-shadow(0 0 4px rgba(244, 232, 208, 0.3));
+  top: -32px;
+  z-index: 3;
+  width: 30px;
+  height: 52px;
+  background: linear-gradient(#ff3b00, #8a1100 48%, #1d0205);
+  clip-path: polygon(45% 0, 100% 100%, 0 100%);
+  filter: drop-shadow(0 0 10px rgba(255, 59, 0, 0.7));
 }
 
 .cw-jogendar__horn--l {
-  left: 11px;
-  transform: rotate(-24deg);
+  left: 6px;
+  transform: rotate(-28deg);
 }
 
 .cw-jogendar__horn--r {
-  right: 11px;
-  transform: rotate(24deg) scaleX(-1);
+  right: 6px;
+  transform: rotate(28deg) scaleX(-1);
 }
 
 .cw-jogendar__eye {
   position: absolute;
-  top: 36px;
-  width: 18px;
-  height: 11px;
+  top: 44px;
+  z-index: 3;
+  width: 20px;
+  height: 9px;
   border-radius: 50%;
-  background: radial-gradient(circle, #efffb0 0 18%, #8dff00 42%, #315500 78%);
-  box-shadow: 0 0 14px rgba(141, 255, 0, 0.72);
-  transform: rotate(-8deg);
+  background: radial-gradient(circle, #fff8b0 0 22%, #ff3b00 55%, #5c0008 90%);
+  box-shadow:
+    0 0 14px rgba(255, 59, 0, 0.95),
+    0 0 28px rgba(255, 59, 0, 0.55);
+  transform: rotate(-14deg);
 }
 
 .cw-jogendar__eye--l {
-  left: 25px;
+  left: 24px;
 }
 
 .cw-jogendar__eye--r {
-  right: 25px;
-  transform: rotate(8deg);
+  right: 24px;
+  transform: rotate(14deg);
 }
 
 .cw-jogendar__mouth {
@@ -2149,23 +2151,29 @@
 .cw-jogendar__label {
   position: absolute;
   left: 50%;
-  bottom: 10px;
-  z-index: 1;
+  bottom: -26px;
+  z-index: 6;
   transform: translateX(-50%);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1px;
+  gap: 2px;
+  padding: 4px 10px;
+  border: 1px solid #ff3b00;
+  border-radius: 4px;
+  background: rgba(8, 0, 4, 0.92);
   color: #f4e8d0;
   font-size: 10px;
+  font-weight: 700;
   letter-spacing: 0.2em;
   white-space: nowrap;
   text-shadow: 0 1px 3px #000;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.75);
 }
 
 .cw-jogendar__label b {
-  color: #fff;
-  background: rgba(0,0,0,0.55);
+  color: #ff3b00;
+  background: transparent;
   font-size: 8px;
   letter-spacing: 0.18em;
 }
@@ -2174,6 +2182,7 @@
   position: absolute;
   right: 102%;
   bottom: 88px;
+  z-index: 7;
   width: max-content;
   max-width: 220px;
   padding: 7px 9px;
@@ -2201,6 +2210,7 @@
 }
 
 .cw-overload-popup.is-dragging {
+  position: fixed;
   cursor: grabbing;
   z-index: 10097;
   box-shadow:
@@ -2413,7 +2423,7 @@
   object-fit: cover;
   object-position: top center;
   border-radius: inherit;
-  filter: saturate(1.12) contrast(1.06);
+  filter: saturate(1.28) contrast(1.22) drop-shadow(0 0 12px rgba(255, 59, 0, 0.35));
   z-index: 1;
 }
 

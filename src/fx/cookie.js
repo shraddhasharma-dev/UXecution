@@ -285,16 +285,88 @@ function setupKnight(el, activeCookie) {
 function setupBrick(el, activeCookie) {
   const reject = el.querySelector("[data-cookie-reject]");
   if (!reject) return;
-  reject.addEventListener("click", (event) => {
+
+  const MAX_HP = 8;
+  const REGEN_MS = 1800;
+  let hp = MAX_HP;
+  let lastHitAt = 0;
+  let regenTimer = 0;
+  const baseLabel = copy.cookie.variants[1].reject;
+
+  const syncLabel = () => {
+    if (hp >= MAX_HP) {
+      reject.textContent = baseLabel;
+      reject.style.boxShadow = "";
+    } else {
+      const pct = Math.round(((MAX_HP - hp) / MAX_HP) * 100);
+      reject.textContent = `SMASH BRICK (${hp}/${MAX_HP} HP)`;
+      reject.style.boxShadow = `inset ${pct}% 0 0 rgba(225, 0, 127, 0.28)`;
+    }
+  };
+
+  const scheduleRegen = () => {
+    if (regenTimer) window.clearTimeout(regenTimer);
+    regenTimer = window.setTimeout(() => {
+      regenTimer = 0;
+      if (activeCookie.brickBroken || activeCookie.closing || !reject.isConnected) return;
+      if (hp < MAX_HP) {
+        hp = Math.min(MAX_HP, hp + 1);
+        syncLabel();
+        if (hp < MAX_HP) scheduleRegen();
+      }
+    }, REGEN_MS);
+  };
+
+  const handleHit = (event) => {
     event.preventDefault();
+    event.stopPropagation();
     if (activeCookie.brickBroken || activeCookie.closing) return;
+
+    const now = performance.now();
+    const rapid = lastHitAt && now - lastHitAt < 320;
+    lastHitAt = now;
+    const damage = rapid ? 2 : 1;
+    hp = Math.max(0, hp - damage);
+
+    if (hp > 0) {
+      syncLabel();
+      scheduleRegen();
+      spawnCrumbs(reject.getBoundingClientRect(), rapid ? 5 : 3);
+      if (!prefersReducedMotion()) {
+        gsap.fromTo(
+          reject,
+          { x: -2, scale: 0.98 },
+          { x: 2, scale: 1, duration: 0.035, repeat: 2, yoyo: true, clearProps: "x,scale" },
+        );
+      }
+      if (hp === MAX_HP - 1) {
+        DeepChrome.say("Hit it harder. That barely scratched it.", { duration: 3000, mood: "smug" });
+      } else if (hp <= 3) {
+        DeepChrome.say("Stop hammering my brick!", { duration: 2800, mood: "cracked" });
+      }
+      return;
+    }
+
+    if (regenTimer) window.clearTimeout(regenTimer);
     activeCookie.brickBroken = true;
+    reject.textContent = "SHATTERED!";
     reject.classList.add("is-breaking");
+    spawnCrumbs(reject.getBoundingClientRect(), 16);
     DeepChrome.say(copy.cookie.variants[1].rejectLine, { duration: 4200 });
     activeCookie.close("reject", {
       declined: true,
-      delay: prefersReducedMotion() ? 60 : 120,
+      delay: prefersReducedMotion() ? 60 : 140,
     });
+  };
+
+  reject.addEventListener("pointerdown", (event) => {
+    if (event.button !== undefined && event.button !== 0) return;
+    handleHit(event);
+  });
+
+  reject.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    handleHit(event);
   });
 }
 
@@ -324,6 +396,7 @@ function showNow(screenId, options = {}) {
 
     const el = document.createElement("div");
     el.className = `cw-cookie cw-cookie--${screenId}`;
+    el.dataset.overload = "ignore";
     if (screenId === 2 || screenId === 7) el.classList.add("cw-cookie--modal");
     el.dataset.cookieScreen = String(screenId);
     el.setAttribute("role", "dialog");
@@ -365,15 +438,17 @@ function showNow(screenId, options = {}) {
     };
 
     const finish = (result, closeOptions = {}) => {
-      if (cookie.closing) return;
+      if (cookie.closed) return;
+      if (cookie.closing && !closeOptions._scheduled) return;
       cookie.closing = true;
       if (closeOptions.delay) {
         cookie.closeTimer = window.setTimeout(
-          () => finish(result, { ...closeOptions, delay: 0 }),
+          () => finish(result, { ...closeOptions, delay: 0, _scheduled: true }),
           closeOptions.delay,
         );
         return;
       }
+      cookie.closed = true;
 
       clearTimers();
       window.removeEventListener("keydown", onGlobalKey, true);

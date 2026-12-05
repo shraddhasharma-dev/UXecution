@@ -13,8 +13,8 @@ export const TOTAL_MOVES = 19;
 const listeners = new Map();
 
 export const state = {
-  /** 1..8 — which onboarding screen is mounted. */
-  screen: 1,
+  /** 0..8 — which onboarding screen is mounted (0 = lore briefing). */
+  screen: 0,
   /** 100 → 0. Drains on bad clicks, failed CAPTCHAs, tiny mistakes. */
   humanity: HUMANITY_MAX,
   /** Global count of clicks the portal has judged. */

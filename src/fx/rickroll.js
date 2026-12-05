@@ -22,6 +22,7 @@ let warmedVideoSource = null;
 let rickrollSpent = false;
 let pendingGotcha = false;
 let initialized = false;
+let lastAutoRickAt = 0;
 let typedBuffer = "";
 let typedAt = 0;
 
@@ -82,18 +83,7 @@ export function openRick(options = {}) {
 
   if (active) return active.promise;
 
-  const isRookTrigger = trigger === "rook";
   const forceNext = Boolean(options.forceNext || options._forceNext);
-
-  if (rickrollSpent && !isRookTrigger && !forceNext) {
-    pendingGotcha = true;
-    toast("...wait for it.", "magenta", 2200);
-    return Promise.resolve({ skipped: true, appearances });
-  }
-
-  if (rickrollSpent && !isRookTrigger && forceNext) {
-    pendingGotcha = false;
-  }
 
   if (appearances >= MAX && !forceNext) {
     toast(copy.rickroll.maxed, "warn", 4200);

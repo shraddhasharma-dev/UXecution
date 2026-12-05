@@ -288,9 +288,9 @@ export function forceOverload() {
 }
 
 function onPointerDown(event) {
-  if (!initialized) return;
+  if (!initialized || state.screen === 0) return;
   if (event.button !== undefined && event.button !== 0) return;
-  if (event.target?.closest?.('[data-overload="ignore"]')) return;
+  if (event.target?.closest?.('[data-overload="ignore"], .cw-cookie, .cw-catapult, .cw-rick')) return;
   if (loadPaused()) return;
   if (performance.now() < slowUntil) return;
 
@@ -484,7 +484,11 @@ function ensureJogendar() {
   jogendarEl.innerHTML = `
     <div class="cw-jogendar__aura"></div>
     <div class="cw-jogendar__body">
+      <span class="cw-jogendar__horn cw-jogendar__horn--l" aria-hidden="true"></span>
+      <span class="cw-jogendar__horn cw-jogendar__horn--r" aria-hidden="true"></span>
       <img class="cw-jogendar__portrait" src="./devga.jpeg" alt="" aria-hidden="true" />
+      <span class="cw-jogendar__eye cw-jogendar__eye--l" aria-hidden="true"></span>
+      <span class="cw-jogendar__eye cw-jogendar__eye--r" aria-hidden="true"></span>
       <div class="cw-jogendar__mouth" data-jogendar-mouth>
         <span class="cw-jogendar__teeth"></span>
         <span class="cw-jogendar__throat"></span>
@@ -520,6 +524,54 @@ function jogendarSay(text) {
     bubble.classList.remove("is-visible");
     jogendarSayTimer = 0;
   }, 2600);
+}
+
+export function feedElementToJogendar(sourceEl) {
+  if (!sourceEl) return false;
+  ensureJogendar();
+  if (!jogendarEl || !jogendarMouth) return false;
+
+  const rect = sourceEl.getBoundingClientRect();
+  const mouth = jogendarMouth.getBoundingClientRect();
+  const clone = sourceEl.cloneNode(true);
+  clone.setAttribute("aria-hidden", "true");
+  Object.assign(clone.style, {
+    position: "fixed",
+    left: `${rect.left}px`,
+    top: `${rect.top}px`,
+    width: `${rect.width}px`,
+    height: `${rect.height}px`,
+    margin: "0",
+    zIndex: "10098",
+    pointerEvents: "none",
+  });
+  document.body.appendChild(clone);
+  jogendarEl.classList.add("is-hungry");
+
+  const destX = mouth.left + mouth.width / 2 - rect.width / 2;
+  const destY = mouth.top + mouth.height / 2 - rect.height / 2;
+
+  gsap.to(clone, {
+    left: destX,
+    top: destY,
+    scale: 0.12,
+    rotation: 260,
+    opacity: 0.25,
+    duration: reduced() ? 0.05 : 0.48,
+    ease: "power2.in",
+    onComplete: () => {
+      clone.remove();
+      jogendarEl?.classList.remove("is-hungry");
+      jogendarEl?.classList.add("is-eating");
+      jogendarSay("DELICIOUS CHECKMATE. MORE.");
+      noise(0.14, 0.04);
+      window.setTimeout(() => {
+        jogendarEl?.classList.remove("is-eating");
+        if (livePopups.size === 0 && !busy) removeJogendar();
+      }, 950);
+    },
+  });
+  return true;
 }
 
 function feedJogendar(el) {
@@ -620,6 +672,7 @@ function bindDrag(el) {
       ease: "power2.out",
       overwrite: "auto",
       onComplete: () => {
+        el.style.position = "";
         if (layer?.isConnected) layer.appendChild(el);
       },
     });
@@ -649,11 +702,11 @@ function bindDrag(el) {
     el.addEventListener("lostpointercapture", onPointerLost);
     ensureJogendar();
     el.classList.add("is-dragging");
-    // Clear any GSAP transform on pickup, then restore the exact visual
-    // rect as inline left/top. This prevents pickup teleport after the
-    // entrance animation.
+    // Clear any GSAP transform on pickup, then promote to fixed viewport
+    // coordinates before reparenting to body so scrollY never shifts the ad.
     gsap.set(el, { clearProps: "transform", x: 0, y: 0, scale: 1, rotate: 0, overwrite: true });
     const cleared = el.getBoundingClientRect();
+    el.style.position = "fixed";
     el.style.left = `${cleared.left}px`;
     el.style.top = `${cleared.top}px`;
     drag.offsetX = clamp(event.clientX - cleared.left, 0, cleared.width);
@@ -1205,7 +1258,7 @@ function mountDebug() {
    -------------------------------------------------------------------------- */
 
 const LOADER_SELECTOR =
-  '[aria-busy="true"], [role="progressbar"], .eye__ring, .s6-blades, .s6-fill, .progress-fill, .humanity__fill, .cw-overload-error__rail i, .cw-rage-restore__bar i';
+  '[aria-busy="true"], [role="progressbar"]:not([data-install-bar]), .eye__ring, .s6-blades, .progress-fill, .humanity__fill, .cw-overload-error__rail i, .cw-rage-restore__bar i';
 
 let loaderDrag = null;
 
@@ -1216,6 +1269,7 @@ function loaderAngle(event, rect) {
 }
 
 function onLoaderPointerDown(event) {
+  if (event.target?.closest?.("[data-install-bar], .s6-rail")) return;
   const el = event.target?.closest?.(LOADER_SELECTOR);
   if (!el || event.button !== undefined && event.button !== 0) return;
   if (event.target?.closest?.(".cw-overload-popup")) return;

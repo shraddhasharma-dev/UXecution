@@ -183,7 +183,7 @@ function createScreen07() {
           if (card) card.style.transform = "";
         }, 780);
       }
-      api?.toast?.("The close button has castled. The close button is learning.", "yellow", 3000);
+      api?.toast?.("The close button swapped sides. Stop chasing it.", "yellow", 3000);
       return;
     }
 
@@ -220,7 +220,7 @@ function createScreen07() {
   function markup() {
     const meta = copy.screens?.[7] || {};
     const kicker = meta.kicker || "07 // TERMINATION";
-    const title = meta.title || "ZUGZWANG: YOU MUST MOVE.";
+    const title = meta.title || "EXIT LOCK: YOU MUST CHOOSE.";
 
     return `
       <section class="screen screen--wide" aria-labelledby="screen-title-7">
@@ -267,14 +267,14 @@ function createScreen07() {
           <div class="s7-stage" data-stage>
             <article class="s7-card" data-card aria-live="polite">
               <div class="s7-card__bar">
-                <span data-kicker>CHESS_LOCK // ZUGZWANG</span>
+                <span data-kicker>SESSION_LOCK // DEADLOCK</span>
                 <span data-err>ERR_099</span>
               </div>
               <button type="button" class="s7-x" data-close aria-label="Close popup">×</button>
               <h2 data-title>${copy.zugzwang.title}</h2>
               <p data-body>${copy.zugzwang.body}</p>
               <div class="s7-note">
-                <span data-note>ERR_099 // NO LEGAL MOVES</span>
+                <span data-note>ERR_099 // NO CLEAN EXIT</span>
                 <span class="s7-seen" data-seen>REPETITION 0/3</span>
               </div>
               <div class="s7-actions" data-actions>
@@ -283,13 +283,13 @@ function createScreen07() {
               </div>
             </article>
             <div class="s7-count" data-count>POPUP STACK // 0 BODIES</div>
-            <div class="s7-castle">THE BUTTONS CASTLE AFTER EVERY MOVE.</div>
+            <div class="s7-castle">THE BUTTONS SWAP SIDES AFTER EVERY CLICK.</div>
           </div>
 
           <div class="s7-under">
             <p class="s7-tell">
-              <strong>TELL:</strong> threefold repetition — see the same popup three times and a
-              real logout appears. The exit is a chess rule, not a button.
+              <strong>TELL:</strong> loop lock — trigger the same popup three times and a
+              real logout appears.
             </p>
             <button type="button" class="btn btn--primary s7-logout" data-logout hidden>
               ${copy.zugzwang.logout} →
@@ -297,8 +297,8 @@ function createScreen07() {
           </div>
 
           <div class="screen__actions" style="margin-top:16px; padding-top:16px; border-top:1px solid #1d2432;">
-            <button type="button" class="btn btn--ghost" data-back disabled title="Back is a capture. You have no captures.">← BACK (ILLEGAL)</button>
-            <span class="mono" style="font-size:9px;color:#849396;letter-spacing:0.1em;">NO LEGAL MOVES // THE BOARD IS WAITING</span>
+            <button type="button" class="btn btn--ghost" data-back disabled title="Back is locked.">← BACK (LOCKED)</button>
+            <span class="mono" style="font-size:9px;color:#849396;letter-spacing:0.1em;">NO CLEAN EXIT // SYSTEM WAITING</span>
           </div>
         </div>
       </section>`;

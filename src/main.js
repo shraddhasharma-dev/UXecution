@@ -73,6 +73,7 @@ import {
   state,
 } from "./state.js";
 
+import screen00 from "./screens/00-landing.js";
 import screen01 from "./screens/01-name.js";
 import screen02 from "./screens/02-human.js";
 import screen03 from "./screens/03-consent.js";
@@ -83,6 +84,7 @@ import screen07 from "./screens/07-exit.js";
 import screen08 from "./screens/08-ending.js";
 
 const SCREENS = new Map([
+  [0, screen00],
   [1, screen01],
   [2, screen02],
   [3, screen03],
@@ -114,13 +116,13 @@ let legalBackdrop = null;
 let legalReturnFocus = null;
 
 const pad = (n) => String(n).padStart(2, "0");
-const clampScreen = (n) => Math.min(8, Math.max(1, Number(n) || 1));
+const clampScreen = (n) => Math.min(8, Math.max(0, Number(n) || 0));
 
 function screenFromUrl() {
   const raw = params.get("screen");
   if (raw === null) return null;
   const n = Number(raw);
-  return Number.isInteger(n) && n >= 1 && n <= 8 ? n : null;
+  return Number.isInteger(n) && n >= 0 && n <= 8 ? n : null;
 }
 
 function updateUrl(screen) {
@@ -268,7 +270,7 @@ function resetIdle() {
 }
 
 function triggerStalemate() {
-  if (currentScreen >= 8 || state.flags.stalemate) return;
+  if (currentScreen === 0 || currentScreen >= 8 || state.flags.stalemate) return;
   if (document.hidden) {
     resetIdle();
     return;
@@ -293,11 +295,20 @@ function handleZeroHumanity() {
 
 function wireState() {
   on("humanity", ({ humanity, delta }) => {
-    if (delta >= 0 || humanity <= 0) return;
+    if (delta >= 0 || humanity <= 0 || state.screen === 0) return;
     const now = Date.now();
-    if (now - lastFailQuoteAt > 10_000 && Math.random() < 0.55) {
+    if (now - lastFailQuoteAt > 2_500 && Math.random() < 0.9) {
       lastFailQuoteAt = now;
-      DeepChrome.say(pick(copy.narrator.fail), { duration: 4800 });
+      DeepChrome.say(pick(copy.narrator.fail), { duration: 4200, mood: "cracked" });
+    }
+    if (
+      !isRickOpen() &&
+      !isCookieOpen() &&
+      !isCatapultOpen() &&
+      now - lastFailQuoteAt < 100 &&
+      Math.random() < 0.22
+    ) {
+      openRick({ trigger: "giveup" });
     }
   });
 
@@ -441,9 +452,9 @@ function boot() {
     toast(copy.chrome.notFound.body, "red", 5200);
   }
 
-  go(requested ?? 1);
+  go(requested ?? 0);
 
-  if (requested && requested !== 1) {
+  if (requested !== null && requested !== 0) {
     toast(`DEBUG JUMP // screen ${pad(requested)}`, "yellow", 2600);
   }
 

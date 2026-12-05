@@ -77,7 +77,7 @@ export function createBrain({ onSignal } = {}) {
   let timeTimer = 0;
 
   function emit(type, value = 1, extra = {}) {
-    if (destroyed) return;
+    if (destroyed || state.screen === 0) return;
     onSignal?.({
       type,
       value,
@@ -130,8 +130,8 @@ export function createBrain({ onSignal } = {}) {
     if (el.closest?.("[data-giveup]")) emit("giveUp", 1, { label });
 
     emit("elementClick", count, { label, count });
-    if (count >= 7) emit("elementRepeat", count, { label, count });
-    if (clickTimes.length >= 5) {
+    if (count >= 4) emit("elementRepeat", count, { label, count });
+    if (clickTimes.length >= 3) {
       emit("rageClicks", clickTimes.length, { label, count: clickTimes.length });
     }
   }
@@ -233,17 +233,17 @@ export function createBrain({ onSignal } = {}) {
     if (destroyed) return;
     const t = now();
     const idleSeconds = Math.round((t - lastActivity) / 1000);
-    if (idleSeconds >= 15 && !idleEmitted) {
+    if (idleSeconds >= 8 && !idleEmitted) {
       idleEmitted = true;
       emit("idle", idleSeconds, { n: idleSeconds });
     }
 
     const screenSeconds = Math.round((t - screenEnteredAt) / 1000);
-    if (screenSeconds >= 45 && !screenTimeEmitted) {
+    if (screenSeconds >= 25 && !screenTimeEmitted) {
       screenTimeEmitted = true;
       emit("screenTime", screenSeconds, { n: screenSeconds, seconds: screenSeconds });
     }
-    if (screenSeconds >= 25 && !hintFollowedOnScreen && !hintIgnoredEmitted) {
+    if (screenSeconds >= 12 && !hintFollowedOnScreen && !hintIgnoredEmitted) {
       hintIgnoredEmitted = true;
       emit("hintIgnored", screenSeconds, { seconds: screenSeconds });
     }

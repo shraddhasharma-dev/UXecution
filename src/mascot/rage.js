@@ -23,7 +23,7 @@
 import { gsap } from "gsap";
 import { copy, fill, pick } from "../copy.js";
 import { on, state } from "../state.js";
-import { collapseAll } from "../fx/physics.js";
+import { bodyFromElement, collapseAll, fall } from "../fx/physics.js";
 import { prefersReducedMotion } from "../fx/text.js";
 import { isMuted, noise, tone, toggleMuted } from "../fx/sfx.js";
 import { createBrain } from "./brain.js";
@@ -31,8 +31,8 @@ import { createBrain } from "./brain.js";
 const MAX = copy.rage.max;
 const STAGES = copy.rage.stages;
 const STAGE_EFFECTS = {
-  irritated: ["shake", "clearField", "hijackCursor", "bigBubble"],
-  furious: ["crack", "growMascot", "unresponsive", "removePiece", "wipe"],
+  irritated: ["shake", "breakThing", "clearField", "hijackCursor", "bigBubble"],
+  furious: ["crack", "breakThings", "slam", "growMascot", "unresponsive", "removePiece", "wipe"],
 };
 
 const wait = (ms) => new Promise((resolve) => window.setTimeout(resolve, ms));
@@ -651,8 +651,77 @@ function flash() {
   noise(0.1, 0.02);
 }
 
+export function breakThing({ count = 1 } = {}) {
+  if (state.screen === 0) return 0;
+  const candidates = [
+    ...document.querySelectorAll(
+      "#screen .kicker, #screen .screen__pct, #screen .screen__blurb, #screen .progress-rail, #screen .s6-thermal, #screen .s4-promo, #screen .s2-card, .hud__badge, .site-footer__parody",
+    ),
+  ].filter(
+    (el) =>
+      el.isConnected &&
+      el.dataset.cwBroken !== "true" &&
+      !el.closest?.(".mascot, .cw-rage-ui, .cw-cookie, .cw-catapult, .cw-rick"),
+  );
+
+  if (!candidates.length) return 0;
+  let broken = 0;
+
+  for (let i = 0; i < count && candidates.length; i += 1) {
+    const idx = Math.floor(Math.random() * candidates.length);
+    const target = candidates.splice(idx, 1)[0];
+    const rect = target.getBoundingClientRect();
+    if (rect.width < 4 || rect.height < 4) continue;
+
+    target.dataset.cwBroken = "true";
+    target.style.visibility = "hidden";
+    broken += 1;
+
+    if (reduced()) continue;
+
+    const clone = target.cloneNode(true);
+    clone.setAttribute("aria-hidden", "true");
+    Object.assign(clone.style, {
+      position: "fixed",
+      left: `${rect.left}px`,
+      top: `${rect.top}px`,
+      width: `${rect.width}px`,
+      height: `${rect.height}px`,
+      margin: "0",
+      zIndex: "95",
+      pointerEvents: "none",
+      outline: "1px solid #ff2d95",
+      boxShadow: "0 0 14px rgba(255, 45, 149, 0.45)",
+    });
+    document.body.appendChild(clone);
+
+    const body = bodyFromElement(clone, {
+      vx: (Math.random() > 0.5 ? 1 : -1) * (1.5 + Math.random() * 2.8),
+      vy: -1.8 - Math.random() * 1.8,
+      angularVelocity: (Math.random() - 0.5) * 0.28,
+      restitution: 0.35,
+      removeOnExit: true,
+      zIndex: 95,
+      label: "rage-broken",
+    });
+    if (!body) fall(clone, { remove: true, distance: 420 });
+  }
+
+  if (broken > 0) {
+    noise(0.09, 0.03);
+    tone(110, 0.08, "sawtooth", 0.025);
+  }
+  return broken;
+}
+
+function breakThings() {
+  return breakThing({ count: 3 });
+}
+
 const ACTIONS = {
   shake: shakeUI,
+  breakThing,
+  breakThings,
   clearField,
   hijackCursor,
   bigBubble,

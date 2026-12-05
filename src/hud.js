@@ -288,7 +288,7 @@ function createHud(root, api = {}) {
     });
 
     const activeNav =
-      screen === 1 ? "home" : screen === 4 ? "upgrades" : screen === 6 ? "orders" : null;
+      screen === 0 || screen === 1 ? "home" : screen === 4 ? "upgrades" : screen === 6 ? "orders" : null;
     els.nav?.querySelectorAll("[data-nav]").forEach((button) => {
       const isActive = button.dataset.nav === activeNav;
       button.classList.toggle("is-active", isActive);
@@ -378,15 +378,11 @@ function createHud(root, api = {}) {
     if (!button) return;
     const id = button.dataset.nav;
     if (id === "net") return openNet();
-    if (id === "home") return api.go?.(1);
+    if (id === "home") return api.go?.(0);
     if (id === "upgrades") return api.go?.(4);
     if (id === "orders") return api.go?.(6);
     if (id === "help") return toast(copy.chrome.help, "yellow");
     if (id === "rook") {
-      if (button.dataset.rickrollSpent === "true") {
-        return toast("The rook has already rolled. It is resting.", "yellow", 2400);
-      }
-      button.dataset.rickrollSpent = "true";
       return api.rickroll?.("rook");
     }
     return undefined;
@@ -421,7 +417,7 @@ function createHud(root, api = {}) {
         setGiveUpVisible(true);
         if (!giveUpAnnounced) {
           giveUpAnnounced = true;
-          toast("The board offers a draw. It is not a draw.", "yellow", 5200);
+          toast("Fine. Quit. The system still owns your session.", "yellow", 5200);
         }
       }
     }),
