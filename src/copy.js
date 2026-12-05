@@ -660,15 +660,13 @@ export const rickroll = {
   maxPerRun: 3,
   kicker: "COOKIE PARTNER // ASTRLEY HOLDINGS LTD.",
   title: "NEVER GONNA GIVE YOU UP",
-  embed:
-    "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0&modestbranding=1&playsinline=1&autoplay=1",
-  embedTitle: "Rick Astley - Never Gonna Give You Up (Official Video)",
+  video: "./rickroll.mp4",
   muteClose: "MUTE & CLOSE",
   closeNow: "FINE. CLOSE.",
   dodged: "The close control has commitment issues.",
-  fallbackTitle: "THE EMBED HAS BEEN COOKIE-BLOCKED.",
+  fallbackTitle: "THE VIDEO HAS BEEN COOKIE-BLOCKED.",
   fallback:
-    "Imagine a man in a trench coat, a synthesizer, and a legally binding promise. The song is still here. The embed is not.",
+    "Imagine a man in a trench coat, a synthesizer, and a legally binding promise. The song is still here. The file is not.",
   closeHint: "Esc closes immediately. The button needs to dodge twice first. It has an image to maintain.",
   maxed: "Three appearances. That is the whole tour. Even the song has a retention limit.",
   triggers: {

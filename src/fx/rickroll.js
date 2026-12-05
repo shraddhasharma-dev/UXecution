@@ -69,22 +69,21 @@ export function openRick(options = {}) {
       <h2 class="cw-rick__title" id="cw-rick-title">${copy.rickroll.title}</h2>
       <p class="cw-rick__trigger">${copy.rickroll.triggers[trigger] || copy.rickroll.triggers.giveup}</p>
       <div class="cw-rick__media" data-rick-media>
-        <iframe
-          data-rick-frame
-          src="${copy.rickroll.autoplayEmbed}"
-          title="${copy.rickroll.embedTitle}"
-          referrerpolicy="strict-origin-when-cross-origin"
-          allow="autoplay; accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share"
-          allowfullscreen
-        ></iframe>
+        <video
+          class="cw-rick__video"
+          data-rick-video
+          src="${copy.rickroll.video}"
+          playsinline
+          preload="auto"
+        ></video>
         <div class="cw-rick__fallback" data-rick-fallback hidden>
           <strong>${copy.rickroll.fallbackTitle}</strong>
           <span>${copy.rickroll.fallback}</span>
         </div>
       </div>
       <div class="cw-rick__meta">
-        <span>OFFICIAL VIDEO // youtube-nocookie.com</span>
-        <span>NO AUTOPLAY // CLICK THE VIDEO TO PLAY // NO LYRICS // NO NAVIGATION</span>
+        <span>LOCAL MEDIA // public/rickroll.mp4</span>
+        <span>FULL VOLUME // NO LYRICS // NO NAVIGATION</span>
       </div>
       <div class="cw-rick__controls">
         <button type="button" class="cw-rick__close" data-rick-close>${copy.rickroll.muteClose}</button>
@@ -96,30 +95,31 @@ export function openRick(options = {}) {
   root.appendChild(el);
   pause("rickroll");
 
-  const frame = el.querySelector("[data-rick-frame]");
+  const video = el.querySelector("[data-rick-video]");
   const fallback = el.querySelector("[data-rick-fallback]");
   const closeButton = el.querySelector("[data-rick-close]");
-  let fallbackTimer = 0;
-  let loaded = false;
   let dodges = 0;
   let closing = false;
 
   const showFallback = () => {
-    if (loaded || closing) return;
+    if (closing) return;
     if (fallback) fallback.hidden = false;
-    if (frame) frame.style.display = "none";
+    if (video) video.style.display = "none";
   };
 
-  const markLoaded = () => {
-    loaded = true;
-    if (fallbackTimer) window.clearTimeout(fallbackTimer);
-    fallbackTimer = 0;
-  };
-
-  frame?.addEventListener("load", markLoaded);
-  frame?.addEventListener("error", showFallback, { once: true });
-  if (typeof navigator !== "undefined" && navigator.onLine === false) showFallback();
-  fallbackTimer = window.setTimeout(showFallback, 12000);
+  if (video) {
+    video.volume = 1;
+    video.muted = false;
+    video.addEventListener("error", showFallback, { once: true });
+    const attempt = video.play();
+    if (attempt?.catch) {
+      attempt.catch(() => {
+        // Browsers can still refuse full-volume autoplay without a gesture.
+        // Keep the media visible and give the user the native controls.
+        video.controls = true;
+      });
+    }
+  }
 
   const dodge = (event) => {
     if (closing) return false;
@@ -187,8 +187,11 @@ export function openRick(options = {}) {
     promise,
     cleanup: () => {
       closing = true;
-      if (fallbackTimer) window.clearTimeout(fallbackTimer);
-      fallbackTimer = 0;
+      if (video) {
+        video.pause();
+        video.removeAttribute("src");
+        video.load();
+      }
     },
   };
 

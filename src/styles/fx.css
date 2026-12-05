@@ -686,11 +686,17 @@
   overflow: hidden;
 }
 
-.cw-rick__media iframe {
+.cw-rick__media iframe,
+.cw-rick__video {
   display: block;
   width: 100%;
   height: 100%;
   border: 0;
+  background: #000;
+}
+
+.cw-rick__video {
+  object-fit: contain;
 }
 
 .cw-rick__fallback {
