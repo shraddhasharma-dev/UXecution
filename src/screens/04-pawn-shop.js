@@ -5,6 +5,12 @@ const TEAL = "#00e5ff";
 const MAGENTA = "#e1007f";
 const YELLOW = "#e2f934";
 
+const CURSOR_LAG = 0.025; // lower = slower pawn
+const CURSOR_TIMEOUT = 25000; // the cursor comes back by itself
+const MOLE_COUNT = 5;
+const MOLE_MERCY = 3; // wrong hits before the real button stays marked
+const META_WARRANTY_PRICE = 199;
+
 function createScreen04() {
   let rootEl = null;
   let api = null;
@@ -12,6 +18,14 @@ function createScreen04() {
   let promoApplied = false;
   let autoTimer = 0;
   const reselectTimers = new Map();
+
+  // Pawned cursor
+  let pawn = null; // { el, x, y, tx, ty, raf, timer }
+
+  // Whack-a-mole confirm
+  let mole = null; // { real, wrong, locked }
+  let moleTimers = [];
+  let metaWarranties = 0;
 
   const items = copy.pawnShop.items;
   const byId = new Map(items.map((item) => [item.id, item]));
@@ -23,7 +37,7 @@ function createScreen04() {
   }
 
   function total() {
-    let sum = 0;
+    let sum = metaWarranties * META_WARRANTY_PRICE;
     for (const id of selected) sum += byId.get(id)?.price || 0;
     return sum;
   }
@@ -35,6 +49,8 @@ function createScreen04() {
     const on = selected.has(id);
     card.classList.toggle("is-selected", on);
     check.setAttribute("aria-checked", String(on));
+    const label = check.querySelector("[data-label]");
+    if (label) label.textContent = isLocked(id) ? "PRE-SELECTED" : on ? "SELECTED" : "SELECT";
   }
 
   function refreshSummary() {
@@ -55,20 +71,94 @@ function createScreen04() {
     if (countEl) countEl.textContent = `${selected.size} module${selected.size === 1 ? "" : "s"}`;
 
     if (linesEl) {
-      linesEl.innerHTML = selected.size
-        ? [...selected]
-            .map((id) => {
-              const item = byId.get(id);
-              if (!item) return "";
-              const tag = isLocked(id) ? " <span class=\"s4-nonopt\">NON-OPTIONAL</span>" : "";
-              return `<div class="s4-line"><span>${item.name}${tag}</span><span>${money(item.price)}</span></div>`;
-            })
-            .join("")
+      const lines = [...selected].map((id) => {
+        const item = byId.get(id);
+        if (!item) return "";
+        const tag = isLocked(id) ? " <span class=\"s4-nonopt\">NON-OPTIONAL</span>" : "";
+        return `<div class="s4-line"><span>${item.name}${tag}</span><span>${money(item.price)}</span></div>`;
+      });
+      for (let i = 1; i <= metaWarranties; i += 1) {
+        const name = `${"WARRANTY FOR ".repeat(i)}WARRANTY`;
+        lines.push(`<div class="s4-line"><span>${name}</span><span>${money(META_WARRANTY_PRICE)}</span></div>`);
+      }
+      linesEl.innerHTML = lines.length
+        ? lines.join("")
         : `<div class="s4-line s4-line--empty"><span>No modules selected.</span><span>₡0</span></div>`;
     }
 
     if (kidneyEl) kidneyEl.hidden = !promoApplied;
   }
+
+  /* ---------------- Pawned cursor ---------------- */
+
+  function canPawn() {
+    return (
+      window.matchMedia("(pointer: fine)").matches &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    );
+  }
+
+  function onPawnMove(event) {
+    if (!pawn) return;
+    pawn.tx = event.clientX;
+    pawn.ty = event.clientY;
+  }
+
+  // Real clicks land wherever the slow pawn is, not where the mouse is.
+  function onPawnClick(event) {
+    if (!pawn || event.detail === 0) return; // keyboard and redirected clicks pass
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    const target = document.elementFromPoint(pawn.x, pawn.y)?.closest("button, a[href]");
+    target?.click();
+  }
+
+  function pawnLoop() {
+    if (!pawn) return;
+    pawn.x += (pawn.tx - pawn.x) * CURSOR_LAG;
+    pawn.y += (pawn.ty - pawn.y) * CURSOR_LAG;
+    pawn.el.style.transform = `translate(${pawn.x - 8}px, ${pawn.y - 4}px)`;
+    pawn.raf = requestAnimationFrame(pawnLoop);
+  }
+
+  function pawnCursor(event) {
+    if (pawn || mole || !canPawn()) return;
+    const el = document.createElement("div");
+    el.className = "s4-pawn";
+    el.textContent = "♟";
+    el.setAttribute("aria-hidden", "true");
+    document.body.appendChild(el);
+
+    const x = event?.clientX || window.innerWidth / 2;
+    const y = event?.clientY || window.innerHeight / 2;
+    pawn = { el, x, y, tx: x, ty: y, raf: 0, timer: 0 };
+    pawn.timer = setTimeout(() => returnCursor("Pawn period expired. Cursor returned, slightly used."), CURSOR_TIMEOUT);
+
+    document.body.classList.add("s4-cursor-pawned");
+    window.addEventListener("pointermove", onPawnMove);
+    window.addEventListener("click", onPawnClick, true);
+    pawnLoop();
+
+    const listing = rootEl?.querySelector("[data-listing]");
+    if (listing) listing.hidden = false;
+    api?.toast?.("Payment accepted: your cursor. Buy it back in the cart.", "magenta", 4000);
+  }
+
+  function returnCursor(message) {
+    if (!pawn) return;
+    cancelAnimationFrame(pawn.raf);
+    clearTimeout(pawn.timer);
+    pawn.el.remove();
+    pawn = null;
+    document.body.classList.remove("s4-cursor-pawned");
+    window.removeEventListener("pointermove", onPawnMove);
+    window.removeEventListener("click", onPawnClick, true);
+    const listing = rootEl?.querySelector("[data-listing]");
+    if (listing) listing.hidden = true;
+    if (message) api?.toast?.(message, "ok", 3000);
+  }
+
+  /* ---------------- Selection ---------------- */
 
   function select(id, { quiet = false } = {}) {
     const item = byId.get(id);
@@ -147,6 +237,89 @@ function createScreen04() {
     refreshSummary();
   }
 
+  /* ---------------- Whack-a-mole confirm ---------------- */
+
+  function clearMoleTimers() {
+    moleTimers.forEach((timer) => clearTimeout(timer));
+    moleTimers = [];
+  }
+
+  function later(fn, ms) {
+    moleTimers.push(setTimeout(fn, ms));
+  }
+
+  function moleButtons() {
+    return [...(rootEl?.querySelectorAll("[data-mole]") || [])];
+  }
+
+  // Show the real button, then shuffle the five positions like cups.
+  function shuffleMoles() {
+    if (!mole) return;
+    clearMoleTimers();
+    mole.locked = true;
+    const buttons = moleButtons();
+    buttons.forEach((b, i) => b.classList.toggle("is-real", i === mole.real));
+
+    later(() => {
+      buttons.forEach((b) => b.classList.remove("is-real"));
+      const slots = buttons.map((_, i) => i);
+      for (let round = 0; round < 5; round += 1) {
+        later(() => {
+          for (let i = slots.length - 1; i > 0; i -= 1) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [slots[i], slots[j]] = [slots[j], slots[i]];
+          }
+          buttons.forEach((b, i) => {
+            b.style.top = `${slots[i] * 42}px`;
+          });
+        }, round * 300);
+      }
+      later(() => {
+        if (!mole) return;
+        mole.locked = false;
+        if (mole.wrong >= MOLE_MERCY) buttons[mole.real]?.classList.add("is-real");
+      }, 1600);
+    }, 900);
+  }
+
+  function startMoles() {
+    if (mole || !rootEl) return;
+    returnCursor("Cursor loaned back for checkout.");
+
+    const box = rootEl.querySelector("[data-moles]");
+    const confirmButton = rootEl.querySelector("[data-confirm]");
+    if (!box || !confirmButton) return;
+
+    mole = { real: Math.floor(Math.random() * MOLE_COUNT), wrong: 0, locked: true };
+    confirmButton.hidden = true;
+    box.hidden = false;
+    box.innerHTML = Array.from(
+      { length: MOLE_COUNT },
+      (_, i) =>
+        `<button type="button" class="s4-mole" data-mole="${i}" style="top:${i * 42}px">${copy.pawnShop.confirm}</button>`,
+    ).join("");
+
+    api?.toast?.("Watch the real one. We will only shuffle it a little.", "warn", 3000);
+    shuffleMoles();
+  }
+
+  function whack(index) {
+    if (!mole || mole.locked) return;
+    if (index === mole.real) {
+      mole.locked = true;
+      confirm();
+      return;
+    }
+    mole.wrong += 1;
+    metaWarranties += 1;
+    refreshSummary();
+    api?.hit?.(1, "wrong confirm button");
+    api?.toast?.("Wrong button. A warranty for your warranty has been added.", "magenta", 3000);
+    shuffleMoles();
+  }
+
+  /* ---------------- Confirm ---------------- */
+
   function confirm() {
     if (!rootEl) return;
 
@@ -175,8 +348,23 @@ function createScreen04() {
 
     if (button.matches("[data-check]")) {
       const id = button.dataset.check;
-      if (selected.has(id)) deselect(id);
-      else select(id);
+      if (selected.has(id)) {
+        deselect(id);
+      } else {
+        select(id);
+        if ((byId.get(id)?.price || 0) > 0) pawnCursor(event);
+      }
+      return;
+    }
+
+    if (button.matches("[data-mole]")) {
+      whack(Number(button.dataset.mole));
+      return;
+    }
+
+    if (button.matches("[data-buyback]")) {
+      api?.hit?.(1, "cursor buyback");
+      returnCursor("Cursor repurchased. No warranty included.");
       return;
     }
 
@@ -186,7 +374,7 @@ function createScreen04() {
     }
 
     if (button.matches("[data-confirm]")) {
-      confirm();
+      startMoles();
       return;
     }
 
@@ -217,7 +405,7 @@ function createScreen04() {
             ${locked ? 'title="This checkbox is non-optional. So is the patch."' : ""}
           >
             <span class="s4-box" aria-hidden="true">✓</span>
-            <span>${locked ? "PRE-SELECTED" : on ? "SELECTED" : "SELECT"}</span>
+            <span data-label>${locked ? "PRE-SELECTED" : on ? "SELECTED" : "SELECT"}</span>
           </button>
         </div>
         ${item.humanity > 0 ? `<div class="s4-cost">−${item.humanity} humanity on integration</div>` : ""}
@@ -274,6 +462,14 @@ function createScreen04() {
           .s4-total strong { font-size:22px; color:#eef1ff; letter-spacing:-0.02em; }
           .s4-fine { font-size:9.5px; line-height:1.5; color:#849396; margin:0; }
           .s4-count { font-size:9px; color:#849396; letter-spacing:0.1em; }
+          .s4-listing { padding:10px; border:1px dashed ${YELLOW}; font:700 10px 'JetBrains Mono',monospace; color:${YELLOW}; }
+          .s4-listing button { display:block; width:100%; min-height:44px; margin-top:8px; background:${YELLOW}; color:#001318; border:0; font:inherit; }
+          .s4-listing[hidden], .s4-moles[hidden], .s4-summary [data-confirm][hidden] { display:none; }
+          .s4-moles { position:relative; height:${MOLE_COUNT * 42}px; }
+          .s4-mole { position:absolute; left:0; width:100%; height:36px; background:#10202a; border:1px solid ${TEAL}; color:${TEAL}; font:700 10px 'JetBrains Mono',monospace; cursor:pointer; transition:top 0.25s ease; }
+          .s4-mole.is-real { background:${YELLOW}; color:#001318; }
+          body.s4-cursor-pawned, body.s4-cursor-pawned * { cursor:none !important; }
+          .s4-pawn { position:fixed; left:0; top:0; z-index:100000; pointer-events:none; font-size:22px; line-height:1; color:${YELLOW}; text-shadow:0 0 8px ${MAGENTA}; }
           @media (max-width: 900px) { .s4-layout { grid-template-columns:1fr; } .s4-summary { position:static; } }
         </style>
         <div class="screen__panel">
@@ -310,6 +506,10 @@ function createScreen04() {
                 <span class="s4-net__value" data-net>₡0 (pending)</span>
               </div>
               <p class="s4-net__joke">${copy.pawnShop.netWorthJoke}</p>
+              <div class="s4-listing" data-listing hidden>
+                FOR SALE: YOUR CURSOR (SLIGHTLY USED)
+                <button type="button" data-buyback>BUY BACK // −1 HUMANITY</button>
+              </div>
               <div class="s4-lines" data-lines></div>
               <div class="s4-kidney" data-kidney hidden>
                 <span>${promo.kidney}</span>
@@ -320,6 +520,7 @@ function createScreen04() {
                 <strong data-total>₡0</strong>
               </div>
               <button type="button" class="btn btn--primary btn--block" data-confirm>${copy.pawnShop.confirm} →</button>
+              <div class="s4-moles" data-moles hidden></div>
               <p class="s4-fine">${copy.pawnShop.asterisk}</p>
             </aside>
           </div>
@@ -338,6 +539,8 @@ function createScreen04() {
       api = screenApi;
       selected = new Set(["loyalty"]);
       promoApplied = false;
+      mole = null;
+      metaWarranties = 0;
       reselectTimers.forEach((timer) => clearTimeout(timer));
       reselectTimers.clear();
 
@@ -364,6 +567,9 @@ function createScreen04() {
     },
 
     unmount() {
+      returnCursor();
+      clearMoleTimers();
+      mole = null;
       clearTimeout(autoTimer);
       autoTimer = 0;
       reselectTimers.forEach((timer) => clearTimeout(timer));
