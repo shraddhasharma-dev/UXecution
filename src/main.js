@@ -13,6 +13,12 @@ import {
   isOpen as isCookieOpen,
   show as showCookie,
 } from "./fx/cookie.js";
+import {
+  initRickroll,
+  isRickOpen,
+  openRick,
+} from "./fx/rickroll.js";
+import { isPaused as isGamePaused, pauseSources } from "./fx/pause.js";
 import { initCorruption } from "./fx/corruption.js";
 import { activateHostiles, destroyHostiles, initHostileObserver } from "./fx/hostile.js";
 import { stop as stopPhysics } from "./fx/physics.js";
@@ -115,6 +121,7 @@ function screenApi(screen) {
     giveUp,
     reboot,
     cookie: { show: showCookie, isOpen: isCookieOpen },
+    rickroll: (trigger = "giveup") => openRick({ trigger }),
   };
 }
 
@@ -139,6 +146,13 @@ function go(target, options = {}) {
   try {
     module.mount(screenRoot, screenApi(screen));
     currentModule = module;
+    if (isGamePaused()) {
+      window.dispatchEvent(
+        new CustomEvent("cw:game-pause", {
+          detail: { paused: true, sources: pauseSources() },
+        }),
+      );
+    }
     activateHostiles(screenRoot, { screen });
     setCheckpoint({ screen });
   } catch (error) {
@@ -208,6 +222,7 @@ function giveUp() {
   hit(15, "i give up");
   logMove("0–1", "Resignation accepted");
   toast("The board accepts your resignation. It does not accept your exit.", "yellow", 5200);
+  openRick({ trigger: "giveup" });
   go(currentScreen + 1);
 }
 
@@ -278,6 +293,14 @@ function wireHostiles() {
     const { message } = event.detail || {};
     if (message) DeepChrome.say(message, { duration: 4200, mood: "smug" });
   });
+
+  window.addEventListener("cw:hostile-yield", (event) => {
+    const el = event.detail?.el;
+    if (!el?.matches?.("[data-rickroll-nav]")) return;
+    if (el.dataset.rickrollSpent === "true") return;
+    el.dataset.rickrollSpent = "true";
+    openRick({ trigger: "rook" });
+  });
 }
 
 function wireActivity() {
@@ -311,6 +334,11 @@ function openLegal(kind) {
       <p class="modal__body">${entry.body}</p>
       <p class="modal__foot">${entry.footnote}</p>
       <div class="modal__actions">
+        ${
+          kind === "terms"
+            ? `<button class="btn btn--ghost" type="button" data-rick-tos>${copy.rickroll.easter.tosLabel}</button>`
+            : ""
+        }
         <button class="btn btn--primary" type="button" data-legal-close>I have not read this</button>
       </div>
     </div>`;
@@ -324,6 +352,10 @@ function openLegal(kind) {
     if (event.target === backdrop) close();
   });
   backdrop.querySelector("[data-legal-close]")?.addEventListener("click", close);
+  backdrop.querySelector("[data-rick-tos]")?.addEventListener("click", () => {
+    close();
+    openRick({ trigger: "tos" });
+  });
   document.addEventListener("keydown", onKey);
 
   backdrop.__cwKey = onKey;
@@ -343,10 +375,15 @@ function closeLegal() {
 
 function boot() {
   initCorruption();
-  mountHud(hudRoot, { go, giveUp });
+  mountHud(hudRoot, {
+    go,
+    giveUp,
+    rickroll: (trigger = "rook") => openRick({ trigger }),
+  });
   activateHostiles(hudRoot, { screen: "hud", max: 5 });
   initHostileObserver();
   DeepChrome.mount(mascotRoot);
+  initRickroll();
   wireState();
   wireHostiles();
   wireActivity();
@@ -377,6 +414,7 @@ function boot() {
     state,
     copy,
     cookie: { show: showCookie, isOpen: isCookieOpen },
+    rickroll: { open: openRick, isOpen: isRickOpen },
     snapshot: debugSnapshot,
     rage: getRageSnapshot,
     setRage,

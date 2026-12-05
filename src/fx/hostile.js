@@ -328,7 +328,7 @@ function makeController(el, personality, opts = {}) {
     const message = line || pick(copy.hostile.yieldLines);
     notify(`YIELDED // ${message}`, "yellow", 3400);
     say(message);
-    emit("yield", { personality, message, label });
+    emit("yield", { personality, message, label, el });
   }
 
   function dodge() {

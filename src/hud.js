@@ -35,8 +35,8 @@ function hudMarkup() {
   const nav = copy.chrome.nav
     .map(
       (item) => `
-      <button type="button" class="nav-link${item.isNet ? " nav-link--net" : ""}"
-        data-nav="${item.id}" aria-label="${item.label}${item.isNet ? " (1998)" : ""}">
+      <button type="button" class="nav-link${item.isNet ? " nav-link--net" : ""}${item.isRook ? " nav-link--rook" : ""}"
+        data-nav="${item.id}"${item.isRook ? ' data-rickroll-nav="rook"' : ""} aria-label="${item.label}${item.isNet ? " (1998)" : ""}">
         ${item.label}
       </button>`,
     )
@@ -448,7 +448,13 @@ function createHud(root, api = {}) {
     if (id === "upgrades") return api.go?.(4);
     if (id === "orders") return api.go?.(6);
     if (id === "help") return toast(copy.chrome.help, "yellow");
-    if (id === "rook") return api.rickroll?.("rook");
+    if (id === "rook") {
+      if (button.dataset.rickrollSpent === "true") {
+        return toast("The rook has already rolled. It is resting.", "yellow", 2400);
+      }
+      button.dataset.rickrollSpent = "true";
+      return api.rickroll?.("rook");
+    }
     return undefined;
   });
 

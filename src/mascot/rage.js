@@ -1147,10 +1147,15 @@ async function finishMeltdown() {
   el.innerHTML = `
     <div class="cw-rage-restore__box">
       <div class="kicker">RECOVERY // CHECKPOINT</div>
-      <p>${copy.rage.breakout.restoring}</p>
+      <p>${copy.rage.breakout.restoring}<br><span class="mono">${copy.rage.breakout.backupFile}</span></p>
       <div class="cw-rage-restore__bar"><i></i></div>
     </div>`;
   const entry = track(el);
+  window.dispatchEvent(
+    new CustomEvent("cw:rickroll-open", {
+      detail: { trigger: "meltdown", source: "rage" },
+    }),
+  );
   tone(440, 0.06, "sine", 0.02);
   await wait(reduced() ? 650 : 1400);
   release(entry);
