@@ -572,6 +572,7 @@ function bindDrag(el) {
 
     const w = el.offsetWidth || 240;
     const h = el.offsetHeight || 110;
+    const rect = el.getBoundingClientRect();
     const x = clamp(event.clientX - drag.offsetX, 4, Math.max(4, window.innerWidth - w - 4));
     const y = clamp(event.clientY - drag.offsetY, 4, Math.max(4, window.innerHeight - h - 4));
     el.style.left = `${x}px`;
@@ -591,6 +592,7 @@ function bindDrag(el) {
     document.removeEventListener("pointermove", onPointerMove);
     document.removeEventListener("pointerup", endDrag);
     document.removeEventListener("pointercancel", endDrag);
+    el.removeEventListener("lostpointercapture", onPointerLost);
     el.classList.remove("is-dragging");
     jogendarEl?.classList.remove("is-hungry");
     try {
@@ -623,6 +625,11 @@ function bindDrag(el) {
     });
   };
 
+  const onPointerLost = () => {
+    // Do not end the drag just because capture was lost; document-level
+    // pointerup/pointercancel remains the source of truth.
+  };
+
   el.addEventListener("pointerdown", (event) => {
     if (event.button !== undefined && event.button !== 0) return;
     const rect = el.getBoundingClientRect();
@@ -639,12 +646,20 @@ function bindDrag(el) {
     document.addEventListener("pointermove", onPointerMove);
     document.addEventListener("pointerup", endDrag);
     document.addEventListener("pointercancel", endDrag);
+    el.addEventListener("lostpointercapture", onPointerLost);
     ensureJogendar();
     el.classList.add("is-dragging");
-    // No pickup teleport: capture the exact offset and keep the element at
-    // its current left/top before attaching pointer events.
-    el.style.left = `${rect.left}px`;
-    el.style.top = `${rect.top}px`;
+    // Clear any GSAP transform on pickup, then restore the exact visual
+    // rect as inline left/top. This prevents pickup teleport after the
+    // entrance animation.
+    gsap.set(el, { clearProps: "transform", x: 0, y: 0, scale: 1, rotate: 0, overwrite: true });
+    const cleared = el.getBoundingClientRect();
+    el.style.left = `${cleared.left}px`;
+    el.style.top = `${cleared.top}px`;
+    drag.offsetX = clamp(event.clientX - cleared.left, 0, cleared.width);
+    drag.offsetY = clamp(event.clientY - cleared.top, 0, cleared.height);
+    drag.left = cleared.left;
+    drag.top = cleared.top;
     document.body.appendChild(el);
     if (jogendarEl) document.body.appendChild(jogendarEl); // keep the mouth above clutter
     try {
