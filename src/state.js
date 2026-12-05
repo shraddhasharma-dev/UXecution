@@ -25,6 +25,14 @@ export const state = {
   popupCounts: {},
   /** Whatever the breakout game spelled. */
   playerName: "",
+  /** Assigned neural uplink from screen 5. */
+  neuralId: "",
+  /** Cycles since last reboot from screen 5. */
+  cycles: null,
+  /** Upgrade IDs selected in screen 4. */
+  upgrades: [],
+  /** Whether Queen's Gambit kidney deposit was applied in screen 4. */
+  kidneyPending: false,
   /** Number of reboots witnessed. */
   runs: 0,
   /** Screen-specific flags (stalemate, twist seen, etc.). */
@@ -139,6 +147,10 @@ export function resetGame({ countRun = true } = {}) {
   state.overloads = 0;
   state.popupCounts = {};
   state.playerName = "";
+  state.neuralId = "";
+  state.cycles = null;
+  state.upgrades = [];
+  state.kidneyPending = false;
   state.flags = {};
   if (countRun) state.runs += 1;
   emit("reset", state);

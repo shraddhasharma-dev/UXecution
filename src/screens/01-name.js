@@ -551,7 +551,11 @@ function createScreen01() {
   function onKeyDown(e) {
     if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") keys.left = true;
     if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") keys.right = true;
-    if (e.key === " " && ball.stuck) {
+    if (
+      e.key === " " &&
+      ball.stuck &&
+      !e.target?.closest?.("button, a[href], input, select, textarea, [role='button']")
+    ) {
       e.preventDefault();
       launchBall();
     }

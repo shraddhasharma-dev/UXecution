@@ -1,6 +1,7 @@
 import { copy, pick } from "../copy.js";
 import { bodyFromElement, fall, wind } from "../fx/physics.js";
 import { prefersReducedMotion } from "../fx/text.js";
+import { state } from "../state.js";
 
 const TEAL = "#00e5ff";
 const MAGENTA = "#e1007f";
@@ -15,11 +16,6 @@ const PROGRESS_END = PROGRESS_STOPS[PROGRESS_STOPS.length - 1];
 
 function clampProgress(n) {
   return Math.min(100, Math.max(0, Number.isFinite(Number(n)) ? Number(n) : 0));
-}
-
-function parseProgress(stage) {
-  const value = Number(String(stage).replace("%", "")) || 3;
-  return clampProgress(value);
 }
 
 function createScreen06() {
@@ -37,11 +33,8 @@ function createScreen06() {
   let progressDragging = false;
   let progressTimer = 0;
   let progressTween = null;
-  let progressNudges = 0;
   const windTimers = new Set();
   const clones = new Set();
-
-  const stages = copy.checkout.installStages.map(parseProgress);
 
   function currentProgress() {
     return clampProgress(progress);
@@ -63,7 +56,6 @@ function createScreen06() {
         fill.classList.remove("is-stall", "is-misbehaving");
         void fill.offsetWidth;
         fill.classList.add("is-misbehaving");
-        progressNudges += 1;
         clearTimeout(progressTimer);
         progressTimer = setTimeout(() => {
           progressTimer = 0;
@@ -328,11 +320,6 @@ function createScreen06() {
       return;
     }
 
-    if (button.matches("[data-place]")) {
-      resolve("place");
-      return;
-    }
-
     if (dodgeCount < DODGE_LIMIT && Math.random() < 0.2) {
       api?.hit?.(1, "misbehaving button");
       api?.failClick?.();
@@ -343,8 +330,49 @@ function createScreen06() {
     if (dodgeCount < DODGE_LIMIT) dodge();
   }
 
-  function rowsMarkup() {
-    return copy.checkout.items
+  function manifestData() {
+    const selectedIds = Array.isArray(state.upgrades) ? state.upgrades : [];
+    if (!selectedIds.length) {
+      return {
+        items: copy.checkout.items,
+        totalValue: copy.checkout.totalValue,
+      };
+    }
+
+    const byId = new Map(copy.pawnShop.items.map((item) => [item.id, item]));
+    let sum = 0;
+    const items = [];
+
+    for (const id of selectedIds) {
+      const mod = byId.get(id);
+      if (!mod) continue;
+      sum += mod.price || 0;
+      items.push({
+        name: mod.name,
+        note: mod.subtitle,
+        price: mod.price === 0 ? "FREE" : `₡${Number(mod.price).toLocaleString("en-US")}`,
+      });
+    }
+
+    if (state.kidneyPending) {
+      items.push({
+        name: copy.pawnShop.promo.kidney,
+        note: "Queen's Gambit activation deposit",
+        price: "₡0.00",
+      });
+    }
+
+    const sanity = copy.checkout.items.find((item) => item.price === "BOUNCES");
+    if (sanity) items.push(sanity);
+
+    return {
+      items,
+      totalValue: `₡${sum.toLocaleString("en-US")}`,
+    };
+  }
+
+  function rowsMarkup(items) {
+    return items
       .map((item) => {
         const bouncing = item.price === "BOUNCES";
         return `
@@ -364,8 +392,9 @@ function createScreen06() {
     const kicker = meta.kicker || "06 // CHECKOUT";
     const title = meta.title || "CHECKOUT.";
     const blurb = meta.blurb || "Review your neural-link integration order.";
-    const first = stages[0] || "3%";
-    const firstValue = Number(String(first).replace("%", "")) || 3;
+    const firstValue = PROGRESS_START;
+    const first = `${firstValue}%`;
+    const manifest = manifestData();
 
     return `
       <section class="screen" aria-labelledby="screen-title-6">
@@ -425,10 +454,10 @@ function createScreen06() {
                 <span>${copy.checkout.manifest}</span>
                 <span>FINAL SALE</span>
               </div>
-              ${rowsMarkup()}
+              ${rowsMarkup(manifest.items)}
               <div class="s6-total">
                 <span>${copy.checkout.total}</span>
-                <strong>${copy.checkout.totalValue}</strong>
+                <strong>${manifest.totalValue}</strong>
               </div>
               <div class="s6-deduction">${copy.checkout.deduction}: PENDING / NON-REFUNDABLE</div>
             </div>
@@ -490,7 +519,7 @@ function createScreen06() {
       cancel?.addEventListener("pointerenter", onCancelEnter);
 
       installTimer = setInterval(tickInstall, STAGE_MS);
-      setProgress(3, `${copy.checkout.installLabel} ${stages[0] || 3}`);
+      setProgress(PROGRESS_START, `${copy.checkout.installLabel} ${PROGRESS_START}%`);
 
       const installBar = rootEl.querySelector("[data-install-bar]");
       installBar?.setAttribute("tabindex", "0");

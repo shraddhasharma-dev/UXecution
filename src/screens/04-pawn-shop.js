@@ -1,4 +1,5 @@
 import { copy } from "../copy.js";
+import { state } from "../state.js";
 
 const TEAL = "#00e5ff";
 const MAGENTA = "#e1007f";
@@ -148,6 +149,9 @@ function createScreen04() {
 
   function confirm() {
     if (!rootEl) return;
+
+    state.upgrades = [...selected];
+    state.kidneyPending = promoApplied;
 
     if (promoApplied) api?.hit?.(3, "left kidney pending");
 

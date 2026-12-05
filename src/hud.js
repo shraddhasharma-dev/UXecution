@@ -432,6 +432,9 @@ function createHud(root, api = {}) {
       setGiveUpVisible(false);
       renderHumanity(true);
       els.warning?.classList.remove("is-visible");
+      els.nav?.querySelectorAll("[data-rickroll-nav]").forEach((el) => {
+        delete el.dataset.rickrollSpent;
+      });
     }),
     on("screen", (screen) => setScreen(screen)),
     on("popup:threefold", () => toast(copy.zugzwang.threefold, "yellow", 7000)),

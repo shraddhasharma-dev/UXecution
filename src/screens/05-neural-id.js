@@ -6,7 +6,6 @@ const MAGENTA = "#e1007f";
 const YELLOW = "#e2f934";
 
 const HOLD_MS = 1500;       // a pair must be held steady this long to lock
-const CURVE = 1.9;          // >1 = slow in the middle, jumpy at the ends (values get skipped)
 const PHONE_LEN = 10;       // 5 pairs
 const AGE_START = 128;
 const AGE_OK_MAX = 120;     // verify rejects anything above this
