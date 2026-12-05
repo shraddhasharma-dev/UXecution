@@ -1161,6 +1161,9 @@ async function finishMeltdown() {
   release(entry);
 
   hooks.restore?.(checkpoint);
+  window.dispatchEvent(
+    new CustomEvent("cw:decay-heal", { detail: { fraction: 0.5 } }),
+  );
   await wait(60);
   setRage(copy.rage.restoreRage, { silent: true });
   hooks.hit?.(copy.rage.humanityOnMeltdown, "meltdown recovery");

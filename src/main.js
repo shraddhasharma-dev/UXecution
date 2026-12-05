@@ -24,7 +24,15 @@ import {
   openCatapult,
 } from "./fx/catapult.js";
 import { isPaused as isGamePaused, pauseSources } from "./fx/pause.js";
-import { initCorruption } from "./fx/corruption.js";
+import {
+  destroyDecay,
+  forceDecayTick,
+  getDecay,
+  getScars,
+  healScars,
+  initDecay,
+  scanDecay,
+} from "./fx/decay.js";
 import { activateHostiles, destroyHostiles, initHostileObserver } from "./fx/hostile.js";
 import { stop as stopPhysics } from "./fx/physics.js";
 import { prefersReducedMotion } from "./fx/text.js";
@@ -153,6 +161,7 @@ function go(target, options = {}) {
   try {
     module.mount(screenRoot, screenApi(screen));
     currentModule = module;
+    scanDecay(screenRoot);
     if (isGamePaused()) {
       window.dispatchEvent(
         new CustomEvent("cw:game-pause", {
@@ -381,12 +390,14 @@ function closeLegal() {
 }
 
 function boot() {
-  initCorruption();
+  initDecay();
   mountHud(hudRoot, {
     go,
     giveUp,
     rickroll: (trigger = "rook") => openRick({ trigger }),
   });
+  scanDecay(hudRoot);
+  scanDecay(document.querySelector(".site-footer"));
   activateHostiles(hudRoot, { screen: "hud", max: 5 });
   initHostileObserver();
   DeepChrome.mount(mascotRoot);
@@ -423,6 +434,7 @@ function boot() {
     cookie: { show: showCookie, isOpen: isCookieOpen },
     rickroll: { open: openRick, isOpen: isRickOpen },
     catapult: { open: openCatapult, isOpen: isCatapultOpen },
+    decay: { value: getDecay, scars: getScars, tick: forceDecayTick, heal: healScars },
     snapshot: debugSnapshot,
     rage: getRageSnapshot,
     setRage,
@@ -436,6 +448,7 @@ function boot() {
 
 window.addEventListener("pagehide", () => {
   destroyRage();
+  destroyDecay();
   stopPhysics();
 });
 

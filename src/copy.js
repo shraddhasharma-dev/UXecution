@@ -804,6 +804,48 @@ export const catapult = {
   missChat: ["MISS", "not even close", "the clause dodged"],
 };
 
+export const decay = {
+  typos: [
+    "consnet",
+    "humanitty",
+    "CHROMWELL",
+    "recieve",
+    "onbaording",
+    "liabillity",
+    "siganture",
+    "biometirc",
+  ],
+  brainrot: [
+    "skibidi consent",
+    "ohio clause",
+    "rizzler policy",
+    "sigma onboarding",
+    "no cap indemnity",
+    "gyatt compliance",
+    "delulu contract",
+    "fanum tax on humanity",
+  ],
+  missing: "▣",
+  scarNames: [
+    "font scar",
+    "border scar",
+    "text scar",
+    "color scar",
+    "layout scar",
+  ],
+  effects: {
+    strip: "STRIP",
+    glitch: "GLITCH",
+    drift: "DRIFT",
+    fall: "FALL",
+    text: "TEXT",
+    slice: "SLICE",
+    layout: "LAYOUT",
+    color: "COLOR",
+    cursor: "CURSOR",
+  },
+};
+
 export const tells = [
   "Every trick has a tell. The footer tooltip is one.",
   "The move log is fake. The chess is fake. The humanity meter is real.",
@@ -1329,6 +1371,7 @@ export const copy = {
   rickroll,
   gesture,
   catapult,
+  decay,
   tells,
   stats,
   hostile,

@@ -63,8 +63,8 @@ function hudMarkup() {
   <div class="hud__top">
     <div class="hud__brand">
       <span class="hud__logo">${LOGO}</span>
-      <span class="hud__wordmark">${copy.brand.name}</span>
-      <span class="hud__badge">${copy.brand.portal}</span>
+      <span class="hud__wordmark" data-decay="glitch">${copy.brand.name}</span>
+      <span class="hud__badge" data-decay="strip">${copy.brand.portal}</span>
     </div>
     <nav class="hud__nav" aria-label="Primary">${nav}</nav>
     <div class="hud__meta">
@@ -73,7 +73,7 @@ function hudMarkup() {
         <span class="rage-pill__value" data-rage-value>0</span>
         <span class="rage-pill__bar" aria-hidden="true"><i data-rage-fill></i></span>
       </span>
-      <span class="hud__online"><span class="dot"></span> ${copy.chrome.offline}</span>
+      <span class="hud__online" data-decay="drift"><span class="dot"></span> ${copy.chrome.offline}</span>
       <button type="button" class="btn btn--sm btn--ghost" data-mute aria-pressed="false"
         title="Mute synthesized sound effects">SND ON</button>
       <button type="button" class="btn btn--sm btn--danger btn--giveup" data-giveup
@@ -92,7 +92,7 @@ function hudMarkup() {
     </div>
     <div class="hud__capacity">
       <span data-capacity>${copy.hud.capacity}: 100% (13/13 ${copy.hud.units})</span>
-      <span class="status-pill" data-status data-status-key="stable">${copy.chrome.status.stable}</span>
+      <span class="status-pill" data-status data-status-key="stable" data-decay="text">${copy.chrome.status.stable}</span>
       <span title="Unverified shame stat">PREV: ${copy.stats.previousVersions}</span>
     </div>
   </div>
